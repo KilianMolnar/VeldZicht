@@ -188,7 +188,8 @@ class Simulation:
         s=next((s for s in d.sensors if s['slot']==data.get('slot')),None)
         if s is None:raise ValueError('Geen sensor op deze montageplaats.')
         candidate={**s,**{k:v for k,v in data.items() if k in ('enabled','yaw','tilt')}}
-        equipment.validate({**d.loadout,'sensors':[candidate if r is s else r for r in d.sensors]})
+        equipment.validate({**d.loadout,'sensors':[candidate if r is s else r for r in d.sensors]},
+                           {d.loadout['frame']:d.loadout['model']['frame']},d.loadout['model']['sensors'])
         if 'select' in data and type(data['select']) is not bool:raise ValueError('select moet true of false zijn.')
         before=deepcopy(s);s.update(candidate)
         s['visible_cells']=[]

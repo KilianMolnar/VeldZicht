@@ -1,5 +1,21 @@
+# Python cache and local runtime data
 __pycache__/
 *.py[cod]
 gegevens/
+
+# Local project material and archived versions
+Veldzicht-2.0/
+Veldzicht-*.zip
+bank.txt
+workbook.txt
+DSCE_Opdracht_AI4Society_dronesimulatie.pdf
+Onderzoeksdocument.docx
+Samenvatting_kennismaking_DSCE.docx
+uitwerkingen/
+
+# Local configuration
 .env
 .env.*
+
+# Synchronisation logs
+tools/logs/

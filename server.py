@@ -239,7 +239,7 @@ def result_csv(result):
             row("drone", d["id"], result["time"], key, value)
     for key in ("shared_ids", "observed_ids"):
         row("findings", "", result["time"], key, result[key])
-    for section in ("changes", "events"):
+    for section in ("changes", "events", "sensor_events"):
         for i, record in enumerate(result[section]):
             for key, value in record.items():
                 if key != "time":

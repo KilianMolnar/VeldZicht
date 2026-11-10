@@ -3,6 +3,7 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from math import radians, tan, sqrt, pi
+from pathlib import Path
 
 from . import library
 
@@ -25,20 +26,22 @@ PRESETS = {
 }
 
 
-def validate(data):
+def validate(data,frames=None,specs=None):
+    frames=FRAMES if frames is None else frames
+    specs=SENSORS if specs is None else specs
     if not isinstance(data,dict): raise ValueError('Een droneconfiguratie moet een object zijn.')
     name=library.cleantext(data.get('name'),80)
     frame=data.get('frame')
-    if not isinstance(frame,str) or frame not in FRAMES: raise ValueError('Kies een beschikbaar frame.')
+    if not isinstance(frame,str) or frame not in frames: raise ValueError('Kies een beschikbaar frame.')
     sensors=data.get('sensors')
-    if not isinstance(sensors,list) or not 1<=len(sensors)<=len(FRAMES[frame]['slots']):
-        raise ValueError(f"Dit frame heeft {len(FRAMES[frame]['slots'])} montageplaats(en). Verwijder een sensor of kies een groter frame; monteer minimaal één sensor.")
+    if not isinstance(sensors,list) or not 1<=len(sensors)<=len(frames[frame]['slots']):
+        raise ValueError(f"Dit frame heeft {len(frames[frame]['slots'])} montageplaats(en). Verwijder een sensor of kies een groter frame; monteer minimaal één sensor.")
     result=[];occupied=set()
     for sensor in sensors:
         if not isinstance(sensor,dict): raise ValueError('Ongeldige sensor.')
         kind,slot=sensor.get('type'),sensor.get('slot')
-        if not isinstance(kind,str) or kind not in SENSORS: raise ValueError('Kies een beschikbare sensor.')
-        if not isinstance(slot,str) or slot not in FRAMES[frame]['slots'] or slot not in SENSORS[kind]['slots'] or slot in occupied:
+        if not isinstance(kind,str) or kind not in specs: raise ValueError('Kies een beschikbare sensor.')
+        if not isinstance(slot,str) or slot not in frames[frame]['slots'] or slot not in specs[kind]['slots'] or slot in occupied:
             raise ValueError('Ongeschikte of bezette montageplaats. Kies een vrije, geschikte plaats of een ander frame.')
         occupied.add(slot)
         enabled=sensor.get('enabled',True)
@@ -46,9 +49,9 @@ def validate(data):
         yaw=library.numeric(sensor.get('yaw',0),-180,180)
         tilt=library.numeric(sensor.get('tilt',0),0,60)
         result.append(dict(type=kind,slot=slot,enabled=enabled,yaw=yaw,tilt=tilt))
-    mass=sum(SENSORS[s['type']]['mass'] for s in result)
-    if mass>FRAMES[frame]['payload']:
-        raise ValueError(f"Sensorlast {mass:.2f} kg overschrijdt {FRAMES[frame]['payload']:.2f} kg. Verwijder een sensor of kies een zwaarder frame.")
+    mass=sum(specs[s['type']]['mass'] for s in result)
+    if mass>frames[frame]['payload']:
+        raise ValueError(f"Sensorlast {mass:.2f} kg overschrijdt {frames[frame]['payload']:.2f} kg. Verwijder een sensor of kies een zwaarder frame.")
     return dict(name=name,frame=frame,sensors=result)
 
 
@@ -58,12 +61,12 @@ def snapshot(value='scout'):
         copy=deepcopy(value);digest=copy.pop('version',None)
         if digest!=sha256(json.dumps(copy,sort_keys=True).encode()).hexdigest()[:16]:
             raise ValueError('De drone-momentopname is gewijzigd. Kies de configuratie opnieuw in de Dronebouwer.')
-        validate(copy)
         # Model values are bounded separately so an API snapshot cannot inject unsafe values.
         for key,lo,hi in [('mass',.1,100),('payload',.1,100),('capacity',1,10000),('power',1,100000),('speed',1,30),('acceleration',.1,20),('turn',.1,10)]:
             library.numeric(copy['model']['frame'][key],lo,hi)
         for spec in copy['model']['sensors'].values():
             for key,lo,hi in [('mass',0,100),('power',0,10000),('fov',1,150),('range',1,200),('detail',0,200),('dwell',.25,30),('light',0,1),('smoke',0,1)]: library.numeric(spec[key],lo,hi)
+        validate(copy,{copy['frame']:copy['model']['frame']},copy['model']['sensors'])
         copy['version']=digest
         return copy
     if isinstance(value,str):
@@ -110,3 +113,29 @@ def estimate(loadout,config):
         footprints.append(dict(sensor=spec['name'],width=round(2*r,1),area=round(pi*r*r),function=spec['function']))
     return dict(mass=round(f['mass']+sum(specs[s['type']]['mass'] for s in states),2),power=round(p,1),minutes=round(f['capacity']/p*60,1),speed=min(config['speed'],f['speed']),footprints=footprints,
                 conditions={k:config[k] for k in ('altitude','light','visibility','smoke','wind','speed','battery')})
+
+
+def configure():
+    """Optional local model file; no network source and no executable expressions."""
+    path=Path(__file__).resolve().parents[1]/'scenarios'/'droneonderdelen.json'
+    if not path.is_file():return
+    try:
+        data=json.loads(path.read_text(encoding='utf-8-sig'))
+        if set(data)!= {'frames','sensors'} or set(data['frames'])!=set(FRAMES) or set(data['sensors'])!=set(SENSORS):raise ValueError('Behoud de frame- en sensortypen.')
+        for group,reference in [(data['frames'],FRAMES),(data['sensors'],SENSORS)]:
+            for key,item in group.items():
+                if set(item)!=set(reference[key]):raise ValueError('Onvolledige onderdeelwaarden.')
+                library.cleantext(item['name'],80)
+                if not isinstance(item['slots'],list) or not item['slots'] or len(set(item['slots']))!=len(item['slots']) or set(item['slots'])-{'front','belly','rear'}:raise ValueError('Ongeldige montageplaatsen.')
+        for key,frame in data['frames'].items():
+            for name,lo,hi in [('mass',.1,100),('payload',.1,100),('capacity',1,10000),('power',1,100000),('speed',1,30),('acceleration',.1,20),('turn',.1,10)]:library.numeric(frame[name],lo,hi)
+            if len(frame['slots'])!={'light':1,'medium':2,'heavy':3}[key]:raise ValueError('Behoud 1, 2 en 3 montageplaatsen.')
+        for key,spec in data['sensors'].items():
+            if spec['function']!=SENSORS[key]['function']:raise ValueError('Behoud de sensorfunctie.')
+            for name,lo,hi in [('mass',0,100),('power',0,10000),('fov',1,150),('range',1,200),('detail',0,200),('dwell',.25,30),('light',0,1),('smoke',0,1)]:library.numeric(spec[name],lo,hi)
+        for preset in PRESETS.values():validate(preset,data['frames'],data['sensors'])
+        FRAMES.update(data['frames']);SENSORS.update(data['sensors'])
+    except (ValueError,KeyError,TypeError) as exc:raise ValueError('Controleer scenarios/droneonderdelen.json: '+str(exc)) from exc
+
+
+configure()

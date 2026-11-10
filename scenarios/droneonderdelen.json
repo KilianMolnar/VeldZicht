@@ -1,0 +1,114 @@
+{
+  "frames": {
+    "light": {
+      "name": "Licht verkenningsframe",
+      "mass": 1.2,
+      "payload": 0.36,
+      "capacity": 45,
+      "speed": 16,
+      "acceleration": 6,
+      "turn": 2.4,
+      "power": 110,
+      "slots": [
+        "front"
+      ]
+    },
+    "medium": {
+      "name": "Middelgroot multirotorframe",
+      "mass": 2.8,
+      "payload": 1.15,
+      "capacity": 110,
+      "speed": 11,
+      "acceleration": 4.8,
+      "turn": 1.8,
+      "power": 230,
+      "slots": [
+        "front",
+        "belly"
+      ]
+    },
+    "heavy": {
+      "name": "Zwaar draagframe",
+      "mass": 5.2,
+      "payload": 2.5,
+      "capacity": 180,
+      "speed": 8,
+      "acceleration": 2.8,
+      "turn": 0.9,
+      "power": 420,
+      "slots": [
+        "front",
+        "belly",
+        "rear"
+      ]
+    }
+  },
+  "sensors": {
+    "wide": {
+      "name": "Groothoekcamera",
+      "mass": 0.18,
+      "power": 6,
+      "fov": 112,
+      "range": 48,
+      "detail": 13,
+      "dwell": 1,
+      "light": 0.9,
+      "smoke": 0.65,
+      "slots": [
+        "front",
+        "belly",
+        "rear"
+      ],
+      "function": "person"
+    },
+    "zoom": {
+      "name": "Zoomcamera",
+      "mass": 0.32,
+      "power": 11,
+      "fov": 28,
+      "range": 75,
+      "detail": 38,
+      "dwell": 2,
+      "light": 0.85,
+      "smoke": 0.65,
+      "slots": [
+        "front",
+        "belly",
+        "rear"
+      ],
+      "function": "detail"
+    },
+    "thermal": {
+      "name": "Warmtebeeldcamera",
+      "mass": 0.48,
+      "power": 14,
+      "fov": 70,
+      "range": 60,
+      "detail": 0,
+      "dwell": 1,
+      "light": 0,
+      "smoke": 0.3,
+      "slots": [
+        "belly",
+        "rear"
+      ],
+      "function": "heat"
+    },
+    "lidar": {
+      "name": "LiDAR",
+      "mass": 0.75,
+      "power": 18,
+      "fov": 100,
+      "range": 80,
+      "detail": 0,
+      "dwell": 1,
+      "light": 0,
+      "smoke": 0.5,
+      "slots": [
+        "belly",
+        "rear"
+      ],
+      "function": "terrain"
+    }
+  }
+}

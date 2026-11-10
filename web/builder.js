@@ -69,7 +69,7 @@ export function installBuilder({api,getState,getCount,command,toast,onError}){
     }
   }
   $('fleet-apply').onclick=()=>{const id=$('fleet-loadout').value;const checked=[...$('fleet-assignments').querySelectorAll('input:checked')];for(const b of checked)assignments[Number(b.dataset.drone)]=id;refreshAssignments(true);toast(checked.length+' drones toegewezen. Laad de nieuwe missie om dit toe te passen.');};
-  return {async open(){opened=true;await load();await update();await compare();},async refresh(){await load();refreshAssignments();},fleet(){refreshAssignments();return clone(assignments.slice(0,getCount()));}};
+  return {async open(){opened=true;await load();catalog=await api('equipment');refreshLibrary();await update();await compare();},async refresh(){await load();refreshAssignments();},fleet(){refreshAssignments();return clone(assignments.slice(0,getCount()));}};
 }
 
 function createPreview(container){
