@@ -1,4 +1,4 @@
-# Veldzicht 2.0
+# Veldzicht 3.0
 
 Lokale 3D-zoek- en reddingssimulatie voor de dronesimulatieopdracht van het Data Science Centre of Excellence. In de fictieve wijk Veldmeer zoekt een team drones na een vliegtuigcrash. Je kunt het zoekwerk volgen, zelf een drone besturen en twee zoekstrategieën onder gelijke omstandigheden vergelijken.
 
@@ -6,7 +6,7 @@ Lokale 3D-zoek- en reddingssimulatie voor de dronesimulatieopdracht van het Data
 
 1. Pak bij een ZIP-bestand eerst **de hele map** uit. Laat de mappen `web` en `sim` naast `server.py` staan.
 2. Dubbelklik in Windows op **Start Veldzicht.cmd**. De starter zoekt eerst een aanwezige Python-installatie en daarna de lokale Codex-runtime. Houd het terminalvenster open tijdens de demonstratie.
-3. De standaardbrowser opent [de meldkamer](http://127.0.0.1:8766/). Klik op **Start missie**. Kies een drone in het terreinbeeld of in het droneteam en klik op **Volgen**.
+3. De standaardbrowser opent [de meldkamer](http://127.0.0.1:8767/). Klik op **Start missie**. Kies een drone in het terreinbeeld of in het droneteam en klik op **Volgen**. **Dronebouwer** opent de nieuwe uitrustingspagina.
 4. Stop de toepassing met **Ctrl+C** in het terminalvenster. Exporteer een run vóór resetten of afsluiten.
 
 **Benodigd** zijn Python 3.10 of nieuwer en een desktopbrowser met WebGL 2. De geteste combinatie staat in [de testresultaten](docs/VERIFICATIE.md). De Python-code gebruikt alleen de standaardbibliotheek. De ingebouwde locaties en opgeslagen importmodellen werken offline. Voor het ophalen van een externe Cesium-bron is tijdens de import een verbinding met die bron nodig.
@@ -17,11 +17,12 @@ Start vanuit een terminal in deze map op Windows met het onderstaande commando. 
 py -3 server.py --open --scenario scenarios/veldmeer.json
 ```
 
-Als poort 8766 bezet is, kies bijvoorbeeld `--port 8767`. Het terminalvenster toont het gebruikte adres. Open bij een leeg terreinbeeld de site via dat adres, controleer hardwareversnelling/WebGL 2 in de browser en probeer de beeldkwaliteit **Laag**. Bij een ontbrekende Python-installatie kun je de Windows-installer verkrijgen bij [Python](https://www.python.org/downloads/).
+Als poort 8767 bezet is, kies bijvoorbeeld `--port 8768`. Het terminalvenster toont het gebruikte adres. Een eventueel nog draaiende versie 2 op 8766 blijft apart beschikbaar. Open bij een leeg terreinbeeld de site via het nieuwe adres, controleer hardwareversnelling/WebGL 2 in de browser en probeer de beeldkwaliteit **Laag**. Bij een ontbrekende Python-installatie kun je de Windows-installer verkrijgen bij [Python](https://www.python.org/downloads/).
 
 ## Werken met een missie
 
 - **Missie** toont de simulatie, start/pauze/hervatten, reset en één tijdstap. De camera's **Vrij**, **Overzicht**, **Volgen** en **Meekijken** gebruiken hetzelfde terrein. Beeldlagen omvatten de instructeursweergave met verborgen slachtofferlocaties.
+- **Dronebouwer** biedt drie frames, vier sensoren, drie voorbeelden, een draaibaar 3D-model en een vergelijking van uitrustingen. Sla configuraties op en wijs ze bij **Instellingen → Drone-uitrusting** aan afzonderlijke of meerdere drones toe. Klik daarna op **Nieuwe missie laden**. [Handleiding en sensorregels](docs/DRONEBOUWER.md)
 - **Instellingen** scheidt live bedienbare condities van waarden die een nieuwe missie nodig hebben. Kies een scenario, een strategie en een seed. De wereldseed maakt de fictieve verdeling herhaalbaar.
 - **Eigen omgeving importeren** staat onder Instellingen. Probeer `examples/Oefenwerf.glb` of `examples/Oefenwerf-Tiles.zip`, of laad een Blender-export of een kleine 3D Tiles-bron, plaats basis en incident en controleer het 3D-voorbeeld. De handleiding beschrijft ook welke formaten en licenties nodig zijn. [Eigen oefenterrein](docs/IMPORT.md)
 - Onder **Missie** wissel je tussen de volledige kaart en de verkenningskaart. **Missie afbreken en terugkeren** stuurt de vloot terug. **Replays** opent eerder opgeslagen vluchten met tijdlijn, camera en de kennis op het gekozen moment.
@@ -37,6 +38,7 @@ py -3 examples/externe_piloot.py
 
 | Onderdeel | Vindplaats |
 | --- | --- |
+| Frames, sensoren, toewijzing, statusinschatting en replay | [Dronebouwer](docs/DRONEBOUWER.md) |
 | Eigen Blender- en Cesium-omgevingen, plaatsing, opslag en grenzen | [Importhandleiding](docs/IMPORT.md) |
 | Demonstratie van vijf minuten | [Draaiboek](docs/DEMONSTRATIE.md) |
 | Onderzoek, broninterpretatie, technische keuze, assets en licenties | [Ontwerp](docs/ONTWERP.md) |
@@ -54,6 +56,8 @@ Voer de tests vanuit de projectmap uit met onderstaande opdracht. De tests start
 ```shell
 py -3 -m unittest discover -s tests -v
 ```
+
+Voor een tweede uitvoerbaar API-voorbeeld, met sensorbediening en een onveranderlijke uitrustingsmomentopname: `py -3 examples/dronebouwer.py`. Het voorbeeld begint een nieuwe proefmissie. `tests/browser_dronebouwer.cjs` controleert de volledige nieuwe browserflow; alleen ontwikkeltests hebben Node.js en Playwright nodig.
 
 ## Reikwijdte
 

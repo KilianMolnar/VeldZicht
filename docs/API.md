@@ -1,6 +1,27 @@
 # Lokale HTTP-API
 
-Start de server zoals beschreven in de README. De standaardbasis is `http://127.0.0.1:8766/api`. Gebruik `Content-Type: application/json` bij een POST met gegevens. Een leesverzoek gebruikt GET. Het uitvoerbare voorbeeld in `examples/externe_piloot.py` heeft alleen Python nodig.
+Start de server zoals beschreven in de README. De standaardbasis is `http://127.0.0.1:8767/api`. Gebruik `Content-Type: application/json` bij een POST met gegevens. Een leesverzoek gebruikt GET. De uitvoerbare voorbeelden `examples/externe_piloot.py` en `examples/dronebouwer.py` hebben alleen Python nodig.
+
+## Dronebouwer in model 3.0
+
+| Methode / route | Bericht en antwoord |
+| --- | --- |
+| GET `/equipment` | `frames`, `sensors`, `presets`, `saved` en modelversie. Opgeslagen configuraties worden op ID geadresseerd. |
+| POST `/equipment/preview` | `{"loadout":"inspect","conditions":{"altitude":18,"light":85}}`. `loadout` mag ook een configuratieobject zijn. Antwoord bevat gevalideerde `loadout` met modelmomentopname en `estimate`: massa kg, vermogen W, minuten, snelheid m/s en scanoppervlak m²/breedte m per sensor, plus gebruikte condities. Niet opgegeven condities krijgen standaardwaarden. |
+| POST `/equipment/save` | `{"name":"Mijn drone","frame":"medium","sensors":[{"type":"zoom","slot":"front","enabled":true,"yaw":0,"tilt":0}]}`. Antwoord bevat `id`. Geef een bestaand eigen `id` mee om te bewerken; laat het weg om een kopie op te slaan. |
+| POST `/equipment/delete` | `{"id":"opgeslagen-ID"}`. Alleen een eigen bibliotheekconfiguratie wordt verwijderd. Missiemomentopnamen en replays blijven geldig. |
+| POST `/reset` | Extra veld `fleet`, bijvoorbeeld `{"fleet":["night","inspect"],"drones":8}`. Elke positie hoort bij drone-ID index+1. Overige drones krijgen `scout`. Elementen mogen preset-ID, opgeslagen ID, volledig configuratieobject of een eerder geëxporteerde momentopname zijn. Alle configuraties worden gecontroleerd vóór vervanging van de missie. |
+| POST `/drones/1/sensor` | `{"slot":"front","enabled":false}` of `{"slot":"front","select":true,"yaw":30,"tilt":20}`. Gehele validatie vooraf; verbinding en inzetbaarheid vereist. `select` bepaalt de getoonde voetafdruk, niet welke andere sensoren aan staan. De wijziging wordt met simulatietijd vastgelegd. |
+
+Frame-IDs: `light`, `medium`, `heavy`. Sensortypen: `wide`, `zoom`, `thermal`, `lidar`. Montageplaatsen: `front`, `belly`, `rear`. `yaw` is −180..180° relatief aan de droneheading; `tilt` is 0..60° vanaf recht omlaag. Ontbrekende sensoropties zijn `enabled=true`, `yaw=0`, `tilt=0`. Massa kg, capaciteit/energie Wh, vermogen W, bereik/detail m, volledige kegelbeeldhoek graden, effectieve kijktijd seconden, versnelling m/s² en draaibegrenzing rad/s. De gewone `sensor`-regelaar vermenigvuldigt catalogusbereik met `sensor/42`. `battery` is vanaf versie 3 een verbruiksindex met nominaal 7.
+
+`state.drones[]` en de observation-API bevatten `loadout` (onveranderlijke beginsnapshot), `sensors` (huidige standen en laatste bruikbare waarneming), `active_sensor`, `sensor_footprints`, `power_w`, `energy_wh`, `remaining_minutes`, `terrain_m2`, `searched_m2`, `assessments` en de twintig recentste eigen meldingen. `/drones/{id}/observations.observed` bevat alle eigen meldingen. `shared` bevat de gedeelde kandidaten en bevestigingen uitsluitend bij een actieve verbinding. `state.found` is de gedeelde kenniskaart; niet elk element is al een bevestigde persoon. Gebruik `stage=="person"` of `metrics.shared` voor de bevestigde telling.
+
+Elke melding heeft `id,x,y,z,stage,status,label,provisional,sensor,sensor_type,drone,time,reason,rank`. Stages: `candidate`, `person`. Statussen: `unknown`, `alive`, `injured`, `deceased`. `health` is alleen een compatibele kleurcode van deze **waarneming**, nooit een kopie van de verborgen waarheid. `rank` 1/2/3 betekent kandidaat/bevestigd/voorlopig beoordeeld. API-algoritmes horen uitsluitend `/observations` te gebruiken; `/instructor/truth` is de gescheiden instructeursroute. De demo leert geen gezondheid uit warmte of stilstand.
+
+`results` bevat alle `sensor_events`, `observations`, tijdgestempelde `changes`, frame-/sensormodelmomentopnamen en de nieuwe meetwaarden. De snapshot bevat een inhoudsdigest; willekeurig gewijzigde snapshots worden geweigerd. Bewerk een normale configuratie via `/equipment/save` voor een nieuwe inzet. De API-bodylimiet is 512 KiB, behalve voor de bestaande importfunctie. Ongeldige onderdelen of ongeschikte combinaties geven HTTP 400 en een Nederlandstalige uitleg, zonder de lopende missie te vervangen.
+
+Replayframes bewaren plaats, kennis, actieve sensoren en complete uitrusting. Modelparameters kunnen lokaal worden ingesteld in `scenarios/droneonderdelen.json`; herstart de server om ze te laden. Volledige eerder geëxporteerde snapshots behouden hun oorspronkelijke waarden. Zie [sensorregels en beperkingen](DRONEBOUWER.md).
 
 ## Coördinaten, tijd en informatie
 
@@ -79,7 +100,7 @@ from urllib.request import Request, urlopen
 
 def call(path, body=None):
     payload = None if body is None else json.dumps(body).encode()
-    req = Request("http://127.0.0.1:8766/api/" + path, data=payload,
+    req = Request("http://127.0.0.1:8767/api/" + path, data=payload,
                   headers={"Content-Type": "application/json"})
     with urlopen(req, timeout=5) as response:
         return json.load(response)

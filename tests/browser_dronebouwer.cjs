@@ -81,6 +81,11 @@ async function main(){
       }
     }
     await page.click('[data-nav="missie"]');await page.click('#reset');await page.waitForFunction(()=>document.querySelector('#run-status').textContent==='Gereed');
+    const example=spawn(process.env.VELDZICHT_PYTHON||'python',['examples/dronebouwer.py','--url',url,'--wait','1'],{cwd:root,windowsHide:true,stdio:'pipe'});
+    let exampleOutput='';example.stdout.on('data',b=>exampleOutput+=b);example.stderr.on('data',b=>exampleOutput+=b);
+    const [code]=await once(example,'exit');assert.equal(code,0,exampleOutput);
+    await page.locator('#fleet button').first().click();await page.waitForFunction(()=>document.querySelector('#drone-sensors').textContent.includes('Python inspectiedrone'));
+    assert.equal((await api('state')).drones[0].sensors[1].enabled,false);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:browser.version(),checks:'3D builder, validation, CRUD, comparison, assignment, runtime sensor, immutable replay, reset, 20 responsive states',status:'passed'},null,2));
   }finally{if(browser)await browser.close();server.kill();/* Test data retained under OS temp for diagnosis. */}

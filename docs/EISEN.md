@@ -2,6 +2,23 @@
 
 **Herkomst.** O = schriftelijke DSCE-opdracht (PDF, p. 1–2). G = toelichting uit de gesprekssamenvatting van 14 oktober 2026. U = aanvullende wensen en acceptatiepunten in de bouwopdracht. A = invulling gekozen voor dit prototype. Het onderzoeksdocument en de eerdere eisenanalyse geven context. Formele acceptatie door het DSCE heeft nog niet plaatsgevonden.
 
+## Dronebouwer · versie 3
+
+Herkomst **U**: de afzonderlijke Dronebouwer-opdracht. De concrete frame-/sensorwaarden en classificatiekenmerken zijn **A**, geen bevestigde Defensie-eisen.
+
+| Wens | Implementatie | Verificatie |
+| --- | --- | --- |
+| Drie frames, montage, payload en CRUD | `sim/equipment.py`, lokaal onderdelenbestand, Dronebouwer met 3D-voorbeeld, voorbeelden en configuratiebibliotheek | Modeltest op verkeerde plaats/aantal/gewicht; browser slaat op, dupliceert en verwijdert |
+| Eigen functie per sensor | Kegel, kijkrichting, bereik, kijktijd, rook/licht, zichtlijn, uitschakelen | Groothoek/zoom, snelheid/dwell, duisternis/thermisch, gebouw/berg en LiDAR afzonderlijk getest |
+| Kandidaten, bevestiging en voorlopige status | Afgeschermde waarheid; cue-only classifier; lokale en gedeelde kennis | Onbekend → bevestigd → beoordeeld; tegenstrijdig verborgen statusveld; warmte/stilstand geeft geen overlijden |
+| Werkelijke missiekoppeling | Per-drone en bulktoewijzing, framebeweging, massa/vermogen, zoominspectie gedeelde vondst | Browser controleert toegewezen hardware en schakelstanden; model controleert inspectietaak, radiobuffering en verschillende vliegeigenschappen |
+| Verschillende dekkingsmaten | Terreincellen versus optisch bekeken vrije grond; unieke beoordeelde ID's | LiDAR geeft terrein maar geen persoonsdekking; meetaccumulatoren gecontroleerd |
+| Vergelijking en resultaten | Gelijke condities in bouwer, eigen missie herhalen, per-drone meettabel, JSON/CSV | Browservergelijking, reproduceerbaarheid, energieformule en exports gecontroleerd |
+| Historische uitrusting en waarnemingen | Volledige snapshots; sensorcommando's en kennis in replayframes | Bibliotheekconfiguratie aangepast én verwijderd terwijl missie blijft bestaan; begin/eind replay teruggelezen |
+| Bestaande missie blijft werken | Geldige standaarduitrusting, bestaande schermen/API en camera's | Volledige standaardruns, bestaande 23 Python-tests en browserregressie opnieuw uitgevoerd |
+
+Zie [sensorregels en expliciete beperkingen](DRONEBOUWER.md) en [uitgevoerde controles](VERIFICATIE.md). Er is geen afzonderlijke thermische videoweergave gebouwd; de gewone dronecamera blijft een gesimuleerd terreinbeeld.
+
 ## Aanvullende gebruikerswensen voor versie 2
 
 Alle onderstaande uitbreidingen hebben herkomst **U**. Rasterresoluties, formaatgrenzen, lokale opslag en de beperkte regelinterpreter zijn ontwerpkeuzes **A**.

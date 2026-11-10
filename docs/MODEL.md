@@ -1,12 +1,12 @@
 # Zoekmodel en meetmethode
 
-Het oorspronkelijke model 1.0.0 modelleert een zoekmissie in de fictieve wijk Veldmeer na een vliegtuigcrash. De eenheid van vergelijking is één volledige missie met vastgelegde begincondities. Beide meegeleverde strategieën zijn demonstratiealgoritmes. Er zijn geen operationele DSCE-algoritmes of vluchtgegevens gebruikt.
+Model 3.0.0 modelleert een zoekmissie in de fictieve wijk Veldmeer na een vliegtuigcrash. De eenheid van vergelijking is één volledige missie met vastgelegde begincondities. Beide meegeleverde strategieën zijn demonstratiealgoritmes. Er zijn geen operationele DSCE-algoritmes of vluchtgegevens gebruikt.
 
-## Uitbreidingen in model 2.0
+## Locaties en scenario's
 
 De drie ingebouwde locaties delen het metrische zoekraster. De woonwijk heeft woningen en flats, het centrum hogere gebouwen en het bergdal een afzonderlijke hoogtekaart. Bij een import bepalen de opgeslagen geometrie, basis en scenariopositie de wereld. Automatische zoekhoogte volgt het lokale maaiveld. Een extern waypoint gebruikt absolute Y boven het referentievlak. De rookconcentratie is verplaatst naar de ingestelde incidentlocatie. Het gebied heeft 36 sectoren en 576 mogelijke kaartcellen. De grondoppervlakte varieert met de ingestelde zijde.
 
-Bij een helikopter- of vliegtuigcrash registreert de vloot gevonden personen. Bij de hulppost, het front en de aanslag worden ook de drie fictieve gezondheidstoestanden vastgelegd. Eigen zijde, tegenpartij, burger en onbekend worden bij hulppost en front afzonderlijk geregistreerd. Een geslaagde detectie levert in dit onderwijsmodel ook de bijbehorende kenmerken op. Dat is een aanname, geen getrainde medische of identiteitsclassificatie. Alle missies stoppen bij de tijdslimiet, bij uitputting van de inzetbare vloot of nadat het zoekwerk en de terugkeer zijn afgerond.
+Bij een helikopter- of vliegtuigcrash registreert de vloot kandidaten en visueel bevestigde personen. Bij hulppost, front en aanslag kan een geschikte optische detailwaarneming daarna een voorlopige status opleveren. De verborgen gezondheidstoestand en identiteit worden niet naar gewone waarnemingen gekopieerd. Warmtebeeld levert alleen kandidaten; LiDAR uitsluitend terrein. Statusinschatting volgt uit gesimuleerde zichtbare oefenkenmerken. Alle missies stoppen bij de tijdslimiet, uitputting van de inzetbare vloot of voltooiing van zoekwerk en terugkeer. De volledige regels, framewaarden en aannames staan in [Dronebouwer](DRONEBOUWER.md).
 
 De verkenningskaart bewaart eerder gedeelde scans. Een scan per simulatieseconde gebruikt sensorafstand en zichtlijnen naar het midden van een cel, op het dak of het plaatselijke maaiveld. Een radioloze drone buffert waarnemingen tot contactherstel. De livekaart en de replay kunnen dezelfde cel als onbekend, eerder gezien of actueel zichtbaar tonen. Laagfrequente scans en rasterhoogten benaderen het zicht.
 
@@ -18,9 +18,9 @@ De schriftelijke opdracht vraagt om demonstreren en testen van groepsgedrag, een
 
 ## Wereld, tijd en informatie
 
-Het maaiveld van 240 × 240 m is vlak. De oorsprong ligt bij het vliegtuigwrak. Positieve x is oost, positieve z is noord, positieve y is omhoog. Het heading-veld van een drone is in radialen en draait vanaf +z naar +x. Windrichting is de richting waar de wind naartoe waait in graden, met dezelfde nulrichting.
+Het standaardzoekgebied is 240 × 240 m. In het bergdal en bij imports varieert de terreinhoogte. De oorsprong is het midden van het zoekgebied; de scenariopositie is afzonderlijk vastgelegd. Positieve x is oost, positieve z is noord, positieve y is omhoog. Het heading-veld van een drone is in radialen en draait vanaf +z naar +x. Windrichting is de richting waar de wind naartoe waait in graden, met dezelfde nulrichting.
 
-De generator maakt met de seed gebouwen binnen vaste kavels. Wegen, park, startplaatsen en grote wrakstukken liggen vast. Een afzonderlijke toevalsstroom genereert fictieve personen op vrije grond buiten de basis. Elke trekking komt met 40% kans uit een tweedimensionale normale verdeling rond het wrak, anders uit een uniforme verdeling over de wijk. Ongeldige locaties worden opnieuw getrokken. Personen zijn stilstaand, hebben een scenario-ID en geen persoonsgegevens. De twee weerpresets delen bij gelijke seed de geometrie en personen.
+De generator maakt met de seed gebouwen binnen vaste kavels. Wegen, park, startplaatsen en grote wrakstukken liggen vast. Een afzonderlijke toevalsstroom genereert fictieve personen op vrije grond buiten de basis. Elke trekking komt met 40% kans uit een tweedimensionale normale verdeling rond het wrak, anders uit een uniforme verdeling over de wijk. Ongeldige locaties worden opnieuw getrokken. Personen verplaatsen niet, hebben een scenario-ID en geen persoonsgegevens. Beweging als statusaanwijzing is een gesimuleerd activiteitssignaal, geen lopende persoon. De twee weerpresets delen bij gelijke seed de geometrie en personen.
 
 De server is eigenaar van één actieve missie. Elke stap duurt 0,25 simulatieseconde. Bij elke stap verwerkt het model radio, taakverdeling en beweging. Elke hele seconde volgt een sensorscan. De klok, het tempo waarin de browser beelden tekent en het tempo van HTTP-verzoeken zijn onafhankelijk. Een gepauzeerde missie verbruikt pas energie bij een uitdrukkelijk stapcommando of na hervatten.
 
@@ -50,7 +50,7 @@ Een drone meldt voltooiing wanneer zij de vier keerpunten heeft aangedaan. Dit b
 | Zoeksnelheid | Basis voor de gewenste grondsnelheid naar het volgende doel. Remweg, versnelling, separatie en wind begrenzen de werkelijk gemeten snelheid. |
 | Windsnelheid en richting | Snelheid langs de route is ten minste 1,3 m/s, met een toeslag van 0,28 maal de windcomponent in de vliegrichting. Sterkere wind verhoogt tevens energiegebruik en verschuift de rookzone benedenwinds. |
 | Windgrens | Bij overschrijding wordt de terugkeer onherroepelijk ingezet. De drone nadert de basis op zoekhoogte en daalt boven de eigen startplaats. |
-| Batterij | Verbruik per seconde is de ingestelde procentpunten per minuut gedeeld door 60, vermenigvuldigd met (1+0,038W+0,012v+0,055v_{stijg}). Hierbij is W de windsnelheid, v de werkelijk afgelegde 3D-weg per seconde en telt alleen positieve stijgsnelheid mee. |
+| Batterij | Framevermogen, totale sensorlast, ingeschakelde sensoren, wind, vaart en stijgen bepalen vermogen in W. Integratie per tijdstap geeft Wh; de framecapaciteit bepaalt het resterende percentage. Verbruiksindex 7 is nominaal. De exacte formule staat in de Dronebouwerhandleiding. |
 | Batterijreserve | De terugkeerdrempel is 12 procentpunten plus een conservatieve schatting voor terugweg, afdaling en vier extra seconden. Een drone keert terug zodra de resterende lading deze grens bereikt. |
 | Zichtafstand, rook, licht en sensorbereik | Bepalen het schuine bereik en de detectiekans volgens de regels hieronder. |
 | Communicatiebereik | Bepaalt een directe bolvormige radioverbinding met de basisantenne op 2 m hoogte. Er is één basis. De radio simuleert geen gebouwverzwakking of pakketoverdracht tussen drones. |
@@ -58,21 +58,21 @@ Een drone meldt voltooiing wanneer zij de vier keerpunten heeft aangedaan. Dit b
 | Simulatiesnelheid | Schaalt de klok in echte tijd. De vaste stapgrootte en de volgorde binnen een stap blijven gelijk. |
 | Missieduur | Stopt de missie bij de eerste vaste stap op of na de ingestelde tijdlimiet. |
 
-Het bewegingsmodel begrenst horizontale versnelling tot 4,8 m/s², verticale snelheid tot 4 m/s en verticale versnelling tot 3 m/s². De heading draait geleidelijk. De drone kijkt voor hoogteaanpassing tot 7 m vooruit. In een horizontaal veiligheidsprofiel rond een te laag benaderd dak blijft ze horizontaal wachten totdat de doorgang vrij is. Nabije drones oefenen een horizontale uitwijkreactie uit. Een laatste discrete controle houdt een verplaatsing tegen wanneer de volgende positie binnen 1,55 m van een andere drone valt. Deze vereenvoudiging kan bij drukte tot wachten leiden. De bijgewerkte posities worden in vaste ID-volgorde verwerkt. Er is geen gevalideerde continue botsings- of aerodynamicasimulatie.
+Het gekozen frame begrenst horizontale snelheid, versnelling (6 / 4,8 / 2,8 m/s²) en draaisnelheid (2,4 / 1,8 / 0,9 rad/s). De verticale snelheid is maximaal 4 m/s en verticale versnelling maximaal 3 m/s². De heading draait geleidelijk. De drone kijkt voor hoogteaanpassing tot 7 m vooruit. In een horizontaal veiligheidsprofiel rond een te laag benaderd dak blijft ze horizontaal wachten totdat de doorgang vrij is. Nabije drones oefenen een horizontale uitwijkreactie uit. Een laatste discrete controle houdt een verplaatsing tegen wanneer de volgende positie binnen 1,55 m van een andere drone valt. Deze vereenvoudiging kan bij drukte tot wachten leiden. De bijgewerkte posities worden in vaste ID-volgorde verwerkt. Er is geen gevalideerde continue botsings- of aerodynamicasimulatie.
 
 Een extern waypoint geeft de externe bestuurder exclusief eigenaarschap van de navigatie. Bij aankomst blijft de drone ter plekke totdat een nieuw waypoint of vrijgave volgt. Veiligheidsregels voor wind, obstakels, separatie en batterij blijven actief. Een opdracht aan een onbereikbare, terugkerende of gelande drone wordt afgewezen. De zoekmissie eindigt na voltooiing en landing, op de tijdlimiet, of als alle toestellen geland of uitgevallen zijn. Na uitval door volledig energieverlies registreert het model de laatste positie. Een noodlandingstraject, opladen en een nieuwe inzet vallen buiten dit model.
 
-## Sensorscan
+## Sensorscan en samenwerking
 
-Een sensor scant rondom de drone, eenmaal per simulatieseconde en vanaf 4 m hoogte. De doelhoogte is 0,8 m. De rookconcentratie (C) is maximaal de ingestelde rookfractie bij het centrum en neemt gaussiaans af met een spreiding van 32 m. Het centrum ligt benedenwinds op maximaal 24 m van het wrak. Het effectieve schuine bereik in meters is het kleinste van de zichtafstand en
+Model 3 gebruikt per gemonteerde sensor een eigen beeldkegel, bereik, kijktijd, licht-/rookgevoeligheid en montageoriëntatie. Eén scan per simulatieseconde controleert afstand, kijkhoek en zichtlijn. Kijktijd neemt af bij hogere snelheid. De deterministische toevalssleutel bevat seed, seconde, drone-ID en doel-ID. De volledige formules en parameterwaarden staan in [Dronebouwer](DRONEBOUWER.md).
 
-```text
-sensor × (0,4 + 0,6 × lichtfractie) × (0,43 + 0,57 × min(1, zichtafstand / 235)) × (1 − 0,63 × C).
-```
+Groothoek en zoom brengen terrein in kaart en scannen vrije grond op personen. Warmtebeeld kan in duisternis kandidaten vinden, maar bevestigt geen identiteit of gezondheid. LiDAR brengt terrein en daken in kaart en telt niet als visueel doorzocht gebied. Een uitgeschakelde sensor draagt niets nieuws bij. De globale verbruiksfactor en bereikregelaar blijven op alle toepasselijke onderdelen werken.
 
-De grondcirkel volgt uit de stelling van Pythagoras met het verschil in hoogte tussen drone en doel. De zichtlijn wordt op snijpunten met vereenvoudigde driedimensionale obstakeldozen getest. Gebouwen blokkeren tot hun nokhoogte. Bij het wrak blokkeren romp, vleugelzone en grote brokstukken. Bomen, decoratieve scherven en geveldetaillering hebben geen eigen sensorvolume. De rand van de getekende sensorcirkel is dus een uiterste afstand. Daarbinnen kunnen obstakels waarneming verhinderen.
+Een eerste waarneming geeft een kandidaat. Daarna volgt visuele bevestiging, en uitsluitend bij geschikt detail een voorlopige status. De classifier ontvangt zichtbare oefenkenmerken; nooit het verborgen statusveld. Geen categorie wordt gebaseerd op stilstand of ontbrekende warmte alleen. Crashscenario's krijgen geen gezondheidsclassificatie. Vondst-ID's blijven gelijk bij nieuwe informatie en bij overdracht tussen drones.
 
-Een zichtbaar persoon wordt per scan gedetecteerd met kans ((0,97-0,48d²/R²)(1-0,45C)), waarin d de werkelijke schuine afstand is en R het effectieve bereik. Iedere trekking wordt afgeleid van seed, hele seconde, drone-ID en persoon-ID. Radiotrekkingen gebruiken een afzonderlijke onderwerpscode. Daardoor verschuift de toevalsreeks van een andere drone niet wanneer één strategie extra kandidaatdoelen bezoekt. De kansen zijn ontworpen voor de demonstratie en hebben geen empirische calibratie.
+De dynamische strategie kan een actieve zoomdrone naar een gedeelde kandidaat of onbekende persoon sturen. Inspectietaken worden onderling gereserveerd. Na een bruikbare status, bevestiging in een crashscenario, of het inspectievenster hervat de drone sectorwerk. Uitgevallen/terugkerende drones geven hun zoeksector vrij. De automatische planner stuurt niet mee tijdens externe waypointbesturing.
+
+De gemarkeerde sensorcirkel is een schatting op vlak terrein, geen claim dat alle punten zichtbaar zijn. De minimap kan de daadwerkelijk gemeten cellen van de geselecteerde sensor tonen. Een eventuele pose of kleur van een gemelde persoon stelt de voorlopige waarneming voor. Alleen de apart gelabelde instructeursweergave toont de verborgen scenario-informatie.
 
 ## Meetwaarden en vergelijking
 
@@ -80,14 +80,18 @@ Een zichtbaar persoon wordt per scan gedetecteerd met kans ((0,97-0,48d²/R²)(1
 |---|---|
 | Uniek gevonden | Aantal verschillende persoon-ID’s in de unie van alle lokale waarnemingen, inclusief nog onverzonden data. Elk ID telt maximaal één keer. |
 | Gedeeld | Aantal verschillende ID’s dat de basis heeft ontvangen. Alleen deze locaties komen standaard op de kaart. |
-| Eerste vondst | Simulatietijd in seconden van de eerste lokale detectie. `null` betekent dat nog geen vindmoment gemeten is. |
-| Gebiedsdekking | Percentage van de vrije celcentra die ooit in een geslaagde bereik- en zichtlijntest vielen. Er zijn 24 × 24 cellen van 10 m. Centra binnen obstakels vallen vooraf uit de noemer. Bron is de unie van lokale scans. De compacte kaart gebruikt uitsluitend de naar de basis verzonden cellen en kan tijdelijk achterlopen. |
+| Eerste vondst | Simulatietijd in seconden van de eerste lokale visuele bevestiging. `null` betekent dat nog geen vindmoment gemeten is. |
+| Gebiedsdekking | Percentage van de vrije celcentra die ooit binnen het bruikbare beeld van een ingeschakelde optische camera met vrije zichtlijn vielen. Er zijn 24 × 24 cellen; bij het standaardgebied is iedere cel 10 × 10 m. Centra binnen obstakels vallen vooraf uit de noemer. Bron is de unie van lokale scans. De compacte kaart gebruikt uitsluitend de naar de basis verzonden cellen en kan tijdelijk achterlopen. |
 | Overlap | Van alle bekeken vrije celcentra het percentage dat minstens twee verschillende drones zagen. Meerdere passages van hetzelfde toestel tellen één keer. Zonder bekeken cel is de verhouding niet van toepassing, weergegeven als `null`. |
 | Afgelegde afstand | Som van de werkelijk geïntegreerde 3D-verplaatsingen, per toestel opgeteld in meters, inclusief opstijgen en retourvlucht. |
-| Energiegebruik | Som van de verbruikte batterijprocentpunten van alle drones. Bij acht volle beginaccu’s kan deze maat van 0 tot 800 lopen. Er is geen omrekening naar Wh. |
+| Energiegebruik | Som van de verbruikte batterijprocentpunten van alle drones. Bij acht volle beginaccu’s kan deze maat van 0 tot 800 lopen. Daarnaast is de som van geïntegreerde energie in Wh beschikbaar. Per drone staan terreinoppervlakte, visueel gescande oppervlakte, eigen unieke vondsten, voorlopige statusinschattingen en Wh in het resultaat. |
 | Beschikbaar | Aantal toestellen in autonome of externe zoekmodus. Radiostilte sluit een toestel met lokale opdracht niet uit. Terugkerende, gelande en uitgevallen toestellen vallen buiten deze telling. |
 
 De afzonderlijke vergelijkfunctie draait beide strategieën met dezelfde initiële omgeving, doelen, parameters en toevalssleutels. Het verschil in route maakt de feitelijke blootstelling aan rook, wind en doelposities verschillend. Een verandering van een instelling na de start of een extern commando markeert de interactieve run als gewijzigd. Parameterwijzigingen voor de start worden begincondities. Een vergelijkpaar herbegint vanuit deze vastgelegde startconfiguratie en verwerkt latere handmatige ingrepen niet.
+
+## Uitrusting en historische reconstructie
+
+De missie resolveert alle gekozen configuraties bij het laden tot volledige frames, sensoren en modelwaarden. Deze gegevens blijven onveranderd als de bibliotheek wijzigt. Runtime-schakelstanden staan apart. De resultaten bewaren alle tijdgestempelde sensorwijzigingen en waarnemingsupdates. Replay leest vastgelegde toestanden, inclusief lokale kennis; zoeken op de tijdlijn roept de huidige sensormodellen niet opnieuw aan. Een nieuwe missie met dezelfde wereldseed en gewijzigde uitrusting maakt een vergelijking mogelijk.
 
 ## Grenzen aan interpretatie
 

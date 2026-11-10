@@ -3,6 +3,8 @@ $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $logDirectory = Join-Path $PSScriptRoot "logs"
 $logFile = Join-Path $logDirectory "github-sync.log"
+$env:GIT_TERMINAL_PROMPT = "0"
+$env:GCM_INTERACTIVE = "Never"
 
 New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
 
@@ -12,7 +14,11 @@ function Write-Log([string] $message) {
 
 try {
     Set-Location $projectRoot
+    Write-Log "Start synchronisatiecontrole."
     git fetch origin main --quiet
+    if ($LASTEXITCODE -ne 0) {
+        throw "GitHub kon niet worden bereikt of de opgeslagen aanmelding is niet beschikbaar."
+    }
 
     $localCommit = (git rev-parse HEAD).Trim()
     $remoteCommit = (git rev-parse origin/main).Trim()
@@ -40,6 +46,9 @@ try {
 
     git commit -m "Werk Veldzicht automatisch bij" --quiet
     git push origin HEAD:main --quiet
+    if ($LASTEXITCODE -ne 0) {
+        throw "De wijzigingen konden niet naar GitHub worden gepubliceerd."
+    }
     Write-Log "Wijzigingen gepubliceerd op GitHub."
 }
 catch {

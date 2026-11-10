@@ -40,7 +40,7 @@ def fly(base, drone_id=1, wait=5.0):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default="http://127.0.0.1:8766")
+    parser.add_argument("--url", default="http://127.0.0.1:8767")
     args = parser.parse_args()
     try:
         fly(args.url.rstrip("/"))
