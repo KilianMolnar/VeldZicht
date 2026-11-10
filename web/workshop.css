@@ -1,0 +1,284 @@
+.workshop {
+  width: min(900px, calc(100vw - 32px));
+  max-width: none;
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: #8b9aaa #eef1f4;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--deep);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 16px 64px #172b4233;
+}
+
+.workshop::backdrop {
+  background: #10273fba;
+}
+
+.workshop .dialog-head {
+  position: sticky;
+  top: -24px;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: -24px -24px 16px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.workshop .dialog-head h2 {
+  min-width: 0;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -.3px;
+  overflow-wrap: anywhere;
+}
+
+.workshop .dialog-head .button {
+  flex: none;
+  margin: 0;
+}
+
+.workshop p {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.workshop label,
+.map-control {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  margin: 14px 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.workshop select,
+.workshop input,
+.workshop textarea,
+.map-control select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #9aa9b8;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.workshop select:hover,
+.workshop input:not(:disabled):hover,
+.workshop textarea:hover,
+.map-control select:hover {
+  border-color: var(--deep);
+}
+
+.workshop :is(input, select, textarea, button, summary):focus-visible,
+.map-control select:focus-visible,
+.legend summary:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.workshop input[type=file] {
+  padding: 5px;
+  background: var(--bg);
+  font-size: 13px;
+}
+
+.workshop input[type=file]::file-selector-button {
+  min-height: 32px;
+  margin-right: 10px;
+  padding: 5px 10px;
+  border: 1px solid #9aa9b8;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--deep);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workshop input[type=range] {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.workshop textarea {
+  min-height: 112px;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.workshop .field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 0 16px;
+}
+
+.workshop .button {
+  max-width: 100%;
+  min-height: 42px;
+  margin: 6px 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.workshop .button:disabled {
+  cursor: default;
+}
+
+.workshop details {
+  margin: 12px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.workshop summary,
+.legend summary {
+  color: var(--deep);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workshop summary {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.workshop [role=status] {
+  color: var(--deep);
+  font-weight: 600;
+}
+
+.workshop [role=status]:not(:empty) {
+  padding: 11px 14px;
+  border-left: 3px solid var(--deep);
+  background: #eaf0f6;
+}
+
+.credit {
+  display: block;
+  padding: 5px 14px;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.credit:empty {
+  display: none;
+}
+
+.replay-image,
+#imp-preview {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #e9eef3;
+}
+
+.replay-image {
+  height: 38vh;
+}
+
+.workshop canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+}
+
+.map-control {
+  margin: 9px 0;
+  font-size: 12px;
+}
+
+.map-control select {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.legend {
+  padding: 11px 0;
+  font-size: 12px;
+}
+
+.team-panel {
+  overflow: auto;
+}
+
+.mission-actions {
+  flex-wrap: wrap;
+}
+
+.team-body .legend p {
+  max-width: 48ch;
+  line-height: 1.55;
+}
+
+@media (max-width: 570px) {
+  .workshop {
+    width: calc(100vw - 20px);
+    padding: 18px 14px;
+  }
+
+  .workshop .dialog-head {
+    top: -18px;
+    gap: 10px;
+    margin: -18px -14px 14px;
+    padding: 14px;
+  }
+
+  .workshop .dialog-head h2 {
+    font-size: 20px;
+  }
+
+  .workshop .button {
+    width: 100%;
+  }
+
+  .workshop .dialog-head .button {
+    width: auto;
+  }
+
+  .workshop .field-grid {
+    gap: 0 12px;
+  }
+
+  .workshop input,
+  .workshop select,
+  .workshop textarea {
+    font-size: 16px;
+  }
+}
+

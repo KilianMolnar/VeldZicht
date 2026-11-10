@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+gegevens/
+.env
+.env.*

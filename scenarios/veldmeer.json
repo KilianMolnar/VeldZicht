@@ -1,0 +1,7 @@
+{
+  "scenario": "veldmeer",
+  "strategy": "cooperative",
+  "seed": 42,
+  "drones": 8,
+  "victims": 500
+}

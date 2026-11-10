@@ -1,0 +1,36 @@
+# Een eigen oefenterrein laden
+
+Open **Instellingen → Eigen omgeving importeren**. De huidige missie blijft actief terwijl je het voorbeeld bekijkt. Met **Locatie opslaan en missie laden** begin je een nieuwe missie. Bewaar gewenste resultaten van de lopende missie vooraf. Een geweigerde import laat de actieve missie intact.
+
+Voor een eerste demonstratie staan in de map **examples** twee kleine, lokaal bruikbare bestanden van dezelfde fictieve havenwerf. Kies **Oefenwerf.glb** voor de gewone 3D-import of **Oefenwerf-Tiles.zip** voor de tegelimport. Gebruik schaal 1, zijde 240 m en de voorgestelde posities. De bronvermelding is al ingebed. De werf is procedureel gemaakt voor Veldzicht en vrijgegeven onder CC0 1.0. [Licentie](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## Vanuit Blender
+
+1. Kies in Blender **Bestand → Exporteren → glTF 2.0**. Kies **glTF Binary (.glb)** voor één bestand of **glTF Separate** voor een model met losse buffers en afbeeldingen. Exporteer een statische scène met driehoeken. Geef het terreinobject of zijn bovenliggende groep bijvoorbeeld de naam **Terrain**. [Blender-handleiding](https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html)
+2. Selecteer het GLB-bestand of de glTF, de BIN en alle gebruikte PNG/JPEG-textures samen. Gebruik bij submappen een ZIP met dezelfde mappenstructuur als de export. Het pakket bevat één hoofdmodel. Een Blender-projectbestand moet eerst in Blender worden geëxporteerd.
+3. Kies **Voorbeeld laden**. Sleep in het voorbeeld om te draaien. Controleer de afmetingen in meters aan de hand van een bekend gebouw of een weg. Het model wordt rond zijn horizontale midden geplaatst met het laagste punt op de ingestelde referentiehoogte. De schaal is in meter per modeleeneenheid. Pas daarna draaiing, kanteling en eventuele verplaatsing aan.
+4. Stel de zijde en het centrum van het zoekvierkant in. De positie van de basis en die van het incident zijn meters ten opzichte van dat centrum. Het groene blok is de basis, het oranje blok het incident. De basis en het incident moeten minstens 22 m uit elkaar liggen. Obstakels op de startplaatsen geven een melding. De vrije grond binnen het vierkant bepaalt waar personen kunnen verschijnen.
+5. Voeg zo nodig rechthoeken toe onder **Obstakels en niet-vliegbare gebieden**. Eén regel bevat soort, middelpunt X, middelpunt Z, breedte, diepte en hoogte in meters. Bijvoorbeeld `closed -10 -23 8 12 25` sluit de hele luchtkolom. Met `obstacle 25 15 6 8 12` voeg je een fysiek obstakel van 12 m boven het plaatselijke maaiveld toe.
+6. Geef de locatie een herkenbare naam en vermeld maker, licentie en eventueel de vereiste bronlink. Sla op. De locatie staat voortaan in de **Locatie**-keuzelijst en kan met verschillende incidenten worden gecombineerd.
+
+## Vanuit Cesium of een 3D Tiles-pakket
+
+Kies **Cesium · tileset.json-URL** voor een expliciete tileset met bereikbare bijlagen. Gebruik HTTPS, of HTTP op localhost bij een lokale test. De bronserver moet toegang vanuit de browser toestaan (CORS). Vul een eventueel bearer-token in het afgeschermde veld in. Een URL met query of fragment wordt bij rechtstreekse invoer geweigerd.
+
+Bij **Cesium ion asset** vul je een numeriek asset-ID en een token met leesrecht op dat asset in. De browser vraagt het asset-endpoint op en gebruikt de tijdelijke toegangsgegevens voor de bijbehorende bron. Er is een werkende internetverbinding en passende toegang nodig tijdens het ophalen. Een ZIP met een lokale `tileset.json` en de bijbehorende tegelbestanden kan via de bestandskeuze worden geopend. [Cesium ion REST API](https://cesium.com/learn/ion/rest-api/) · [3D Tiles-specificatie](https://github.com/CesiumGS/3d-tiles/tree/main/specification)
+
+Veldzicht slaat een **lokale momentopname** op. Voor heropenen, vliegen of replay is geen nieuwe verbinding met de bron nodig. Voor vernieuwing importeer je opnieuw. Leesrecht en het recht om een kopie te bewaren of te delen verschillen per aanbieder. Gebruik alleen data waarvoor dit gebruik is toegestaan. Tekstcredits uit de bron worden aangevuld met de ingevoerde bronvermelding en getoond bij de missie en replay. Een ion-bron die een grafisch logo in de bronvermelding vereist wordt geweigerd. Toegangstokens worden alleen in de browser gebruikt voor de aanvraag. De bron-URL en de tokens zijn geen onderdeel van de opgeslagen configuratie.
+
+## Wat de simulatie uit de geometrie haalt
+
+De weergave gebruikt het getransformeerde 3D-model. De Python-simulatie gebruikt twee hoogtekaarten van **60 × 60 cellen** voor hetzelfde zoekvierkant. Bij een zijde van 240 m is één cel 4 × 4 m. Driehoeken van objecten of groepen met `terrain`, `ground`, `maaiveld`, `boden` of `landscape` in de naam vormen het maaiveld. De overige verhoogde geometrie vormt een obstakel. Bij een onbenoemde, samengevoegde stadsmesh kan een heuvel daardoor als bebouwing worden behandeld. Splits en benoem waar nodig het terrein vooraf.
+
+Elke geraakte cel krijgt conservatief de grootste hoogte van de overlappende driehoek. Een groot schuin vlak kan daarom een te hoge trede opleveren. Fijner getrianguleerd terrein geeft een beter resultaat. Onderdoorgangen, ramen en overhangende geometrie worden gesloten kolommen. De geometrie onder het lokale nulvlak telt niet mee. De zoekvlucht houdt rekening met het maaiveld en daken. Zichtlijnen testen het tussenliggende terrein en de obstakels. Niet-vliegbare zones kunnen horizontale omwegen veroorzaken. De verkenningskaart toont vanaf de basis gedeelde waarnemingen op 24 × 24 cellen. De volledige kaart is een schematische kaart van het lokale assenstelsel. Google Maps is uitgeschakeld omdat deze oefenlocaties geen gecontroleerde koppeling aan een geografische kaart hebben.
+
+**Modelgrenzen** zijn 120–360 m voor de gebiedszijde, 650 m voor hoogte, 24 MiB uitgepakte brondata en opnieuw 24 MiB voor het opgeslagen GLB, maximaal 4.000 meshkopieën, 220.000 driehoeken, 650.000 geometriepunten en 160 tegelonderdelen. Textures worden bij bewaren tot maximaal 2048 pixels per zijde verwerkt. Geschikt zijn statische glTF 2.0-driehoeksmeshes en beperkte expliciete 3D Tiles 1.0/1.1-sets. De lezer herkent GLB, glTF en b3dm met ingebed GLB. Impliciete wereldtegels, puntenwolken, i3dm, Draco, verplichte niet-ondersteunde extensies, skins en animaties vallen buiten dit profiel. Een landsdekkend tileset moet vooraf worden uitgesneden en vereenvoudigd. De volledige bron wordt tijdens import gelezen. Dit is geen continu streamende wereldviewer.
+
+## Bestanden bewaren en verplaatsen
+
+De locatiebibliotheek staat in `gegevens/locations`. Per locatie horen het genormaliseerde GLB en het JSON-bestand met instellingen, bronvermelding en hoogterasters bij elkaar. Eigen algoritmes staan in `gegevens/algorithms`. Onder `gegevens/replays` staan per afgeronde of afgebroken missie een index en een archief. Kopieer voor overdracht de hele map **gegevens**, inclusief de locaties waar opnames naar verwijzen. De omgevingsvariabele `VELDZICHT_DATA` kan deze map verplaatsen. JSON/CSV-resultaatexport bevat meetgegevens en een locatie-ID. Gebruik de bibliotheekbestanden om het bijbehorende model over te zetten.
+
+De concrete testbronnen, geteste varianten en verificatiegrenzen staan in het [testverslag](VERIFICATIE.md).

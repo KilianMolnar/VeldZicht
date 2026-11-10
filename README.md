@@ -1,1 +1,60 @@
-# VeldZicht
+# Veldzicht 2.0
+
+Lokale 3D-zoek- en reddingssimulatie voor de dronesimulatieopdracht van het Data Science Centre of Excellence. In de fictieve wijk Veldmeer zoekt een team drones na een vliegtuigcrash. Je kunt het zoekwerk volgen, zelf een drone besturen en twee zoekstrategieën onder gelijke omstandigheden vergelijken.
+
+## Starten
+
+1. Pak bij een ZIP-bestand eerst **de hele map** uit. Laat de mappen `web` en `sim` naast `server.py` staan.
+2. Dubbelklik in Windows op **Start Veldzicht.cmd**. De starter zoekt eerst een aanwezige Python-installatie en daarna de lokale Codex-runtime. Houd het terminalvenster open tijdens de demonstratie.
+3. De standaardbrowser opent [de meldkamer](http://127.0.0.1:8766/). Klik op **Start missie**. Kies een drone in het terreinbeeld of in het droneteam en klik op **Volgen**.
+4. Stop de toepassing met **Ctrl+C** in het terminalvenster. Exporteer een run vóór resetten of afsluiten.
+
+**Benodigd** zijn Python 3.10 of nieuwer en een desktopbrowser met WebGL 2. De geteste combinatie staat in [de testresultaten](docs/VERIFICATIE.md). De Python-code gebruikt alleen de standaardbibliotheek. De ingebouwde locaties en opgeslagen importmodellen werken offline. Voor het ophalen van een externe Cesium-bron is tijdens de import een verbinding met die bron nodig.
+
+Start vanuit een terminal in deze map op Windows met het onderstaande commando. Gebruik op macOS of Linux `python3` in plaats van `py -3`. Op een Windows-computer met alleen het commando `python` werkt dat ook.
+
+```shell
+py -3 server.py --open --scenario scenarios/veldmeer.json
+```
+
+Als poort 8766 bezet is, kies bijvoorbeeld `--port 8767`. Het terminalvenster toont het gebruikte adres. Open bij een leeg terreinbeeld de site via dat adres, controleer hardwareversnelling/WebGL 2 in de browser en probeer de beeldkwaliteit **Laag**. Bij een ontbrekende Python-installatie kun je de Windows-installer verkrijgen bij [Python](https://www.python.org/downloads/).
+
+## Werken met een missie
+
+- **Missie** toont de simulatie, start/pauze/hervatten, reset en één tijdstap. De camera's **Vrij**, **Overzicht**, **Volgen** en **Meekijken** gebruiken hetzelfde terrein. Beeldlagen omvatten de instructeursweergave met verborgen slachtofferlocaties.
+- **Instellingen** scheidt live bedienbare condities van waarden die een nieuwe missie nodig hebben. Kies een scenario, een strategie en een seed. De wereldseed maakt de fictieve verdeling herhaalbaar.
+- **Eigen omgeving importeren** staat onder Instellingen. Probeer `examples/Oefenwerf.glb` of `examples/Oefenwerf-Tiles.zip`, of laad een Blender-export of een kleine 3D Tiles-bron, plaats basis en incident en controleer het 3D-voorbeeld. De handleiding beschrijft ook welke formaten en licenties nodig zijn. [Eigen oefenterrein](docs/IMPORT.md)
+- Onder **Missie** wissel je tussen de volledige kaart en de verkenningskaart. **Missie afbreken en terugkeren** stuurt de vloot terug. **Replays** opent eerder opgeslagen vluchten met tijdlijn, camera en de kennis op het gekozen moment.
+- **Vergelijken** rekent de twee demonstratiestrategieën apart door met de beginconfiguratie van de huidige missie. Tijdens een vlucht gewijzigde parameters en externe commando's worden bijgehouden in het missieresultaat.
+- **Logboek** toont beslissingen en meetwaarden. Bewaar JSON voor reconstructie of CSV voor analyse. Laad de begincondities uit een export met `py -3 server.py --scenario mijn-resultaten.json --open`.
+- Start het voorbeeld hieronder in een tweede terminal terwijl de meldkamer open staat. Het voorbeeld begint een nieuwe missie, geeft drone 1 twee waypoints en draagt de besturing terug. Bij een andere poort gebruik je `--url http://127.0.0.1:8767`.
+
+```shell
+py -3 examples/externe_piloot.py
+```
+
+## Documentatie en broncode
+
+| Onderdeel | Vindplaats |
+| --- | --- |
+| Eigen Blender- en Cesium-omgevingen, plaatsing, opslag en grenzen | [Importhandleiding](docs/IMPORT.md) |
+| Demonstratie van vijf minuten | [Draaiboek](docs/DEMONSTRATIE.md) |
+| Onderzoek, broninterpretatie, technische keuze, assets en licenties | [Ontwerp](docs/ONTWERP.md) |
+| Model, zoekstrategieën, sensorregels, metingen en aannames | [Modelbeschrijving](docs/MODEL.md) |
+| Adressen, berichten, coördinaten, fouten en Python-aansturing | [API-handleiding](docs/API.md) |
+| Herkomst, implementatie en toetsing per eis | [Eisenmatrix](docs/EISEN.md) |
+| Uitgevoerde controles, apparatuur, snelheid en beperkingen | [Verificatie](docs/VERIFICATIE.md) |
+| Simulatiestatus, scenario, besluitvorming en fysische regels | `sim/` |
+| Lokale server, missieklok, vergelijkingen en export | `server.py` |
+| Bedieningsscherm, 3D-omgeving en meegeleverde bibliotheek | `web/` |
+| Reproduceerbare API- en modeltests | `tests/` |
+
+Voer de tests vanuit de projectmap uit met onderstaande opdracht. De tests starten voor HTTP-proeven een eigen lokale server op een vrije poort.
+
+```shell
+py -3 -m unittest discover -s tests -v
+```
+
+## Reikwijdte
+
+Dit is een onderwijsprototype met eigen demonstratiealgoritmen. Alle locaties en personen zijn fictief. Een resultaat zegt hoe het beschreven model op ingevoerde condities reageert. Voor onderzoek aan echte detectiekansen, inzetbesluiten of vliegveiligheid zijn aanvullende gegevens en validatie nodig. De aantallen en het FPS-doel zijn ontwerpkeuzes van dit prototype.

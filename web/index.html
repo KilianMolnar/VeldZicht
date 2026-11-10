@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#154273">
+  <title>Veldzicht · Dronesimulatie DSCE</title>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./workshop.css">
+  <link rel="stylesheet" href="./builder.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23154273'/%3E%3Cpath d='m7 9 9 15 9-15M10 9l6 10 6-10' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="identity-band">
+    <a href="#missie" class="identity-lockup" aria-label="Ministerie van Defensie, naar de missie">
+      <img src="./assets/defensie-lint.svg" width="44" height="88" alt="" class="defensie-lint">
+      <span class="ministry-name">Ministerie van Defensie</span>
+    </a>
+  </div>
+  <header class="masthead">
+    <a href="#missie" class="brand" aria-label="Veldzicht, ga naar de missie"><strong>Veldzicht</strong><span>Dronesimulatie</span></a>
+    <nav aria-label="Hoofdnavigatie">
+      <a href="#missie" data-nav="missie"><i data-icon="radar"></i>Missie</a>
+      <a href="#dronebouwer" data-nav="dronebouwer"><i data-icon="drone"></i>Dronebouwer</a>
+      <a href="#instellingen" data-nav="instellingen"><i data-icon="sliders"></i>Instellingen</a>
+      <a href="#vergelijken" data-nav="vergelijken"><i data-icon="compare"></i>Vergelijken</a>
+      <a href="#logboek" data-nav="logboek"><i data-icon="list"></i>Logboek</a>
+    </nav>
+    <span class="api-status" id="api-status" role="status"><b class="dot"></b>Verbinding maken</span>
+  </header>
+
+  <div class="context-bar"><div><span>Data Science Centre of Excellence</span><span class="context-type">Onderzoek &amp; demonstratie</span></div></div>
+  <main id="hoofdinhoud" tabindex="-1">
+    <div id="alert" class="alert" role="alert" hidden></div>
+    <section id="page-missie" data-page="missie">
+      <div class="intro">
+        <div><div class="eyebrow"><span class="accent-line"></span>ZOEK- EN REDDINGSMISSIE</div>
+          <h1>Vliegtuigcrash <span class="place">/ Veldmeer</span></h1>
+          <p class="subtitle"><span id="scenario-name">Scenario wordt geladen</span><span class="mid">·</span><span id="strategy-name"></span></p></div>
+        <div class="mission-actions">
+          <button class="button ghost" id="replays">Replays</button><button class="button ghost" id="abort">Missie afbreken en terugkeren</button>
+          <button class="button ghost" id="reset" title="Herstel de huidige begininstellingen"><i data-icon="reset"></i>Reset</button>
+          <button class="button primary" id="play" disabled><i data-icon="play"></i><span>Start missie</span></button>
+        </div>
+      </div>
+      <div class="stats" aria-label="Missiemetingen">
+        <div class="stat"><div class="stat-head"><i data-icon="person"></i>Slachtoffers gevonden</div><div class="stat-value"><b id="m-found">–</b><small id="m-victims"></small></div><span id="m-shared" class="stat-note">Unieke waarnemingen</span></div>
+        <div class="stat"><div class="stat-head"><i data-icon="coverage"></i>Gebiedsdekking</div><div class="stat-value"><b id="m-coverage">–</b><small>%</small></div><div class="meter"><b id="coverage-bar"></b></div></div>
+        <div class="stat"><div class="stat-head"><i data-icon="drone"></i>Inzetbare drones</div><div class="stat-value"><b id="m-available">–</b><small id="m-fleet"></small></div><span class="stat-note">Beschikbaar voor zoekwerk</span></div>
+        <div class="stat"><div class="stat-head"><i data-icon="clock"></i>Missietijd</div><div class="stat-value"><b class="mono" id="m-time">–</b><small id="m-rate"></small></div><span class="stat-note" id="phase">Wachten op simulatietoestand</span></div>
+      </div>
+      <div class="mission-grid">
+        <section class="panel scene-panel" aria-label="3D-omgeving">
+          <div class="panel-head">
+            <h2><i data-icon="cube"></i>Terreinbeeld</h2>
+            <div class="row"><span class="pill" id="run-status">Laden</span><div class="popover-wrap"><button id="layer-button" class="head-btn" aria-expanded="false" aria-controls="layers"><i data-icon="layers"></i><span>Beeldlagen</span><i data-icon="down"></i></button>
+              <div id="layers" class="popover" hidden>
+                <p class="popover-title">Terreinweergave</p>
+                <label><input type="checkbox" data-option="routes" checked> Vliegroutes</label><label><input type="checkbox" data-option="sectors"> Zoeksectoren</label>
+                <label><input type="checkbox" data-option="sensors"> Detectiegebieden</label><label><input type="checkbox" data-option="labels" checked> Dronelabels</label>
+                <label class="separate"><input type="checkbox" id="truth"> Instructeursweergave</label>
+                <p class="micro">Toon ook de verborgen slachtofferlocaties.</p>
+                <label class="select-label">Beeldkwaliteit<select id="quality"><option value="low">Laag</option><option selected value="medium">Normaal</option><option value="high">Hoog</option></select></label>
+              </div></div></div>
+          </div>
+          <div class="viewport"><div id="scene"></div>
+            <div class="view-stamp"><span class="view-dot"></span><span id="camera-stamp">OVERZICHT</span><span class="stamp-rule"></span>SIMULATIEBEELD</div>
+            <div class="truth-stamp" hidden id="truth-stamp">INSTRUCTEUR · SCENARIOWAARHEID</div>
+            <div id="scene-error" class="scene-error" hidden></div>
+            <div class="image-id"><span class="bracket"></span><span id="view-guide">OEFENGEBIED / SAR</span></div>
+          </div>
+          <small id="asset-credit" class="credit"></small><div class="camera-bar"><div class="camera-buttons" role="group" aria-label="Camerastand">
+              <button data-camera="overview" aria-pressed="true"><i data-icon="overview"></i>Overzicht</button>
+              <button data-camera="free" aria-pressed="false"><i data-icon="orbit"></i>Vrij</button>
+              <button data-camera="follow" aria-pressed="false"><i data-icon="track"></i>Volgen</button>
+              <button data-camera="fpv" aria-pressed="false"><i data-icon="video"></i>Meekijken</button>
+            </div><span class="fps" id="fps">– FPS</span></div>
+        </section>
+        <aside class="panel team-panel">
+          <div class="panel-head"><h2><i data-icon="drone"></i>Droneteam</h2><span class="small-mono" id="team-count"></span></div>
+          <div class="team-body">
+            <span class="field-label">Selecteer een drone</span><div id="fleet" class="fleet" aria-label="Dronekeuze"></div>
+            <div class="inspector">
+              <div class="inspector-title"><strong id="drone-name">Drone –</strong><span id="link" class="link-state"></span></div>
+              <p id="drone-task">Telemetrie ophalen…</p>
+              <dl class="details"><div><dt>Hoogte</dt><dd id="d-height">–</dd></div><div><dt>Snelheid</dt><dd id="d-speed">–</dd></div><div><dt>Sector</dt><dd id="d-sector">–</dd></div><div><dt>Eigen detecties</dt><dd id="d-found">–</dd></div></dl>
+              <div class="battery-head"><span><i data-icon="battery"></i>Batterij</span><strong id="d-battery">–</strong></div><div class="meter battery"><b id="battery-bar"></b></div>
+              <div id="drone-sensors" class="sensor-inspector"></div>
+            </div>
+            <div class="map-title"><h3><i data-icon="map"></i>Dekkingskaart</h3><span class="micro">Basisbeeld</span></div>
+            <canvas id="map" width="480" height="180" aria-label="Basiskaart met het noorden boven, gemelde dekking, bevestigde vondsten en verbonden drones"></canvas>
+            <p id="sensor-map-coverage" class="coverage-note"></p>
+            <details class="drone-observation-panel"><summary>Waarnemingen geselecteerde drone</summary><ol id="drone-observations" class="observation-list"></ol></details>
+            <label class="map-control">Kaartkennis<select id="map-mode"><option value="full">Volledige kaart</option><option value="explore">Verkenningskaart</option></select></label><label class="map-control">Kaartlaag<select id="map-layer"><option>Schematisch</option><option disabled>Google Maps · geen geokoppeling</option></select></label><details class="legend"><summary>Legenda</summary><p id="legend-copy"></p></details><div class="map-legend"><span><b></b>Dekking</span><span><b></b>Online drone</span><span><b></b>Basis</span><span><b></b>Vondst</span></div>
+          </div>
+        </aside>
+      </div>
+      <div class="lower-grid">
+        <section class="panel"><div class="panel-head"><h2><i data-icon="pulse"></i>Recente gebeurtenissen</h2><a href="#logboek" class="text-link">Volledig logboek <i data-icon="right"></i></a></div><ol id="events-mini" class="events compact"></ol></section>
+        <section class="panel"><div class="panel-head"><h2><i data-icon="gauge"></i>Missiebediening</h2></div>
+          <div class="tempo"><label for="quick-rate">Simulatiesnelheid <output id="quick-rate-output">–</output></label><input id="quick-rate" type="range" aria-describedby="rate-hint"><p id="rate-hint" class="micro">Afspeeltempo ten opzichte van echte tijd.</p>
+          <button class="button small ghost" id="step"><i data-icon="step"></i>Eén tijdstap</button></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="page-dronebouwer" data-page="dronebouwer" hidden></section>
+    <section id="page-instellingen" data-page="instellingen" hidden>
+      <div class="intro"><div><div class="eyebrow"><span class="accent-line"></span>MISSIECONFIGURATIE</div><h1>Instellingen</h1><p class="subtitle">Stel het zoekgebied, het droneteam en de omstandigheden in.</p></div><div class="mission-actions"><a class="button ghost" href="#missie"><i data-icon="left"></i>Terreinbeeld</a></div></div>
+      <div class="config-layout"><aside class="panel config-aside"><div class="panel-head"><h2><i data-icon="folder"></i>Nieuwe missie</h2></div><form id="setup" class="form-body">
+        <label>Locatie<select id="location-select"></select></label><button class="button ghost" type="button" id="import-location">Eigen omgeving importeren</button><label>Scenario<select id="scenario"></select></label><p class="micro" id="scenario-description"></p>
+        <label>Zoekstrategie<select id="strategy"></select></label><button type="button" id="algorithm-add" class="button ghost">+ Eigen algoritme</button><label>Wereldseed<input type="number" id="seed" required min="0" step="1"></label>
+        <p class="micro">De seed bepaalt de fictieve wereld en de toevalstrekkingen. Een nieuw scenario laadt zijn eigen begincondities.</p>
+        <p class="micro" id="restart-note">Ook instellingen met het label ‘Nieuwe missie’ worden bij het laden toegepast.</p>
+        <button type="submit" class="button primary"><i data-icon="reset"></i>Nieuwe missie laden</button><button type="button" id="defaults" class="button ghost">Standaardinstellingen herstellen</button></form><section id="loadout-assignments"></section></aside>
+        <div id="parameters" class="parameter-sections"></div></div>
+    </section>
+    <section id="page-vergelijken" data-page="vergelijken" hidden>
+      <div class="intro"><div><div class="eyebrow"><span class="accent-line"></span>STRATEGIEONDERZOEK</div><h1>Strategieën vergelijken</h1><p class="subtitle">Vaste zoekbanen en dynamische taakverdeling in dezelfde wereld.</p></div><button id="compare" class="button primary"><i data-icon="compare"></i>Start vergelijking</button></div>
+      <div class="panel experiment"><div class="panel-head"><h2><i data-icon="compare"></i>Gecontroleerde proef</h2><span class="pill" id="compare-status">Gereed</span></div>
+        <div class="experiment-body"><p>Beide strategieën starten vanuit dezelfde beginconfiguratie, slachtofferverdeling en seed. Ze draaien los van de zichtbare missie. Per strategie wordt één volledige missie doorgerekend.</p><p id="comparison-context" class="micro"></p><div class="meter"><b id="compare-bar"></b></div>
+          <div class="table-scroll"><table id="compare-table" hidden><caption>Uitkomsten per strategie</caption><thead></thead><tbody></tbody></table></div><p id="compare-msg" role="status"></p>
+          <button id="compare-export" class="button ghost" hidden><i data-icon="download"></i>Proefpaar opslaan (JSON)</button></div>
+      </div>
+      <div class="panel measure-panel"><div class="panel-head"><h2><i data-icon="gauge"></i>Meetmethoden</h2></div><div class="experiment-body" id="methods"></div></div>
+    </section>
+    <section id="page-logboek" data-page="logboek" hidden>
+      <div class="intro"><div><div class="eyebrow"><span class="accent-line"></span>MISSIEANALYSE</div><h1>Logboek &amp; resultaten</h1><p class="subtitle">Beslissingen, verbindingen en metingen van de huidige missie.</p></div><div class="mission-actions"><a class="button ghost" href="/api/export.csv" download><i data-icon="download"></i>CSV</a><a class="button ghost" href="/api/export.json" download><i data-icon="download"></i>JSON</a></div></div>
+      <div class="analysis-grid"><div class="panel"><div class="panel-head"><h2><i data-icon="list"></i>Gebeurtenissen</h2><span class="micro">Nieuwste eerst</span></div><ol id="events-full" class="events full"></ol></div>
+      <aside class="panel"><div class="panel-head"><h2><i data-icon="gauge"></i>Meetresultaten</h2></div><div class="experiment-body"><div class="pill" id="modified"></div><dl id="all-metrics" class="summary"></dl><p class="micro" id="log-identity"></p></div></aside></div>
+      <section class="panel equipment-results"><div class="panel-head"><h2>Resultaten per drone</h2></div><div class="table-scroll"><table id="equipment-results"><caption>Metingen uit de huidige missie</caption><thead><tr><th>Drone / configuratie</th><th>Terrein m²</th><th>Visueel gescand m²</th><th>Eigen unieke vondsten</th><th>Voorlopige statussen</th><th>Energie Wh</th></tr></thead><tbody></tbody></table></div><p class="builder-padding micro">Vondsten van verschillende drones kunnen dezelfde persoon betreffen. Het missietotaal ontdubbelt deze IDs.</p></section>
+    </section>
+    <footer><span>Veldzicht <b>·</b> DSCE-simulatieomgeving</span><span>Demonstratiealgoritmen <b>·</b> Fictieve oefenomgeving</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
