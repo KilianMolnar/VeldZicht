@@ -60,6 +60,8 @@ Deze kopie voegt toe:
 
 De volg- en vrije camera blijven boven de hoogtekaart: zit er bebouwing tussen drone en camera, dan stijgt de camera erboven uit in plaats van in een gevel te belanden.
 
+`examples/Tilburg-Station-360.glb` is dezelfde omgeving op de maximale gebiedsmaat van 360 × 360 m (183 panden); importeer met gebiedszijde 360 en dezelfde basis- en incidentposities.
+
 Importeer via **Instellingen → Eigen omgeving importeren** met schaal 1, gebiedszijde 300, basis X 10 / Z 125 (open plein ten noorden van het station) en incident X 0 / Z −20 (net ten zuiden van het station). Noord is +z, gelijk aan de minikaart en de windrichting, dus actueel weer klopt met de echte kaart.
 
 Een andere Nederlandse plek: `py -3 examples/maak_3dbag.py --lat <breedtegraad> --lon <lengtegraad> --size 300 --naam <naam>` (`--zonder-bgt` voor alleen gebouwen). Alleen standaardbibliotheek, geen Blender nodig. Enkele keuzes:
@@ -67,6 +69,16 @@ Een andere Nederlandse plek: `py -3 examples/maak_3dbag.py --lat <breedtegraad> 
 - Terreinlagen liggen 12–38 cm boven 0, omdat Veldzicht zelf een grondvlak op 0 tekent; vlakken op exact dezelfde hoogte flikkeren.
 - Alles wordt precies op de rand van het vierkant afgeknipt. De importer centreert op het midden van de modelomvang, dus één uitstekend gebouw zou de hele kaart verschuiven.
 - `examples/driehoeken.py` knipt BGT-vlakken met gaten in driehoeken. Gecontroleerd op 534 vlakken rond Tilburg: oppervlak klopt tot op 0,5 m².
+
+### Zoeken tot iedereen gevonden is (nazoek)
+
+In dichte bebouwing bleef eerder tot 12% van de slachtoffers onontdekt. Twee oorzaken: een cel van 12,5 m telde alleen als zoekbaar als het middelpunt vrije grond was, en een korte blik tussen gebouwen gaf vaak maar één detectiepoging. Nu:
+
+- telt een cel als zoekbaar zodra er ergens vrije grond in ligt;
+- schat elke drone per cel de **detectiekans (POD)** uit zijn eigen waarnemingen, met dezelfde regels als voor personen (afstand, licht, rook, regen, stoten, kijktijd), zonder de verborgen posities te gebruiken;
+- volgt na de zoekbanen een **nazoek**: langzaam (4 m/s) en van boven over cellen met POD < 99%, maximaal twee keer per cel en alleen als terugkeer en landing binnen de missietijd passen.
+
+Resultaat in Tilburg: 99,2–100% gevonden (300 m) en 98,8–100% (360 m), tegen 88–92% eerder. Veldmeer blijft 100%. 100% is niet gegarandeerd; dat is bij echte zoekacties ook zo.
 
 ## Documentatie en broncode
 
