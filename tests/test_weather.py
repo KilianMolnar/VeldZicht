@@ -99,5 +99,22 @@ class LiveWeatherTests(unittest.TestCase):
                 weerbron.coordinates(lat, lon)
 
 
+class DeconflictionTests(unittest.TestCase):
+    def test_head_on_drones_pass_each_other_instead_of_freezing(self):
+        """Regressie: twee drones die frontaal op 1,55 m van elkaar kwamen, bevroren voorgoed."""
+        for dy in (0.0, -0.42, 0.42):
+            s = Simulation(dict(drones=2, wind=0, gusts=0))
+            w = s._world
+            z = next(z for z in range(-100, 101, 5) if max(w.height(x, z, 2) for x in range(-40, 41)) < 20)
+            a, b = s.drones
+            s.waypoint(1, 35, z, 30)
+            s.waypoint(2, -35, z, 30)
+            a.x, a.y, a.z = -2.0, 30.0, float(z)
+            b.x, b.y, b.z = 2.0, 30.0+dy, float(z)+.3
+            advance(s, 25)
+            self.assertGreater(a.x, 25, f"drone 1 kwam niet langs (dy={dy})")
+            self.assertLess(b.x, -25, f"drone 2 kwam niet langs (dy={dy})")
+
+
 if __name__ == "__main__":
     unittest.main()

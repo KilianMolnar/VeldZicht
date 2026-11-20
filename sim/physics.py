@@ -93,9 +93,12 @@ def move(world, config, d, target, neighbours, descending, t=None):
     cruise = ground_speed(min(config["speed"],frame['speed']), frame['speed'], ux, uz, wx, wz)
     speed = min(cruise,sqrt(2*3.5*dist),dist*1.65)
     vx, vz = speed*ux, speed*uz
-    # Zes meter vooruit houdt voldoende vrije hoogte voor dezelfde daken als in de kaart.
-    clearance = max(world.height(d.x,d.z,1.0),
-                    world.height(d.x+ux*min(7,dist),d.z+uz*min(7,dist),1.2))
+    # Het hele stuk tot 8 m vooruit aftasten (per meter, met minstens de botsingsmarge). Eén punt
+    # vooruit mist bij echte daken een hogere gevel ertussen: de drone mag dan niet vooruit en
+    # krijgt ook geen opdracht om te stijgen, en blijft eeuwig hangen.
+    reach = min(8, dist)
+    clearance = max([world.height(d.x,d.z,1.0)] +
+                    [world.height(d.x+ux*s,d.z+uz*s,1.2) for s in [i*.5+.5 for i in range(int(reach*2))] if s <= reach])
     if clearance and not (descending and dist<1):
         desired_y = max(desired_y,clearance+2)
     for other in neighbours:
@@ -130,11 +133,23 @@ def move(world, config, d, target, neighbours, descending, t=None):
     if world.forbidden(x,z,.7) or (roof and roof+1 > y and not (descending and dist<1)):
         x,z,d.vx,d.vz = d.x,d.z,0,0
     # Discrete separatiebewaking. Volgende drones zien de al bijgewerkte positie.
-    # Stilhouden omvat ook de stijg- en daalcomponent bij een kruising.
+    # Stilhouden omvat ook de stijg- en daalcomponent bij een kruising. Alleen een stap die de
+    # afstand verkleint wordt tegengehouden; uitwijken mag, anders bevriezen twee drones die op
+    # de grens van 1,55 m staan elkaar voorgoed (deadlock). Bij een frontale ontmoeting wijkt
+    # de hoogste van de twee verder omhoog uit (bij gelijke hoogte het hoogste nummer), zoals bij
+    # hoogtescheiding in de luchtvaart; de ander wacht. Stijgen vergroot dan altijd de afstand.
     for other in neighbours:
-        if other is not d and (x-other.x)**2 + (z-other.z)**2 + (y-other.y)**2 < 1.55**2:
+        if other is d:
+            continue
+        after = (x-other.x)**2 + (z-other.z)**2 + (y-other.y)**2
+        before = (d.x-other.x)**2 + (d.z-other.z)**2 + (d.y-other.y)**2
+        if after < 1.55**2 and after <= before:
             x,y,z = d.x,d.y,d.z
-            d.vx = d.vy = d.vz = 0
+            d.vx = d.vz = 0
+            d.vy = 0
+            if d.y > other.y+.05 or (abs(d.y-other.y) <= .05 and d.id > other.id):
+                d.vy = 2.0
+                y = d.y+d.vy*DT
             break
     delta = sqrt((x-d.x)**2+(z-d.z)**2+(y-d.y)**2)
     d.x,d.y,d.z = x,y,z
