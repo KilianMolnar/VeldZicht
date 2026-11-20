@@ -1,6 +1,7 @@
 """Cone sensors and cue-only, provisional classification. No health field is read here."""
 from math import cos, sin, radians, sqrt, acos, tan
 from .physics import effective_sensor, sample
+from .weather import rain_factor, thermal_contrast
 
 LABELS={'unknown':'Persoon gedetecteerd, status onbekend','alive':'Levend, geen zichtbaar letsel','injured':'Mogelijk gewond','deceased':'Mogelijk overleden'}
 
@@ -19,7 +20,8 @@ def classify(cues):
 def optics(world,config,d,s):
     spec=d.loadout['model']['sensors'][s['type']]
     _,smoke=effective_sensor(config,d.x,d.z,world.public['wreck'])
-    factor=(1-spec['light']*(1-config['light']/100))*(1-spec['smoke']*smoke)
+    factor=(1-spec['light']*(1-config['light']/100))*(1-spec['smoke']*smoke)*rain_factor(config)
+    if spec['function']=='heat':factor*=thermal_contrast(config)
     reach=min(config['visibility'],spec['range']*config['sensor']/42)*factor
     yaw=d.heading+radians(s['yaw']);tilt=radians(s['tilt'])
     axis=(sin(yaw)*sin(tilt),-cos(tilt),cos(yaw)*sin(tilt))
@@ -91,7 +93,8 @@ def scan(world,config,d,second):
             duration=(duration if last==second-1 else 0)+1/(1+d.speed/5)
             d.dwell[key]=(second,duration)
             if duration<spec['dwell']:continue
-            probability=(.98-.35*(dist/max(1,reach))**2)*factor
+            # Vlagen laten het beeld trillen: iets minder trefkans per m/s stootoverschot.
+            probability=(.98-.35*(dist/max(1,reach))**2)*factor*(1-.008*max(0,config.get('gusts',0)-config['wind']))
             if sample(config['seed'],second,d.id,idx)>=probability:continue
             if hasattr(d,'sensor_hits'):d.sensor_hits.add(idx)
             previous=d.observations.get(idx)

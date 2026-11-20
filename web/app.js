@@ -276,7 +276,7 @@ function formattedParam(p,v) { return n(Number(v))+(p.unit==='°'||p.unit==='%'?
 const parameterGroups=[
   ['Persoonsmodel · simulatieaannames','person',['weight_deceased','weight_injured','weight_healthy','weight_shelter','walk_speed','crawl_speed','decision_interval','rest_chance','social_radius','shelter_preference','motion_noise']],
   ['Scenario en vloot','drone',['drones','victims','area','time_limit']],
-  ['Weer en zicht','wind',['wind','wind_dir','wind_limit','visibility','smoke','light']],
+  ['Weer en zicht','wind',['wind','gusts','wind_dir','wind_limit','temperature','rain','rain_limit','visibility','smoke','light']],
   ['Vlucht en sensor','track',['altitude','speed','sensor','battery']],
   ['Communicatie en tijd','radio',['comm','dropout','rate']],
 ];
@@ -286,6 +286,7 @@ function buildControls() {
     const head=node('div');head.className='panel-head';const h=node('h2');h.append(icon(glyph),title);head.append(h);
     const grid=node('div');grid.className='control-grid';
     section.append(head,grid);$('parameters').append(section);
+    if(keys.includes('wind'))section.insertBefore(liveWeather(),grid);
     for (const key of keys) {
       const p=schema.parameters[key];if(!p)continue;
       const row=node('div');row.className='control';
@@ -318,6 +319,35 @@ function buildControls() {
     await command('params',{rate:Number(rate.value)},'Simulatiesnelheid aangepast.');
     editing.delete('quick');syncControls();
   });
+}
+function liveWeather() {
+  // Haalt actueel weer op via de lokale server (Open-Meteo) en past het direct toe op de missie.
+  const box=node('div');box.className='control live-weather';
+  const row=node('div');row.className='control-top';
+  const field=(label,value,min,max)=>{const el=node('input');el.type='number';el.step='0.0001';el.min=min;el.max=max;el.value=value;el.setAttribute('aria-label',label);el.style.width='7.5em';return el;};
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('veldzicht-weerlocatie')||'null');}catch{}
+  const lat=field('Breedtegraad',saved?.lat??51.4416,-90,90), lon=field('Lengtegraad',saved?.lon??5.4697,-180,180);
+  const button=node('button','Actueel weer ophalen');button.type='button';button.className='button ghost';
+  const here=node('button','Mijn locatie');here.type='button';here.className='button ghost';
+  const note=node('p','Locatie voor het weer (standaard Eindhoven). Wind, windstoten, richting, temperatuur, neerslag, zicht en licht worden overgenomen.');note.className='micro';
+  row.append(lat,lon,here,button);box.append(row,note);
+  here.addEventListener('click',()=>{
+    if(!navigator.geolocation)return showError(new Error('Deze browser deelt geen locatie.'));
+    navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(4);lon.value=p.coords.longitude.toFixed(4);},e=>showError(new Error('Locatie niet beschikbaar: '+e.message)),{timeout:8000});
+  });
+  button.addEventListener('click',async()=>{
+    button.disabled=true;note.textContent='Weer ophalen…';
+    try{
+      const w=await api('weather?lat='+encodeURIComponent(lat.value)+'&lon='+encodeURIComponent(lon.value));
+      try{localStorage.setItem('veldzicht-weerlocatie',JSON.stringify({lat:lat.value,lon:lon.value}));}catch{}
+      const m=w.measured, t=(w.time||'').replace('T',' ');
+      if(await command('params',w.parameters,'Actueel weer toegepast.'))
+        note.textContent=`${w.source} · ${t} (${w.location.timezone}): ${n(m.temperature_2m)} °C, wind ${n(m.wind_speed_10m)} m/s uit ${Math.round(m.wind_direction_10m)}°, stoten ${n(m.wind_gusts_10m)} m/s, neerslag ${n(m.precipitation)} mm, zicht ${n(Math.round(m.visibility))} m.`;
+      else note.textContent='Weer opgehaald maar niet toegepast; zie de foutmelding.';
+    }catch(err){showError(err);note.textContent='Ophalen mislukt.';}
+    finally{button.disabled=false;}
+  });
+  return box;
 }
 function syncControls() {
   if(!state) return;

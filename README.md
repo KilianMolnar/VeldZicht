@@ -38,6 +38,17 @@ Als poort 8768 bezet is, kies bijvoorbeeld `--port 8769`. Het terminalvenster to
 py -3 examples/externe_piloot.py
 ```
 
+## Actueel weer en realistischer vliegmodel
+
+Deze kopie voegt toe:
+
+- **Actueel weer ophalen** (Instellingen → Weer en zicht). De server haalt het huidige weer op bij [Open-Meteo](https://open-meteo.com) (gratis, geen sleutel, CC BY 4.0) voor de ingevulde coördinaten (standaard Eindhoven, of **Mijn locatie**) en zet wind, windstoten, windrichting, temperatuur, neerslag, zicht en licht direct op de lopende missie. Open-Meteo geeft de richting waar de wind *vandaan* komt; Veldzicht rekent met de richting waar hij *heen* waait. Code: `weerbron.py`, route `GET /api/weather?lat=..&lon=..`.
+- **Winddriehoek**: drones sturen schuin tegen zijwind in. Zijwind en tegenwind verlagen de haalbare grondsnelheid via de maximale luchtsnelheid van het frame; meewind maakt een drone niet sneller dan de gevraagde kruissnelheid.
+- **Windstoten**: reproduceerbare vlagen per seed (`sim/weather.py`), die drones kort uit koers duwen, het camerabeeld laten trillen (iets lagere trefkans) en meetellen voor de windgrens.
+- **Vermogenscurve** op basis van luchtsnelheid: zweven kost meer dan rustig vooruit vliegen (translatielift), hoge snelheid kost veel meer (luchtweerstand), plus extra regelwerk in harde of vlagerige wind.
+- **Temperatuur**: kou verlaagt de bruikbare accucapaciteit (~1,2 % per graad onder 20 °C, minimaal 45 %), en dat zie je terug in verbruik, terugkeerreserve en resterende minuten. Warmte verlaagt het contrast van de warmtebeeldcamera.
+- **Neerslag** dempt het sensorbereik; boven de **Regengrens** keren drones terug.
+
 ## Documentatie en broncode
 
 | Onderdeel | Vindplaats |

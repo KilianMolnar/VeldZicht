@@ -1,6 +1,8 @@
 """Puntmassa, lokale ontwijking, optische waarneming en reproduceerbare ruis."""
 from math import atan2, cos, exp, hypot, radians, sin, sqrt
 
+from .weather import capacity_factor, drag_factor, mean_wind, rain_factor, turbulence, wind_at
+
 DT = .25
 
 
@@ -13,8 +15,16 @@ def sample(seed, second, drone_id, subject):
 
 
 def wind_vector(config):
-    a = radians(config["wind_dir"])
-    return sin(a)*config["wind"], cos(a)*config["wind"]
+    return mean_wind(config)
+
+
+def ground_speed(desired, max_air, ux, uz, wx, wz):
+    """Winddriehoek: de drone stuurt schuin tegen zijwind in. Haalbare grondsnelheid langs (ux,uz)
+    bij maximale luchtsnelheid max_air; nooit sneller dan de gevraagde kruissnelheid."""
+    along = ux*wx+uz*wz
+    cross2 = max(0.0, wx*wx+wz*wz-along*along)
+    reachable = sqrt(max(0.0, max_air*max_air-cross2))+along
+    return max(1.0, min(desired, reachable))
 
 
 def effective_sensor(config, x, z, incident=None):
@@ -25,7 +35,7 @@ def effective_sensor(config, x, z, incident=None):
         dx-=incident['x']
         dz-=incident['z']
     concentration = config["smoke"]*.01*exp(-(dx*dx+dz*dz)/(2*32**2))
-    radius = config["sensor"]*(.4+.6*config["light"]/100)*(.43+.57*min(1,config["visibility"]/235))*(1-.63*concentration)
+    radius = config["sensor"]*(.4+.6*config["light"]/100)*(.43+.57*min(1,config["visibility"]/235))*(1-.63*concentration)*rain_factor(config)
     return min(config["visibility"],radius), concentration
 
 
@@ -46,7 +56,7 @@ def sensed(world, config, d, second):
             if dist2 > slant**2:
                 continue
             if probabilistic:
-                p = (.97-.48*dist2/slant**2)*(1-.45*smoke)
+                p = (.97-.48*dist2/slant**2)*(1-.45*smoke)*(1-.008*max(0,config.get("gusts",0)-config["wind"]))
                 if sample(config["seed"],second,d.id,idx) >= p:
                     continue
             if world.visible(d.x,d.y,d.z,x,z):
@@ -56,28 +66,31 @@ def sensed(world, config, d, second):
 
 
 def reserve(config, d):
+    # Ondergrens van 12% plus voorspelling van terugweg en landing met de windcomponent richting basis.
+    hx, hz = d.home[0]-d.x, d.home[1]-d.z
+    dist = hypot(hx, hz)
+    ux, uz = hx/max(.001,dist), hz/max(.001,dist)
+    wx, wz = mean_wind(config)
+    f = d.loadout['model']['frame'] if getattr(d,'loadout',None) else dict(speed=30)
+    cruise = ground_speed(min(config['speed'],f['speed']), f['speed'], ux, uz, wx, wz)
+    air = hypot(cruise*ux-wx, cruise*uz-wz)
+    seconds = dist/cruise + max(0,d.y)/4 + 4
     if getattr(d,'loadout',None):
         from .equipment import power
-        f=d.loadout['model']['frame']
-        cruise=max(1.3,min(config['speed'],f['speed'])-.28*config['wind'])
-        seconds=hypot(d.home[0]-d.x,d.home[1]-d.z)/cruise+max(0,d.y)/4+4
-        return 12+seconds*power(d.loadout,d.sensors,config,cruise)*1.4/3600/f['capacity']*100
-    dist = hypot(d.home[0]-d.x, d.home[1]-d.z)
-    cruise = max(1.3,config["speed"]-.28*config["wind"])
-    # Ondergrens van 12% plus conservatieve voorspelling van terugweg en landing.
-    seconds = dist/cruise + d.y/4 + 4
-    return 12 + seconds*config["battery"]/60*(1.4+.038*config["wind"])
+        return 12+seconds*power(d.loadout,d.sensors,config,air)*1.4/3600/(f['capacity']*capacity_factor(config))*100
+    return 12 + seconds*config["battery"]/60*1.4*(drag_factor(air)+turbulence(config))/capacity_factor(config)
 
 
-def move(world, config, d, target, neighbours, descending):
+def move(world, config, d, target, neighbours, descending, t=None):
     tx, desired_y, tz = target
     tx,tz=world.next_leg(d.x,d.z,tx,tz)
     dx, dz = tx-d.x,tz-d.z
     dist = hypot(dx,dz)
     ux, uz = dx/max(.001,dist), dz/max(.001,dist)
-    wx,wz = wind_vector(config)
+    wx,wz = mean_wind(config)
+    gx,gz,_ = wind_at(config,t) if t is not None else (wx,wz,0)
     frame=d.loadout['model']['frame'] if getattr(d,'loadout',None) else dict(speed=30,acceleration=4.8,turn=1.8)
-    cruise = max(1.3, min(config["speed"],frame['speed'])+.28*(ux*wx+uz*wz))
+    cruise = ground_speed(min(config["speed"],frame['speed']), frame['speed'], ux, uz, wx, wz)
     speed = min(cruise,sqrt(2*3.5*dist),dist*1.65)
     vx, vz = speed*ux, speed*uz
     # Zes meter vooruit houdt voldoende vrije hoogte voor dezelfde daken als in de kaart.
@@ -104,6 +117,10 @@ def move(world, config, d, target, neighbours, descending):
     k = min(1,frame['acceleration']*DT/max(.00001,hypot(dvx,dvz)))
     d.vx += dvx*k
     d.vz += dvz*k
+    if d.y-world.ground(d.x,d.z) > 1:
+        # Een windstoot duwt de drone even uit koers; de regelaar corrigeert in de volgende stappen.
+        d.vx += .12*(gx-wx)
+        d.vz += .12*(gz-wz)
     vy = max(-4,min(4,(desired_y-d.y)*1.8))
     d.vy += max(-3*DT,min(3*DT,vy-d.vy))
     y = max(world.ground(d.x,d.z)+.45,d.y+d.vy*DT)
@@ -123,16 +140,18 @@ def move(world, config, d, target, neighbours, descending):
     d.x,d.y,d.z = x,y,z
     d.distance += delta
     d.speed = delta/DT
+    d.airspeed = hypot(d.vx-gx, d.vz-gz)
     if hypot(d.vx,d.vz)>.15:
         desired = atan2(d.vx,d.vz)
         turn = atan2(sin(desired-d.heading),cos(desired-d.heading))
         d.heading += max(-frame['turn']*DT,min(frame['turn']*DT,turn))
     if getattr(d,'loadout',None):
         from .equipment import power
-        wh=DT*power(d.loadout,d.sensors,config,d.speed,d.vy)/3600
-        wh=min(wh,d.battery/100*frame['capacity'])
+        usable=frame['capacity']*capacity_factor(config)
+        wh=DT*power(d.loadout,d.sensors,config,d.airspeed,d.vy)/3600
+        wh=min(wh,d.battery/100*usable)
         d.energy_wh+=wh
-        drain=wh/frame['capacity']*100
+        drain=wh/usable*100
     else:
-        drain = DT*config["battery"]/60*(1+.038*config["wind"]+.012*d.speed+.055*max(0,d.vy))
+        drain = DT*config["battery"]/60*(drag_factor(d.airspeed)+turbulence(config)+.055*max(0,d.vy))/capacity_factor(config)
     d.battery = max(0,d.battery-drain)

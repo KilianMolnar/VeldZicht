@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import urlopen
 
 from sim import library, replay, equipment
+import weerbron
 from sim import PARAMETERS, SCENARIOS, Simulation
 
 
@@ -309,6 +310,14 @@ class Handler(BaseHTTPRequestHandler):
                 if post:
                     return self.reply({"error": "Deze route ondersteunt alleen GET."}, 405)
                 return self.static_file(parsed.path)
+            if parsed.path == "/api/weather":
+                if post:
+                    return self.reply({"error": "Deze route ondersteunt alleen GET."}, 405)
+                # Buiten de missielock: een trage weerdienst mag de simulatie niet ophouden.
+                query = parse_qs(parsed.query)
+                lat = query.get("lat", [weerbron.DEFAULT_LOCATION[0]])[0]
+                lon = query.get("lon", [weerbron.DEFAULT_LOCATION[1]])[0]
+                return self.reply(weerbron.fetch(lat, lon))
             mission = self.server.mission
             data = self.body() if post else None
             # Encode under the lock, then write to client without holding it.
@@ -332,6 +341,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"error": str(exc)}, 400)
         except KeyError:
             self.reply({"error": "Onbekende route of drone."}, 404)
+        except ConnectionError as exc:
+            self.reply({"error": str(exc)}, 502)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
         except Exception:

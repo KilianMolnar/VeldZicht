@@ -6,6 +6,7 @@ from math import hypot, isfinite, sqrt
 
 from .config import PARAMETERS, configuration, validate
 from .physics import DT, effective_sensor, move, reserve, sample, sensed
+from .weather import capacity_factor, peak_wind
 from .strategies import PlanningView, cooperative, fixed_lanes
 from .world import GRID, World
 from .library import read
@@ -29,6 +30,7 @@ class Drone:
     vy: float = 0
     vz: float = 0
     speed: float = 0
+    airspeed: float = 0
     distance: float = 0
     battery: float = 100
     mode: str = "auto"
@@ -291,8 +293,10 @@ class Simulation:
         if d.mode in ("landed","failed"):
             return
         if d.mode != "return":
-            if self.config["wind"] > self.config["wind_limit"]:
+            if peak_wind(self.config) > self.config["wind_limit"]:
                 self._return(d,"overschrijding van de windgrens")
+            elif self.config.get("rain",0) > self.config.get("rain_limit",99):
+                self._return(d,"neerslag boven de regengrens")
             elif d.battery <= reserve(self.config,d):
                 self._return(d,"lage batterij")
         if d.mode=='auto' and d.connected and self.config['strategy']=='cooperative':
@@ -318,7 +322,7 @@ class Simulation:
             # Wachten houdt de bestaande positie vast. Ook zweven kost energie.
             if d.target is None:
                 d.target = (d.x,altitude,d.z)
-        move(self._world,self.config,d,d.target,self.drones,returning)
+        move(self._world,self.config,d,d.target,self.drones,returning,self.time)
         if returning and hypot(d.x-d.home[0],d.z-d.home[1]) < 1.0 and d.y < home_y+.75:
             d.mode,d.task,d.target = "landed","Geland op basis",None
             d.vx = d.vy = d.vz = d.speed = 0
@@ -432,12 +436,12 @@ class Simulation:
     def _telemetry(self,d):
         footprints=[perception.footprint(self._world,self.config,d,s) for s in d.sensors]
         selected=next(p for p in footprints if p['slot']==d.active_sensor)
-        watts=equipment.power(d.loadout,d.sensors,self.config,d.speed,d.vy)
+        watts=equipment.power(d.loadout,d.sensors,self.config,d.airspeed,d.vy)
         return dict(id=d.id,x=round(d.x,3),y=round(d.y,3),z=round(d.z,3),heading=round(d.heading,4),
                     speed=round(d.speed,2),battery=round(d.battery,2),distance=round(d.distance,2),
                     connected=d.connected,sector=d.sector,task=d.task,mode=d.mode,detections=len(d.seen),
                     sensor_radius=selected['radius'],sensor_footprints=footprints,active_sensor=d.active_sensor,sensors=deepcopy(d.sensors),loadout=deepcopy(d.loadout),
-                    remaining_minutes=round(d.battery/100*d.loadout['model']['frame']['capacity']/watts*60,1) if d.mode not in ('landed','failed') else None,
+                    remaining_minutes=round(d.battery/100*d.loadout['model']['frame']['capacity']*capacity_factor(self.config)/watts*60,1) if d.mode not in ('landed','failed') else None,
                     energy_wh=round(d.energy_wh,3),power_w=round(watts,1),terrain_m2=round(len(d.surveyed)*(self._world.size/GRID)**2,1),searched_m2=round(len(d.cells)*(self._world.size/GRID)**2,1),assessments=sum(p['rank']==3 for p in d.observations.values()),
                     observations=sorted(d.observations.values(),key=lambda p:(p['time'],p['id']),reverse=True)[:20],
                     target=list(d.target) if d.target else None,trail=list(d.trail))
