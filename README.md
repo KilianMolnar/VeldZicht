@@ -49,11 +49,20 @@ Deze kopie voegt toe:
 - **Temperatuur**: kou verlaagt de bruikbare accucapaciteit (~1,2 % per graad onder 20 °C, minimaal 45 %), en dat zie je terug in verbruik, terugkeerreserve en resterende minuten. Warmte verlaagt het contrast van de warmtebeeldcamera.
 - **Neerslag** dempt het sensorbereik; boven de **Regengrens** keren drones terug.
 
-### Echte gebouwen: Tilburg Station (3D BAG)
+### Echte omgeving: Tilburg Station (3D BAG + BGT)
 
-`examples/Tilburg-Station.glb` bevat de 94 echte panden in een vierkant van 300 × 300 m rond station Tilburg, met dakvormen uit de [3D BAG](https://3dbag.nl) (TU Delft / 3DBAG, CC BY 4.0). Importeer via **Instellingen → Eigen omgeving importeren** met schaal 1, gebiedszijde 300, basis X −4 / Z 110 (open terrein ten noorden van het station) en incident X 20 / Z −15. Noord is +z, gelijk aan de minikaart en de windrichting, dus actueel weer klopt met de echte kaart.
+`examples/Tilburg-Station.glb` is een vierkant van 300 × 300 m rond station Tilburg met:
 
-Een andere Nederlandse plek maak je met `py -3 examples/maak_3dbag.py --lat <breedtegraad> --lon <lengtegraad> --size 300 --naam <naam>`. Het script haalt de panden op bij de 3DBAG API en schrijft een GLB met een vlak maaiveld (`Terrain`) zonder Blender. Wegen, spoor en bomen zitten niet in de 3D BAG.
+- **114 echte panden** met dakvormen uit de [3D BAG](https://3dbag.nl) (TU Delft / 3DBAG, CC BY 4.0);
+- **straten, fietspaden, stoepen, parkeervakken, groen, spoorstaven, perrons (0,84 m), perronoverkappingen en bomen** uit de [BGT](https://www.pdok.nl/introductie/-/article/basisregistratie-grootschalige-topografie-bgt-) via de PDOK OGC API (CC BY 4.0).
+
+Importeer via **Instellingen → Eigen omgeving importeren** met schaal 1, gebiedszijde 300, basis X 10 / Z 125 (open plein ten noorden van het station) en incident X 0 / Z −20 (net ten zuiden van het station). Noord is +z, gelijk aan de minikaart en de windrichting, dus actueel weer klopt met de echte kaart.
+
+Een andere Nederlandse plek: `py -3 examples/maak_3dbag.py --lat <breedtegraad> --lon <lengtegraad> --size 300 --naam <naam>` (`--zonder-bgt` voor alleen gebouwen). Alleen standaardbibliotheek, geen Blender nodig. Enkele keuzes:
+
+- Terreinlagen liggen 12–38 cm boven 0, omdat Veldzicht zelf een grondvlak op 0 tekent; vlakken op exact dezelfde hoogte flikkeren.
+- Alles wordt precies op de rand van het vierkant afgeknipt. De importer centreert op het midden van de modelomvang, dus één uitstekend gebouw zou de hele kaart verschuiven.
+- `examples/driehoeken.py` knipt BGT-vlakken met gaten in driehoeken. Gecontroleerd op 534 vlakken rond Tilburg: oppervlak klopt tot op 0,5 m².
 
 ## Documentatie en broncode
 

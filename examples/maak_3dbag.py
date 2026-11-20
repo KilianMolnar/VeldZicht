@@ -4,6 +4,8 @@ Bron: 3DBAG API (api.3dbag.nl), TU Delft / 3DBAG, CC BY 4.0. Alleen standaardbib
 
     py -3 examples/maak_3dbag.py --lat 51.5604 --lon 5.0838 --size 300 --naam Tilburg-Station
 
+Met BGT-lagen (straten, spoor, groen, water, bomen) uit examples/bgt_lagen.py, tenzij --zonder-bgt.
+
 Assen in het model: x = oost, y = omhoog, z = noord (zelfde als de minikaart en de windrichting
 van Veldzicht). Hoogte 0 = mediane maaiveldhoogte van de panden. Daardoor is het model gespiegeld
 t.o.v. de glTF-conventie; de materialen zijn dubbelzijdig, dus dat is in beeld niet zichtbaar.
@@ -12,19 +14,22 @@ import argparse
 import json
 import statistics
 import struct
+import sys
 import time
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 API = "https://api.3dbag.nl/collections/pand/items"
 ROOT = Path(__file__).resolve().parent
 PALETTE = {
-    "maaiveld": (0.47, 0.48, 0.46),
     "muur": (0.62, 0.50, 0.41),
     "dak": (0.30, 0.31, 0.33),
     "glasdak": (0.45, 0.62, 0.68),
 }
+NAMES = {"muur": "Gebouwen_gevels", "dak": "Gebouwen_daken", "glasdak": "Gebouwen_glasdaken"}
 
 
 def wgs_to_rd(lat, lon):
@@ -61,68 +66,24 @@ def newell(points):
     return nx, ny, nz
 
 
-def bridge(outer, holes):
-    """Verbind gaten met de buitenring tot één ring (voldoende voor dak- en gevelvlakken)."""
-    ring = list(outer)
-    for hole in sorted(holes, key=lambda h: -max(p[0] for p in h)):
-        hi = max(range(len(hole)), key=lambda i: hole[i][0])
-        hp = hole[hi]
-        oi = min(range(len(ring)), key=lambda i: (ring[i][0]-hp[0])**2+(ring[i][1]-hp[1])**2)
-        loop = hole[hi:]+hole[:hi+1]
-        ring = ring[:oi+1]+loop+[ring[oi]]+ring[oi+1:]
-    return ring
-
-
-def ear_clip(poly):
-    """Driehoeken (indexen) voor een 2D-polygoon, tegen de klok in."""
-    def area(p):
-        return sum(p[i][0]*p[(i+1) % len(p)][1]-p[(i+1) % len(p)][0]*p[i][1] for i in range(len(p)))/2
-    idx = list(range(len(poly)))
-    if area(poly) < 0:
-        idx.reverse()
-
-    def cross(a, b, c):
-        return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
-
-    def inside(p, a, b, c):
-        return cross(a, b, p) >= 0 and cross(b, c, p) >= 0 and cross(c, a, p) >= 0
-
-    triangles, guard = [], 0
-    while len(idx) > 3 and guard < 10000:
-        guard += 1
-        for k in range(len(idx)):
-            i0, i1, i2 = idx[k-1], idx[k], idx[(k+1) % len(idx)]
-            a, b, c = poly[i0], poly[i1], poly[i2]
-            if cross(a, b, c) <= 1e-12:
-                continue
-            if any(inside(poly[j], a, b, c) for j in idx if j not in (i0, i1, i2) and poly[j] not in (a, b, c)):
-                continue
-            triangles.append((i0, i1, i2))
-            idx.pop(k)
-            break
-        else:
-            break  # gedegenereerd restant: overslaan in plaats van vastlopen
-    if len(idx) == 3:
-        triangles.append(tuple(idx))
-    return triangles
-
-
 def triangulate(rings):
-    outer = rings[0]
-    nx, ny, nz = newell(outer)
+    """3D-vlak (buitenring + gaten) -> driehoeken, via projectie op het vlak met de grootste normaalcomponent."""
+    from driehoeken import triangulate2d
+    nx, ny, nz = newell(rings[0])
     axis = max(range(3), key=lambda i: abs((nx, ny, nz)[i]))
     keep = [i for i in range(3) if i != axis]
+    lookup = {}
 
     def flat(ring):
-        return [(p[keep[0]], p[keep[1]]) for p in ring]
-    points3 = list(outer)
-    holes2 = []
-    for hole in rings[1:]:
-        holes2.append(flat(hole))
-        points3 += hole
-    lookup = {xy: p for xy, p in zip(flat(points3), points3)}
-    ring2 = bridge(flat(outer), holes2) if holes2 else flat(outer)
-    return [[lookup[ring2[i]] for i in tri] for tri in ear_clip(ring2)]
+        out = []
+        for p in ring:
+            xy = (p[keep[0]], p[keep[1]])
+            lookup.setdefault(xy, p)
+            out.append(xy)
+        return out
+    outer = flat(rings[0])
+    holes = [flat(r) for r in rings[1:]]
+    return [[lookup[xy] for xy in tri] for tri in triangulate2d(outer, holes)]
 
 
 def buildings(pages, cx, cy, half):
@@ -141,8 +102,8 @@ def buildings(pages, cx, cy, half):
             attrs = main.get("attributes", {})
             xs = [v[0] for v in verts] or [0]
             ys = [v[1] for v in verts] or [0]
-            mx, my = (min(xs)+max(xs))/2, (min(ys)+max(ys))/2
-            if abs(mx-cx) > half or abs(my-cy) > half:
+            # Elk pand dat het vierkant raakt; building_groups knipt het daarna precies af.
+            if max(xs) < cx-half or min(xs) > cx+half or max(ys) < cy-half or min(ys) > cy+half:
                 continue
             ids.add(feature["id"])
             if attrs.get("b3_h_maaiveld") is not None:
@@ -176,22 +137,61 @@ def buildings(pages, cx, cy, half):
     return out, ground, len(ids)
 
 
-def glb(triangles, ground, cx, cy, half, credit):
+def clip3d(points, half):
+    """Knip een vlakke 3D-polygoon (x, y, z) af op |x|, |z| <= half; y wordt meegeïnterpoleerd."""
+    for axis, sign in ((0, 1), (0, -1), (2, 1), (2, -1)):
+        if not points:
+            return []
+        out = []
+        for i, p in enumerate(points):
+            q = points[i-1]
+            pin, qin = sign*p[axis] <= half, sign*q[axis] <= half
+            if pin != qin:
+                t = (half*sign-q[axis])/(p[axis]-q[axis])
+                out.append(tuple(q[k]+t*(p[k]-q[k]) for k in range(3)))
+            if pin:
+                out.append(p)
+        points = out
+    return points
+
+
+def building_groups(triangles, ground, cx, cy):
     groups = {}
     for mat, tri in triangles:
-        groups.setdefault(mat, []).extend((x-cx, max(0.0, z-ground), y-cy) for x, y, z in tri)
-    groups["maaiveld"] = [(-half, 0, -half), (half, 0, half), (half, 0, -half),
-                          (-half, 0, -half), (-half, 0, half), (half, 0, half)]
-    names = {"maaiveld": "Terrain", "muur": "Gebouwen_gevels", "dak": "Gebouwen_daken", "glasdak": "Gebouwen_glasdaken"}
+        groups.setdefault((NAMES[mat], mat), []).extend((x-cx, max(0.0, z-ground), y-cy) for x, y, z in tri)
+    return groups
+
+
+def clip_groups(groups, half):
+    """Alles precies op de rand van het vierkant afknippen. De importer centreert op het midden van
+    de modelomvang; zonder deze stap schuift de kaart als iets aan één kant uitsteekt."""
+    out = {}
+    for key, pts in groups.items():
+        kept = []
+        for t in range(0, len(pts), 3):
+            tri = pts[t:t+3]
+            if all(abs(p[0]) <= half and abs(p[2]) <= half for p in tri):
+                kept.extend(tri)
+                continue
+            poly = clip3d(tri, half)
+            for i in range(1, len(poly)-1):
+                kept.extend((poly[0], poly[i], poly[i+1]))
+        out[key] = kept
+    return out
+
+
+def glb(groups, palette, credit):
+    """groups: {(knoopnaam, materiaal): [punten]}; elke drie punten vormen een driehoek."""
     binary = bytearray()
     doc = {"asset": {"version": "2.0", "generator": "Veldzicht 3D BAG-generator", "copyright": credit},
            "scenes": [{"nodes": []}], "scene": 0, "nodes": [], "meshes": [], "materials": [],
            "accessors": [], "bufferViews": []}
-    for mat, rgb in PALETTE.items():
+    materials = list(palette)
+    for mat, rgb in palette.items():
         doc["materials"].append({"name": mat, "doubleSided": True, "pbrMetallicRoughness": {
             "baseColorFactor": [*rgb, 1], "metallicFactor": .05 if mat != "glasdak" else .4,
             "roughnessFactor": .85 if mat != "glasdak" else .3}})
-    for mat, points in groups.items():
+    for (name, mat), points in groups.items():
         if not points:
             continue
         i = len(doc["nodes"])
@@ -201,8 +201,8 @@ def glb(triangles, ground, cx, cy, half, credit):
         doc["bufferViews"].append({"buffer": 0, "byteOffset": offset, "byteLength": len(binary)-offset, "target": 34962})
         doc["accessors"].append({"bufferView": i, "componentType": 5126, "count": len(points), "type": "VEC3",
                                  "min": list(map(min, zip(*points))), "max": list(map(max, zip(*points)))})
-        doc["meshes"].append({"primitives": [{"attributes": {"POSITION": i}, "material": list(PALETTE).index(mat)}]})
-        doc["nodes"].append({"name": names[mat], "mesh": i})
+        doc["meshes"].append({"primitives": [{"attributes": {"POSITION": i}, "material": materials.index(mat)}]})
+        doc["nodes"].append({"name": name, "mesh": i})
         doc["scenes"][0]["nodes"].append(i)
     doc["buffers"] = [{"byteLength": len(binary)}]
     meta = json.dumps(doc, separators=(",", ":")).encode()
@@ -219,24 +219,40 @@ def main():
     ap.add_argument("--size", type=int, default=300, help="zijde van het zoekvierkant in m (120-360)")
     ap.add_argument("--naam", default="3DBAG")
     ap.add_argument("--cache", type=Path, help="JSON-bestand om de download te bewaren/hergebruiken")
+    ap.add_argument("--zonder-bgt", action="store_true", help="alleen gebouwen, geen straten/spoor/groen/bomen")
     args = ap.parse_args()
     if not 120 <= args.size <= 360:
         ap.error("--size moet tussen 120 en 360 liggen")
     cx, cy = wgs_to_rd(args.lat, args.lon)
     half = args.size/2
-    if args.cache and args.cache.is_file():
-        pages = json.loads(args.cache.read_text(encoding="utf-8"))
-    else:
-        pages = download(cx, cy, half+60)
-        if args.cache:
-            args.cache.write_text(json.dumps(pages), encoding="utf-8")
-    triangles, ground, count = buildings(pages, cx, cy, half)
-    credit = f"Gebouwen: 3DBAG (TU Delft / 3DBAG, CC BY 4.0, 3dbag.nl), {args.naam}, RD {cx:.0f},{cy:.0f}"
-    data = glb(triangles, ground, cx, cy, half, credit)
+    cache = json.loads(args.cache.read_text(encoding="utf-8")) if args.cache and args.cache.is_file() else {}
+    if isinstance(cache, list):  # oud cacheformaat: alleen 3D BAG-pagina's
+        cache = {"3dbag": cache}
+    sys.path.insert(0, str(ROOT))
+    import bgt_lagen
+    if "3dbag" not in cache:
+        cache["3dbag"] = download(cx, cy, half+60)
+    if not args.zonder_bgt and "bgt" not in cache:
+        cache["bgt"] = bgt_lagen.download(cx, cy, half)
+    if args.cache:
+        args.cache.write_text(json.dumps(cache), encoding="utf-8")
+    triangles, ground, count = buildings(cache["3dbag"], cx, cy, half)
+    groups = building_groups(triangles, ground, cx, cy)
+    palette = dict(PALETTE)
+    credit = f"Gebouwen: 3DBAG (TU Delft / 3DBAG, CC BY 4.0, 3dbag.nl)"
+    if not args.zonder_bgt:
+        groups.update(bgt_lagen.layers(cache["bgt"], cx, cy, half, triangulate))
+        palette.update(bgt_lagen.COLORS)
+        credit += " · " + bgt_lagen.CREDIT
+    groups = clip_groups(groups, half)
+    data = glb(groups, palette, f"{credit} · {args.naam}, RD {cx:.0f},{cy:.0f}")
     target = ROOT/f"{args.naam}.glb"
     target.write_bytes(data)
-    print(f"{count} panden, {len(triangles)} driehoeken, maaiveld {ground:.2f} m NAP, "
+    total = sum(len(v) for v in groups.values())//3
+    print(f"{count} panden, {total} driehoeken in {len(groups)} lagen, maaiveld {ground:.2f} m NAP, "
           f"{len(data)/1024**2:.1f} MiB -> {target}")
+    for (name, mat), pts in sorted(groups.items()):
+        print(f"  {name:28s} {mat:10s} {len(pts)//3:7d}")
 
 
 if __name__ == "__main__":
