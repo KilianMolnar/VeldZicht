@@ -2,6 +2,7 @@ import {installImporter} from './import-ui.js';
 import {installSightDemo} from './sight-demo.js';
 import {installReplay} from './replay.js';
 import {installBuilder,renderSensors,renderObservations} from './builder.js';
+import {installFullscreen} from './hud.js';
 const $ = (id) => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const node = (name, text) => {
@@ -30,6 +31,7 @@ const symbols = {
   step:'m5 5 11 7-11 7zm13 0v14',folder:'M3 6h6l2 2h10v11H3z',
   download:'M12 3v11m-5-5 5 5 5-5M4 16v4h16v-4', wind:'M2 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M3 16h5',
   radio:'M9 9a4 4 0 0 0 0 6m6-6a4 4 0 0 1 0 6M6 5a9 9 0 0 0 0 14M18 5a9 9 0 0 1 0 14M12 12h.1',
+  expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -157,10 +159,12 @@ function chooseCamera(mode) {
   print('view-guide',mode==='free'?'Slepen om te draaien · Scrollen om te zoomen':'OEFENGEBIED / SAR');
 }
 all('[data-camera]').forEach(el=>el.addEventListener('click',()=>chooseCamera(el.dataset.camera)));
+const hud=installFullscreen({panel:document.querySelector('.scene-panel'),viewport:document.querySelector('.scene-panel .viewport'),
+  button:$('fullscreen-button'),onPlay:()=>$('play').click(),onError:showError});
 function selectDrone(value) {
   if(!state?.drones.some(d=>d.id===value)) return;
   selected=value;scene?.setSelection(value);
-  renderFleet();drawMap();
+  renderFleet();drawMap();hud.render(state,selected);
   if (['follow','fpv'].includes(camera)) chooseCamera(camera);
 }
 async function initScene() {
@@ -406,7 +410,7 @@ function render() {
     const status=statusName[state.status]||state.status;
     print('run-status',status);$('run-status').className='pill '+({running:'active',paused:'warn'}[state.status]||'');
     print('phase',state.reason || ({ready:'Klaar voor taakverdeling',paused:'Missie staat stil',running:m.available?'Zoekmissie in uitvoering':'Terugkeer naar basis'}[state.status]||status));
-    renderFleet();drawMap();syncControls();
+    renderFleet();drawMap();syncControls();hud.render(state,selected);
     const events=state.events.slice(-3).reverse();
     const key=JSON.stringify(events);
     if(key!==lastEventKey){renderEventList($('events-mini'),events);lastEventKey=key;}

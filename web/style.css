@@ -341,3 +341,29 @@ td:not(:first-child) { font-family: var(--mono); }
   .sight-controls { grid-template-columns: 1fr auto; }
   .sight-controls label { text-align: end; }
 }
+/* Volledig scherm: terreinbeeld vult het scherm, missiegegevens rechtsonder. */
+.scene-panel:fullscreen { display: flex; flex-direction: column; width: 100vw; height: 100vh; max-height: none; margin: 0; border: 0; background: #0f1d2a; }
+.scene-panel:fullscreen > .viewport { flex: 1; min-height: 0; }
+.scene-panel:fullscreen > .panel-head, .scene-panel:fullscreen > .camera-bar { background: white; }
+.hud { position: absolute; right: 13px; bottom: 13px; z-index: 3; width: min(310px, calc(100% - 26px)); color: white; background: #112b43eb; border: 1px solid #ffffff40; border-radius: 2px; padding: 11px 13px; font: 12px/1.35 var(--mono); box-shadow: 0 6px 22px #0006; }
+.hud[hidden] { display: none; }
+.hud-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #ffffff2e; }
+.hud-head span { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #b9c8d6; }
+.hud-head b { font-size: 22px; letter-spacing: -.5px; }
+.hud-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 0; }
+.hud-grid dt { font-size: 9px; letter-spacing: .8px; text-transform: uppercase; color: #a9bacb; }
+.hud-grid dd { margin: 1px 0 0; white-space: nowrap; }
+.hud-grid dd b { font-size: 16px; }
+.hud-section { margin-top: 9px; padding-top: 8px; border-top: 1px solid #ffffff2e; }
+.hud-title { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.hud-link { font-size: 10px; color: #8fdca5; font-weight: 600; }
+.hud-link.offline { color: #ffb36b; }
+.hud-task { margin: 2px 0 0; color: #c9d6e2; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-bar { height: 4px; margin-top: 7px; background: #ffffff26; }
+.hud-bar b { display: block; height: 100%; width: 0; background: #7fd09a; transition: width .3s; }
+.hud-bar b.low { background: #e09445; }
+.hud-weather { font-size: 11px; color: #d6e1ea; }
+.hud-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 10px; color: #a9bacb; }
+.hud-actions button { font: 600 12px var(--mono); color: var(--ink); background: white; border: 0; border-radius: 2px; padding: 6px 12px; cursor: pointer; }
+.hud-actions button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 560px) { .hud { left: 9px; right: 9px; width: auto; bottom: 9px; padding: 9px; } }
