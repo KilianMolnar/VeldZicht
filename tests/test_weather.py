@@ -116,5 +116,18 @@ class DeconflictionTests(unittest.TestCase):
             self.assertLess(b.x, -25, f"drone 2 kwam niet langs (dy={dy})")
 
 
+class SearchCompletenessTests(unittest.TestCase):
+    def test_dense_city_search_finds_nearly_everyone_and_lands(self):
+        """Regressie: in dichte bebouwing bleef tot 12% onontdekt (cellen met een dak in het midden
+        telden niet als zoekbaar, en zonder nazoek kreeg een korte blik maar één kans)."""
+        s = Simulation(dict(location="centrum", seed=42))
+        s.start()
+        while s.status == "running":
+            s.step()
+        self.assertGreaterEqual(len(s.local_seen), .99*s.config["victims"])
+        self.assertTrue(all(d.mode in ("landed", "failed") for d in s.drones))
+        self.assertTrue(any("Nazoek" in e["text"] for e in s.events) or s.reason == "Zoekmissie voltooid")
+
+
 if __name__ == "__main__":
     unittest.main()

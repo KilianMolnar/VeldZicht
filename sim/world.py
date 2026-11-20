@@ -160,10 +160,17 @@ class World:
             for col in range(GRID):
                 x, z = (-.5+(col+.5)/GRID)*size,(-.5+(row+.5)/GRID)*size
                 self.terrain_index.add((row*GRID+col,x,z),x,z,x,z)
-                if not self.solid(x,z) and not self.forbidden(x,z):
+                # Een cel is zoekbaar zodra er ergens vrije grond in ligt, niet alleen in het midden:
+                # in een binnenstad staat het midden vaak op een dak terwijl de straat ernaast vrij is.
+                # Het zoekpunt is het vrije punt het dichtst bij het midden.
+                step = size/GRID
+                free = [(x+u*step, z+v*step) for u in (0,-.2,.2,-.4,.4) for v in (0,-.2,.2,-.4,.4)
+                        if not self.solid(x+u*step, z+v*step) and not self.forbidden(x+u*step, z+v*step)]
+                if free:
                     idx = row*GRID+col
-                    self.cells[idx] = (x,z)
-                    self.cell_index.add((idx,x,z),x,z,x,z)
+                    px, pz = min(free, key=lambda p: ((p[0]-x)**2+(p[1]-z)**2, p))
+                    self.cells[idx] = (px,pz)
+                    self.cell_index.add((idx,px,pz),px,pz,px,pz)
         if not self.cells:raise ValueError('Het zoekgebied bevat geen vrije grond.')
         self.public['relief']=[round(self.height(((i%GRID+.5)/GRID-.5)*size,((i//GRID+.5)/GRID-.5)*size),2) for i in range(GRID*GRID)]
         self.public["searchable_cells"] = sorted(self.cells)

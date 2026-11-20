@@ -71,13 +71,19 @@ def scan(world,config,d,second):
         spec,reach,factor,axis=optics(world,config,d,s)
         bounds=(d.x-reach,d.z-reach,d.x+reach,d.z+reach)
         valid_cells=set()
+        optical=s['type'] in ('wide','zoom')
         for idx,x,z in world.terrain_index.near(*bounds):
             if idx in valid_cells:continue
             y=world.height(x,z)+.3
             if sees(world,d,x,z,y,spec,reach,axis) is not None:
                 terrain.add(idx);valid_cells.add(idx)
-            if idx in world.cells and s['type'] in ('wide','zoom') and sees(world,d,x,z,world.ground(x,z)+.8,spec,reach,axis) is not None:
-                person_cells.add(idx)
+            if idx in world.cells and optical:
+                # Kijk naar het vrije zoekpunt van de cel, niet naar het midden (dat kan een dak zijn).
+                px,pz=world.cells[idx]
+                dist=sees(world,d,px,pz,world.ground(px,pz)+.8,spec,reach,axis)
+                if dist is not None:
+                    person_cells.add(idx)
+                    _search_effort(config,d,s,spec,idx,dist,reach,factor,second)
         s['visible_cells']=sorted(valid_cells)
         if valid_cells:s['last']=dict(time=second,text=f'{len(valid_cells)} terreincellen gemeten')
         if s['type']=='lidar':continue
@@ -94,7 +100,7 @@ def scan(world,config,d,second):
             d.dwell[key]=(second,duration)
             if duration<spec['dwell']:continue
             # Vlagen laten het beeld trillen: iets minder trefkans per m/s stootoverschot.
-            probability=(.98-.35*(dist/max(1,reach))**2)*factor*(1-.008*max(0,config.get('gusts',0)-config['wind']))
+            probability=(.98-.35*(dist/max(1,reach))**2)*factor*shake(config)
             if sample(config['seed'],second,d.id,idx)>=probability:continue
             if hasattr(d,'sensor_hits'):d.sensor_hits.add(idx)
             previous=d.observations.get(idx)
@@ -123,4 +129,23 @@ def scan(world,config,d,second):
             s['last']=dict(time=second,text=obs['label']+f' · vondst {idx}')
             if stage=='person' and idx not in d.seen:new.add(idx)
     d.dwell={k:v for k,v in d.dwell.items() if v[0]>=second-1}
+    d.cell_dwell={k:v for k,v in d.cell_dwell.items() if v[0]>=second-1}
     return terrain,person_cells-d.cells,new,updates
+
+
+def shake(config):
+    """Windstoten laten het beeld trillen: iets minder trefkans per m/s stootoverschot."""
+    return 1-.008*max(0,config.get('gusts',0)-config['wind'])
+
+
+def _search_effort(config,d,s,spec,idx,dist,reach,factor,second):
+    """Zoekinspanning per grondcel (POD, probability of detection, zoals in IAMSAR).
+    Dezelfde dwell- en trefkansregels als voor een persoon in die cel, zonder te weten of er
+    iemand ligt. Onafhankelijke kansen stapelen: POD = 1 - (1-POD)(1-p)."""
+    key=(s['slot'],idx)
+    last,duration=d.cell_dwell.get(key,(-2,0))
+    duration=(duration if last==second-1 else 0)+1/(1+d.speed/5)
+    d.cell_dwell[key]=(second,duration)
+    if duration<spec['dwell']:return
+    p=max(0.0,(.98-.35*(dist/max(1,reach))**2)*factor*shake(config))
+    d.pod[idx]=1-(1-d.pod.get(idx,0.0))*(1-p)
