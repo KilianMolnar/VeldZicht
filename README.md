@@ -49,6 +49,12 @@ Deze kopie voegt toe:
 - **Temperatuur**: kou verlaagt de bruikbare accucapaciteit (~1,2 % per graad onder 20 °C, minimaal 45 %), en dat zie je terug in verbruik, terugkeerreserve en resterende minuten. Warmte verlaagt het contrast van de warmtebeeldcamera.
 - **Neerslag** dempt het sensorbereik; boven de **Regengrens** keren drones terug.
 
+### Echte gebouwen: Tilburg Station (3D BAG)
+
+`examples/Tilburg-Station.glb` bevat de 94 echte panden in een vierkant van 300 × 300 m rond station Tilburg, met dakvormen uit de [3D BAG](https://3dbag.nl) (TU Delft / 3DBAG, CC BY 4.0). Importeer via **Instellingen → Eigen omgeving importeren** met schaal 1, gebiedszijde 300, basis X −4 / Z 110 (open terrein ten noorden van het station) en incident X 20 / Z −15. Noord is +z, gelijk aan de minikaart en de windrichting, dus actueel weer klopt met de echte kaart.
+
+Een andere Nederlandse plek maak je met `py -3 examples/maak_3dbag.py --lat <breedtegraad> --lon <lengtegraad> --size 300 --naam <naam>`. Het script haalt de panden op bij de 3DBAG API en schrijft een GLB met een vlak maaiveld (`Terrain`) zonder Blender. Wegen, spoor en bomen zitten niet in de 3D BAG.
+
 ## Documentatie en broncode
 
 | Onderdeel | Vindplaats |
