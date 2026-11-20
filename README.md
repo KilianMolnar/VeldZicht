@@ -49,12 +49,16 @@ Deze kopie voegt toe:
 - **Temperatuur**: kou verlaagt de bruikbare accucapaciteit (~1,2 % per graad onder 20 °C, minimaal 45 %), en dat zie je terug in verbruik, terugkeerreserve en resterende minuten. Warmte verlaagt het contrast van de warmtebeeldcamera.
 - **Neerslag** dempt het sensorbereik; boven de **Regengrens** keren drones terug.
 
-### Echte omgeving: Tilburg Station (3D BAG + BGT)
+### Echte omgeving: Tilburg Station (3D BAG + BGT + luchtfoto)
 
 `examples/Tilburg-Station.glb` is een vierkant van 300 × 300 m rond station Tilburg met:
 
 - **114 echte panden** met dakvormen uit de [3D BAG](https://3dbag.nl) (TU Delft / 3DBAG, CC BY 4.0);
 - **straten, fietspaden, stoepen, parkeervakken, groen, spoorstaven, perrons (0,84 m), perronoverkappingen en bomen** uit de [BGT](https://www.pdok.nl/introductie/-/article/basisregistratie-grootschalige-topografie-bgt-) via de PDOK OGC API (CC BY 4.0).
+
+- een **luchtfoto** (PDOK Beeldmateriaal Nederland, 8 cm, CC BY 4.0) van bovenaf geprojecteerd op grond, daken, perrons en overkappingen. De platte BGT-kleurvlakken vervallen dan; alles met hoogte blijft voor de vliegsimulatie. De importer verkleint texturen tot 2048 px, dus ca. 15 cm per pixel over 300 m. Gevels hebben geen foto (een luchtfoto bevat geen gevels). `--zonder-luchtfoto` geeft de BGT-kleurvlakken terug.
+
+De volg- en vrije camera blijven boven de hoogtekaart: zit er bebouwing tussen drone en camera, dan stijgt de camera erboven uit in plaats van in een gevel te belanden.
 
 Importeer via **Instellingen → Eigen omgeving importeren** met schaal 1, gebiedszijde 300, basis X 10 / Z 125 (open plein ten noorden van het station) en incident X 0 / Z −20 (net ten zuiden van het station). Noord is +z, gelijk aan de minikaart en de windrichting, dus actueel weer klopt met de echte kaart.
 

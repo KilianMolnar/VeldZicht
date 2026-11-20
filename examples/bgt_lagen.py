@@ -102,8 +102,11 @@ def polygons(geometry):
     return []
 
 
-def layers(data, cx, cy, half, triangulate):
-    """{(knoopnaam, materiaal): [driehoekspunten]} in modelassen (x oost, y omhoog, z noord)."""
+def layers(data, cx, cy, half, triangulate, photo=False):
+    """{(knoopnaam, materiaal): [driehoekspunten]} in modelassen (x oost, y omhoog, z noord).
+
+    Met photo=True vervallen de platte vlakken (terrein, wegen) en de spoorstaven: die staan al
+    op de luchtfoto. Alles met hoogte (perrons, overkappingen, viaducten, bouwwerken, bomen) blijft."""
     groups = {}
 
     def add(name, mat, pts):
@@ -147,7 +150,7 @@ def layers(data, cx, cy, half, triangulate):
             j = (i+1) % 4
             add(name, mat, [lo[i], lo[j], hi[j], lo[i], hi[j], hi[i]])
 
-    for col in ("begroeidterreindeel", "onbegroeidterreindeel", "waterdeel", "ondersteunendwegdeel"):
+    for col in () if photo else ("begroeidterreindeel", "onbegroeidterreindeel", "waterdeel", "ondersteunendwegdeel"):
         for f in data.get(col, []):
             p = f["properties"]
             mat = terrain_material(col, p)
@@ -159,7 +162,7 @@ def layers(data, cx, cy, half, triangulate):
         for rings in polygons(f["geometry"]):
             if level > 0:
                 flat_polygon("Viaducten", "beton", rings, BRIDGE*level)
-            else:
+            elif not photo:
                 flat_polygon("Terrain_bgt_wegen", road_material(p), rings, ROAD)
     for f in data.get("overbruggingsdeel", []):
         if (f["properties"].get("relatieve_hoogteligging") or 0) > 0:
@@ -176,7 +179,7 @@ def layers(data, cx, cy, half, triangulate):
                 prism("Overkappingen", "overkapping", rings, *CANOPY, underside=True)
             else:
                 prism("Overige_bouwwerken", "beton", rings, 0, SHED)
-    for f in data.get("spoor", []):
+    for f in [] if photo else data.get("spoor", []):
         g = f["geometry"]
         lines = [g["coordinates"]] if g["type"] == "LineString" else g.get("coordinates", [])
         for line in lines:

@@ -4,7 +4,8 @@ Bron: 3DBAG API (api.3dbag.nl), TU Delft / 3DBAG, CC BY 4.0. Alleen standaardbib
 
     py -3 examples/maak_3dbag.py --lat 51.5604 --lon 5.0838 --size 300 --naam Tilburg-Station
 
-Met BGT-lagen (straten, spoor, groen, water, bomen) uit examples/bgt_lagen.py, tenzij --zonder-bgt.
+Met BGT-lagen (straten, spoor, groen, water, bomen) uit examples/bgt_lagen.py, tenzij --zonder-bgt,
+en een PDOK-luchtfoto op grond en daken (examples/luchtfoto.py), tenzij --zonder-luchtfoto.
 
 Assen in het model: x = oost, y = omhoog, z = noord (zelfde als de minikaart en de windrichting
 van Veldzicht). Hoogte 0 = mediane maaiveldhoogte van de panden. Daardoor is het model gespiegeld
@@ -180,36 +181,59 @@ def clip_groups(groups, half):
     return out
 
 
-def glb(groups, palette, credit):
-    """groups: {(knoopnaam, materiaal): [punten]}; elke drie punten vormen een driehoek."""
+def glb(groups, palette, credit, texture=None, half=None):
+    """groups: {(knoopnaam, materiaal): [punten]}; elke drie punten vormen een driehoek.
+    texture: JPEG voor materiaal luchtfoto.MATERIAL, van bovenaf geprojecteerd over [-half, half]²."""
+    import luchtfoto
     binary = bytearray()
     doc = {"asset": {"version": "2.0", "generator": "Veldzicht 3D BAG-generator", "copyright": credit},
            "scenes": [{"nodes": []}], "scene": 0, "nodes": [], "meshes": [], "materials": [],
            "accessors": [], "bufferViews": []}
+
+    def view(data, target=None):
+        binary.extend(b"\0"*(-len(binary) % 4))
+        entry = {"buffer": 0, "byteOffset": len(binary), "byteLength": len(data)}
+        if target:
+            entry["target"] = target
+        binary.extend(data)
+        doc["bufferViews"].append(entry)
+        return len(doc["bufferViews"])-1
+
     materials = list(palette)
     for mat, rgb in palette.items():
         doc["materials"].append({"name": mat, "doubleSided": True, "pbrMetallicRoughness": {
             "baseColorFactor": [*rgb, 1], "metallicFactor": .05 if mat != "glasdak" else .4,
             "roughnessFactor": .85 if mat != "glasdak" else .3}})
+    if texture:
+        image = view(texture)
+        doc["images"] = [{"bufferView": image, "mimeType": "image/jpeg", "name": "luchtfoto"}]
+        doc["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}]
+        doc["textures"] = [{"sampler": 0, "source": 0}]
+        materials.append(luchtfoto.MATERIAL)
+        doc["materials"].append({"name": luchtfoto.MATERIAL, "doubleSided": True, "pbrMetallicRoughness": {
+            "baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 1}})
     for (name, mat), points in groups.items():
         if not points:
             continue
-        i = len(doc["nodes"])
-        offset = len(binary)
-        for p in points:
-            binary.extend(struct.pack("<3f", *p))
-        doc["bufferViews"].append({"buffer": 0, "byteOffset": offset, "byteLength": len(binary)-offset, "target": 34962})
-        doc["accessors"].append({"bufferView": i, "componentType": 5126, "count": len(points), "type": "VEC3",
+        pos = view(b"".join(struct.pack("<3f", *p) for p in points), 34962)
+        doc["accessors"].append({"bufferView": pos, "componentType": 5126, "count": len(points), "type": "VEC3",
                                  "min": list(map(min, zip(*points))), "max": list(map(max, zip(*points)))})
-        doc["meshes"].append({"primitives": [{"attributes": {"POSITION": i}, "material": materials.index(mat)}]})
-        doc["nodes"].append({"name": name, "mesh": i})
-        doc["scenes"][0]["nodes"].append(i)
+        attributes = {"POSITION": len(doc["accessors"])-1}
+        if mat == luchtfoto.MATERIAL:
+            if not texture:
+                raise ValueError("Fotomateriaal zonder luchtfoto.")
+            coords = [luchtfoto.uv(p, half) for p in points]
+            uvs = view(b"".join(struct.pack("<2f", *c) for c in coords), 34962)
+            doc["accessors"].append({"bufferView": uvs, "componentType": 5126, "count": len(coords), "type": "VEC2"})
+            attributes["TEXCOORD_0"] = len(doc["accessors"])-1
+        doc["meshes"].append({"primitives": [{"attributes": attributes, "material": materials.index(mat)}]})
+        doc["nodes"].append({"name": name, "mesh": len(doc["meshes"])-1})
+        doc["scenes"][0]["nodes"].append(len(doc["nodes"])-1)
+    binary.extend(b"\0"*(-len(binary) % 4))
     doc["buffers"] = [{"byteLength": len(binary)}]
     meta = json.dumps(doc, separators=(",", ":")).encode()
     meta += b" "*(-len(meta) % 4)
-    binary += b"\0"*(-len(binary) % 4)
-    return struct.pack("<4sIIII", b"glTF", 2, 28+len(meta)+len(binary), len(meta), 0x4e4f534a) + meta + \
-        struct.pack("<II", len(binary), 0x004e4942) + binary
+    return struct.pack("<4sIIII", b"glTF", 2, 28+len(meta)+len(binary), len(meta), 0x4e4f534a) + meta +         struct.pack("<II", len(binary), 0x004e4942) + binary
 
 
 def main():
@@ -220,6 +244,8 @@ def main():
     ap.add_argument("--naam", default="3DBAG")
     ap.add_argument("--cache", type=Path, help="JSON-bestand om de download te bewaren/hergebruiken")
     ap.add_argument("--zonder-bgt", action="store_true", help="alleen gebouwen, geen straten/spoor/groen/bomen")
+    ap.add_argument("--zonder-luchtfoto", action="store_true", help="BGT-kleurvlakken i.p.v. luchtfoto op grond en daken")
+    ap.add_argument("--pixels", type=int, default=2048, help="zijde van de luchtfoto in pixels (256-2500)")
     args = ap.parse_args()
     if not 120 <= args.size <= 360:
         ap.error("--size moet tussen 120 en 360 liggen")
@@ -230,6 +256,11 @@ def main():
         cache = {"3dbag": cache}
     sys.path.insert(0, str(ROOT))
     import bgt_lagen
+    import luchtfoto
+    photo = not args.zonder_luchtfoto
+    texture = None
+    if photo:
+        texture = luchtfoto.fetch(cx, cy, half, args.pixels)
     if "3dbag" not in cache:
         cache["3dbag"] = download(cx, cy, half+60)
     if not args.zonder_bgt and "bgt" not in cache:
@@ -241,11 +272,15 @@ def main():
     palette = dict(PALETTE)
     credit = f"Gebouwen: 3DBAG (TU Delft / 3DBAG, CC BY 4.0, 3dbag.nl)"
     if not args.zonder_bgt:
-        groups.update(bgt_lagen.layers(cache["bgt"], cx, cy, half, triangulate))
+        groups.update(bgt_lagen.layers(cache["bgt"], cx, cy, half, triangulate, photo=photo))
         palette.update(bgt_lagen.COLORS)
         credit += " · " + bgt_lagen.CREDIT
+    if photo:
+        groups.update(luchtfoto.ground(half))
+        groups = luchtfoto.drape(groups)
+        credit += " · " + luchtfoto.CREDIT
     groups = clip_groups(groups, half)
-    data = glb(groups, palette, f"{credit} · {args.naam}, RD {cx:.0f},{cy:.0f}")
+    data = glb(groups, palette, f"{credit} · {args.naam}, RD {cx:.0f},{cy:.0f}", texture, half)
     target = ROOT/f"{args.naam}.glb"
     target.write_bytes(data)
     total = sum(len(v) for v in groups.values())//3

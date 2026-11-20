@@ -28,6 +28,25 @@ function groundAt(world,x,z){
   const index=v=>clamp(Math.floor((v/world.size+.5)*60),0,59);
   return world.terrain[index(z)*60+index(x)];
 }
+// Hoogste vaste hoogte (maaiveld of bebouwing) in een cel van de hoogtekaart; buiten het gebied 0.
+function solidAt(world,x,z){
+  const h=world?.size/2;
+  if(!h||Math.abs(x)>=h||Math.abs(z)>=h)return 0;
+  const index=v=>clamp(Math.floor((v/world.size+.5)*60),0,59),i=index(z)*60+index(x);
+  return Math.max(world.terrain?.[i]||0,world.surface?.[i]||0);
+}
+// Hoogte waarop een camera bij (to) vrij zicht heeft op (from): boven elk obstakel ertussen.
+function clearSight(world,from,to){
+  let need=to.y;
+  const steps=Math.max(2,Math.ceil(Math.hypot(to.x-from.x,to.z-from.z)));
+  for(let i=1;i<=steps;i++){
+    const t=i/steps,x=from.x+(to.x-from.x)*t,z=from.z+(to.z-from.z)*t;
+    const top=solidAt(world,x,z)+1.5;
+    // Lijn van drone naar camera moet op dit punt boven het obstakel liggen.
+    if(from.y+(need-from.y)*t<top)need=from.y+(top-from.y)/t;
+  }
+  return need;
+}
 function boundaries(world){
   const edges=[],h=world.size/2,group=new T.Group();
   for(const s of world.sectors){
@@ -250,11 +269,14 @@ export function createScene(container,onSelect=()=>{},onFPS=()=>{}){
         viewCenter.set(pos.x+s*28,pos.y-(pos.y>5?11:1.0),pos.z+c*28);
       }else{
         camPos.set(pos.x-s*5.4+c*2.4,Math.max(1.3,pos.y+2.5),pos.z-c*5.4-s*2.4);
+        // Niet in een gevel: stijg boven alles tussen drone en camera uit (echte bebouwing).
+        if(world.asset||world.surface?.some(h=>h>0))camPos.y=Math.min(pos.y+60,clearSight(world,pos,camPos));
         viewCenter.set(pos.x+s*1.4,pos.y+.04,pos.z+c*1.4);
       }
     }else if(mode==='free'){
       const {x,y,z,az,el,distance}=free;
       viewCenter.set(x,y,z);camPos.set(x+Math.sin(az)*Math.cos(el)*distance,y+Math.sin(el)*distance,z+Math.cos(az)*Math.cos(el)*distance);
+      camPos.y=Math.max(camPos.y,solidAt(world,camPos.x,camPos.z)+2);
     }else{
       const b=world.base,w=options.explore?b:world.wreck;
       const x=b.x*.38+w.x*.62,z=b.z*.30+w.z*.70;
