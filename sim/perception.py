@@ -3,6 +3,7 @@ from math import cos, sin, radians, sqrt, acos, tan
 from .physics import effective_sensor, sample
 from .weather import rain_factor, thermal_contrast
 
+POD_SATURATED=.999  # zoekinspanning per plek: hoger telt niet meer mee
 LABELS={'unknown':'Persoon gedetecteerd, status onbekend','alive':'Levend, geen zichtbaar letsel','injured':'Mogelijk gewond','deceased':'Mogelijk overleden'}
 
 
@@ -78,12 +79,15 @@ def scan(world,config,d,second):
             if sees(world,d,x,z,y,spec,reach,axis) is not None:
                 terrain.add(idx);valid_cells.add(idx)
             if idx in world.cells and optical:
-                # Kijk naar het vrije zoekpunt van de cel, niet naar het midden (dat kan een dak zijn).
-                px,pz=world.cells[idx]
-                dist=sees(world,d,px,pz,world.ground(px,pz)+.8,spec,reach,axis)
-                if dist is not None:
-                    person_cells.add(idx)
-                    _search_effort(config,d,s,spec,idx,dist,reach,factor,second)
+                # Kijk naar de vrije plekken van de cel, niet naar het midden (dat kan een dak zijn).
+                # Punt 0 (het zoekpunt) bepaalt de dekking; alle punten tellen voor de zoekinspanning.
+                for k,(px,pz) in enumerate(world.cell_points[idx]):
+                    # Een plek die deze drone al ruim boven het doel heeft, hoeft niet opnieuw doorgerekend.
+                    if k and d.pod.get((idx,k),0.0)>=POD_SATURATED:continue
+                    dist=sees(world,d,px,pz,world.ground(px,pz)+.8,spec,reach,axis)
+                    if dist is None:continue
+                    if k==0:person_cells.add(idx)
+                    _search_effort(config,d,s,spec,(idx,k),dist,reach,factor,second)
         s['visible_cells']=sorted(valid_cells)
         if valid_cells:s['last']=dict(time=second,text=f'{len(valid_cells)} terreincellen gemeten')
         if s['type']=='lidar':continue
@@ -138,14 +142,14 @@ def shake(config):
     return 1-.008*max(0,config.get('gusts',0)-config['wind'])
 
 
-def _search_effort(config,d,s,spec,idx,dist,reach,factor,second):
+def _search_effort(config,d,s,spec,point,dist,reach,factor,second):
     """Zoekinspanning per grondcel (POD, probability of detection, zoals in IAMSAR).
     Dezelfde dwell- en trefkansregels als voor een persoon in die cel, zonder te weten of er
     iemand ligt. Onafhankelijke kansen stapelen: POD = 1 - (1-POD)(1-p)."""
-    key=(s['slot'],idx)
+    key=(s['slot'],point)
     last,duration=d.cell_dwell.get(key,(-2,0))
     duration=(duration if last==second-1 else 0)+1/(1+d.speed/5)
     d.cell_dwell[key]=(second,duration)
     if duration<spec['dwell']:return
     p=max(0.0,(.98-.35*(dist/max(1,reach))**2)*factor*shake(config))
-    d.pod[idx]=1-(1-d.pod.get(idx,0.0))*(1-p)
+    d.pod[point]=1-(1-d.pod.get(point,0.0))*(1-p)

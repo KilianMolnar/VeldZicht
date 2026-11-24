@@ -154,6 +154,7 @@ class World:
         if custom and (self.layer(self.surface,wreck['x'],wreck['z']) or self.forbidden(wreck['x'],wreck['z']) or any(abs(wreck['x']-b['x'])<b['w']/2+2 and abs(wreck['z']-b['z'])<b['d']/2+2 for b in buildings)):
             raise ValueError('Kies een vrije scenariopositie.')
         self.cells = {}
+        self.cell_points = {}   # per cel: zoekpunt + vrije plek nabij elke hoek (voor zoekinspanning)
         self.cell_index = SpatialIndex()
         self.terrain_index = SpatialIndex()
         for row in range(GRID):
@@ -171,6 +172,15 @@ class World:
                     px, pz = min(free, key=lambda p: ((p[0]-x)**2+(p[1]-z)**2, p))
                     self.cells[idx] = (px,pz)
                     self.cell_index.add((idx,px,pz),px,pz,px,pz)
+                    # Een persoon kan overal in de cel liggen; daarom ook de vrije plek het dichtst
+                    # bij elke hoek, zodat zoekinspanning niet alleen op het zoekpunt wordt geschat.
+                    points = [(px,pz)]
+                    for su, sv in ((-1,-1),(1,-1),(-1,1),(1,1)):
+                        corner = [p for p in free if (p[0]-x)*su > 0 and (p[1]-z)*sv > 0]
+                        if corner:
+                            q = max(corner, key=lambda p: ((p[0]-x)*su+(p[1]-z)*sv, p))
+                            if q not in points:points.append(q)
+                    self.cell_points[idx] = points
         if not self.cells:raise ValueError('Het zoekgebied bevat geen vrije grond.')
         self.public['relief']=[round(self.height(((i%GRID+.5)/GRID-.5)*size,((i//GRID+.5)/GRID-.5)*size),2) for i in range(GRID*GRID)]
         self.public["searchable_cells"] = sorted(self.cells)

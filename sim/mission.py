@@ -311,23 +311,25 @@ class Simulation:
         pod = self.cell_pod()
         claimed = {c for o in self.drones if o is not d and o.sector == NAZOEK for c in o.claim}
         cells = self._world.cells
-        open_cells = [c for c in cells if pod.get(c, 0) < POD_TARGET and self.nazoek_tried[c] < NAZOEK_VISITS
-                      and c not in claimed and not self._world.forbidden(*cells[c], 2)]
+        # Nazoek mikt op de slechtst bekeken vrije plek van elke cel.
+        spot = {c: pod[c][1] for c in cells}
+        open_cells = [c for c in cells if pod[c][0] < POD_TARGET and self.nazoek_tried[c] < NAZOEK_VISITS
+                      and c not in claimed and not self._world.forbidden(*spot[c], 2)]
         if not open_cells:
             return False
         route, x, z, length = [], d.x, d.z, 0.0
         while open_cells and len(route) < NAZOEK_BATCH:
-            c = min(open_cells, key=lambda c: (hypot(cells[c][0]-x, cells[c][1]-z), c))
+            c = min(open_cells, key=lambda c: (hypot(spot[c][0]-x, spot[c][1]-z), c))
             open_cells.remove(c)
             route.append(c)
-            length += hypot(cells[c][0]-x, cells[c][1]-z)
-            x, z = cells[c]
+            length += hypot(spot[c][0]-x, spot[c][1]-z)
+            x, z = spot[c]
         # Alleen beginnen als nazoek, terugvlucht en landing binnen de missietijd passen;
         # anders landt de drone niet meer op tijd en hangt hij bij het einde in de lucht.
         home = hypot(d.home[0]-x, d.home[1]-z)/max(2.0, min(self.config["speed"], d.loadout['model']['frame']['speed']))
         if self.time + length/NAZOEK_SPEED + home + NAZOEK_MARGIN > self.config["time_limit"]:
             return False
-        d.sector, d.claim, d.route = NAZOEK, route, deque(cells[c] for c in route)
+        d.sector, d.claim, d.route = NAZOEK, route, deque(spot[c] for c in route)
         d.task = "Nazoek: plekken die nog niet goed in beeld waren"
         if not self.nazoek_logged:
             self.nazoek_logged = True
@@ -336,12 +338,18 @@ class Simulation:
         return True
 
     def cell_pod(self):
-        """Gecombineerde detectiekans per cel over alle drones (onafhankelijke waarnemingen)."""
+        """Per cel: (detectiekans van de slechtst bekeken vrije plek, die plek). Waarnemingen van
+        verschillende drones zijn onafhankelijk en stapelen; een cel is pas goed doorzocht als
+        al haar vrije plekken dat zijn."""
         miss = {}
         for o in self.drones:
-            for c, p in o.pod.items():
-                miss[c] = miss.get(c, 1.0)*(1-p)
-        return {c: 1-m for c, m in miss.items()}
+            for point, p in o.pod.items():
+                miss[point] = miss.get(point, 1.0)*(1-p)
+        out = {}
+        for c, points in self._world.cell_points.items():
+            worst = min(range(len(points)), key=lambda k: (1-miss.get((c, k), 1.0), k))
+            out[c] = (1-miss.get((c, worst), 1.0), points[worst])
+        return out
 
     def _navigate(self,d):
         if d.mode in ("landed","failed"):

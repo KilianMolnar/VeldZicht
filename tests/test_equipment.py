@@ -21,6 +21,7 @@ def flat():
     w=World.__new__(World);w.size=120;w.terrain=[];w.surface=[];w.index=SpatialIndex();w.closed=[]
     w.public={'wreck':{'x':0,'z':0},'scenario':'aanslag'}
     w.cells={i:(x,z) for i,(x,z) in enumerate((x,z) for x in range(-30,31,5) for z in range(-30,31,5))}
+    w.cell_points={i:[p] for i,p in w.cells.items()}
     w.terrain_index=SpatialIndex();w.cell_index=w.terrain_index
     for i,(x,z) in w.cells.items():w.terrain_index.add((i,x,z),x,z,x,z)
     w.victims={1:dict(id=1,x=0,z=0,health='overleden',features=dict(movement=True,injury_marker=False))}
