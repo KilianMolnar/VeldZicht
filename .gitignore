@@ -23,5 +23,6 @@ uitwerkingen/
 # Synchronisation logs
 tools/logs/
 tools/watch_github.ps1
+tools/start_git_watcher.vbs
 output/
 tmp/
