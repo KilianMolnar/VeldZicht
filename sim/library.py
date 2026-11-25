@@ -10,6 +10,8 @@ import uuid
 from pathlib import Path
 
 DATA = Path(os.environ.get("VELDZICHT_DATA", Path(__file__).resolve().parents[1] / "gegevens"))
+# Meegeleverde omgevingen (in git), zoals Tilburg Station. Alleen-lezen; eigen imports blijven in DATA.
+BUNDLED = {"locations": Path(__file__).resolve().parents[1] / "omgevingen"}
 LOCATIONS = {"wijk": "Woonwijk met flats", "centrum": "Stadscentrum", "bergen": "Bergdal"}
 ID = re.compile(r"[a-f0-9]{32}\Z")
 
@@ -20,8 +22,17 @@ def path(kind, key, suffix=".json"):
     return DATA / kind / (key + suffix)
 
 
+def find(kind, key, suffix=".json"):
+    """Pad om te lezen: eerst de lokale bibliotheek, dan de meegeleverde omgevingen."""
+    p=path(kind,key,suffix)
+    if not p.is_file() and kind in BUNDLED:
+        bundled=BUNDLED[kind] / (key + suffix)
+        if bundled.is_file():return bundled
+    return p
+
+
 def read(kind,key):
-    p=path(kind,key)
+    p=find(kind,key)
     if not p.is_file():
         raise ValueError("Dit onderdeel ontbreekt in de lokale bibliotheek.")
     return json.loads(p.read_text(encoding="utf-8"))
@@ -44,7 +55,8 @@ def save(kind, item, key=None):
 
 
 def catalog(kind):
-    return {p.stem:read(kind,p.stem)["name"] for p in sorted((DATA/kind).glob("*.json")) if ID.fullmatch(p.stem)}
+    folders=([BUNDLED[kind]] if kind in BUNDLED else [])+[DATA/kind]
+    return {p.stem:read(kind,p.stem)["name"] for folder in folders for p in sorted(folder.glob("*.json")) if ID.fullmatch(p.stem)}
 
 
 def numeric(value,low,high):

@@ -51,6 +51,8 @@ Deze kopie voegt toe:
 
 ### Echte omgeving: Tilburg Station (3D BAG + BGT + luchtfoto)
 
+**Direct te kiezen:** kies onder **Instellingen → Locatie** voor **Tilburg Station 360 m (luchtfoto)** en laad een nieuwe missie. Importeren is niet nodig: deze omgeving staat kant-en-klaar in `omgevingen/` (gebied 360 × 360 m, basis X 10 / Z 125, incident X 0 / Z −20). Werkt met statische en dynamische personen. Voor actueel weer: breedtegraad 51.5604, lengtegraad 5.0838.
+
 `examples/Tilburg-Station.glb` is een vierkant van 300 × 300 m rond station Tilburg met:
 
 - **114 echte panden** met dakvormen uit de [3D BAG](https://3dbag.nl) (TU Delft / 3DBAG, CC BY 4.0);

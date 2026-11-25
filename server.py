@@ -396,7 +396,7 @@ class Handler(BaseHTTPRequestHandler):
     def static_file(self, path):
         model=re.fullmatch(r"/models/([a-f0-9]{32})\.glb",path)
         if model:
-            file=library.path("locations",model[1],".glb")
+            file=library.find("locations",model[1],".glb")
             if not file.is_file():raise KeyError
             return self.reply(file.read_bytes(),mime="model/gltf-binary")
         relative = "index.html" if path == "/" else path.lstrip("/")
