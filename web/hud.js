@@ -10,23 +10,23 @@ const compass = deg => ['N', 'NO', 'O', 'ZO', 'Z', 'ZW', 'W', 'NW'][Math.round((
 const STATUS = {ready: 'Gereed', running: 'Missie actief', paused: 'Gepauzeerd', finished: 'Afgerond'};
 
 const TEMPLATE = `
-  <div class="hud-head"><span data-k="status"></span><b data-k="time"></b></div>
+  <div class="hud-head"><span data-hud="status"></span><b data-hud="time"></b></div>
   <dl class="hud-grid">
-    <div><dt>Gevonden</dt><dd><b data-k="found"></b><span data-k="victims"></span></dd></div>
-    <div><dt>Dekking</dt><dd><b data-k="coverage"></b>%</dd></div>
-    <div><dt>Inzetbaar</dt><dd><b data-k="available"></b><span data-k="fleet"></span></dd></div>
+    <div><dt>Gevonden</dt><dd><b data-hud="found"></b><span data-hud="victims"></span></dd></div>
+    <div><dt>Dekking</dt><dd><b data-hud="coverage"></b>%</dd></div>
+    <div><dt>Inzetbaar</dt><dd><b data-hud="available"></b><span data-hud="fleet"></span></dd></div>
   </dl>
   <div class="hud-section">
-    <div class="hud-title"><span data-k="drone"></span><span class="hud-link" data-k="link"></span></div>
-    <p class="hud-task" data-k="task"></p>
+    <div class="hud-title"><span data-hud="drone"></span><span class="hud-link" data-hud="link"></span></div>
+    <p class="hud-task" data-hud="task"></p>
     <dl class="hud-grid">
-      <div><dt>Hoogte</dt><dd><b data-k="height"></b> m</dd></div>
-      <div><dt>Snelheid</dt><dd><b data-k="speed"></b> m/s</dd></div>
-      <div><dt>Accu</dt><dd><b data-k="battery"></b>%</dd></div>
+      <div><dt>Hoogte</dt><dd><b data-hud="height"></b> m</dd></div>
+      <div><dt>Snelheid</dt><dd><b data-hud="speed"></b> m/s</dd></div>
+      <div><dt>Accu</dt><dd><b data-hud="battery"></b>%</dd></div>
     </dl>
-    <div class="hud-bar"><b data-k="battery-bar"></b></div>
+    <div class="hud-bar"><b data-hud="battery-bar"></b></div>
   </div>
-  <div class="hud-section hud-weather" data-k="weather"></div>
+  <div class="hud-section hud-weather" data-hud="weather"></div>
   <div class="hud-actions"><button type="button" data-act="play"></button><span>F of Esc: venster</span></div>`;
 
 /**
@@ -40,7 +40,7 @@ export function installFullscreen({panel, viewport, button, onPlay, onError}) {
   hud.setAttribute('aria-label', 'Missiegegevens');
   hud.innerHTML = TEMPLATE;
   viewport.append(hud);
-  const field = key => hud.querySelector(`[data-k="${key}"]`);
+  const field = key => hud.querySelector(`[data-hud="${key}"]`);
   const play = hud.querySelector('[data-act="play"]');
   const label = button.querySelector('span');
 
