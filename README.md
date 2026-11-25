@@ -38,6 +38,50 @@ Als poort 8768 bezet is, kies bijvoorbeeld `--port 8769`. Het terminalvenster to
 py -3 examples/externe_piloot.py
 ```
 
+## Actueel weer en realistischer vliegmodel
+
+Deze kopie voegt toe:
+
+- **Actueel weer ophalen** (Instellingen → Weer en zicht). De server haalt het huidige weer op bij [Open-Meteo](https://open-meteo.com) (gratis, geen sleutel, CC BY 4.0) voor de ingevulde coördinaten (standaard Eindhoven, of **Mijn locatie**) en zet wind, windstoten, windrichting, temperatuur, neerslag, zicht en licht direct op de lopende missie. Open-Meteo geeft de richting waar de wind *vandaan* komt; Veldzicht rekent met de richting waar hij *heen* waait. Code: `weerbron.py`, route `GET /api/weather?lat=..&lon=..`.
+- **Winddriehoek**: drones sturen schuin tegen zijwind in. Zijwind en tegenwind verlagen de haalbare grondsnelheid via de maximale luchtsnelheid van het frame; meewind maakt een drone niet sneller dan de gevraagde kruissnelheid.
+- **Windstoten**: reproduceerbare vlagen per seed (`sim/weather.py`), die drones kort uit koers duwen, het camerabeeld laten trillen (iets lagere trefkans) en meetellen voor de windgrens.
+- **Vermogenscurve** op basis van luchtsnelheid: zweven kost meer dan rustig vooruit vliegen (translatielift), hoge snelheid kost veel meer (luchtweerstand), plus extra regelwerk in harde of vlagerige wind.
+- **Temperatuur**: kou verlaagt de bruikbare accucapaciteit (~1,2 % per graad onder 20 °C, minimaal 45 %), en dat zie je terug in verbruik, terugkeerreserve en resterende minuten. Warmte verlaagt het contrast van de warmtebeeldcamera.
+- **Neerslag** dempt het sensorbereik; boven de **Regengrens** keren drones terug.
+
+### Echte omgeving: Tilburg Station (3D BAG + BGT + luchtfoto)
+
+**Direct te kiezen:** kies onder **Instellingen → Locatie** voor **Tilburg Station 360 m (luchtfoto)** en laad een nieuwe missie. Importeren is niet nodig: deze omgeving staat kant-en-klaar in `omgevingen/` (gebied 360 × 360 m, basis X 10 / Z 125, incident X 0 / Z −20). Werkt met statische en dynamische personen. Voor actueel weer: breedtegraad 51.5604, lengtegraad 5.0838.
+
+`examples/Tilburg-Station.glb` is een vierkant van 300 × 300 m rond station Tilburg met:
+
+- **114 echte panden** met dakvormen uit de [3D BAG](https://3dbag.nl) (TU Delft / 3DBAG, CC BY 4.0);
+- **straten, fietspaden, stoepen, parkeervakken, groen, spoorstaven, perrons (0,84 m), perronoverkappingen en bomen** uit de [BGT](https://www.pdok.nl/introductie/-/article/basisregistratie-grootschalige-topografie-bgt-) via de PDOK OGC API (CC BY 4.0).
+
+- een **luchtfoto** (PDOK Beeldmateriaal Nederland, 8 cm, CC BY 4.0) van bovenaf geprojecteerd op grond, daken, perrons en overkappingen. De platte BGT-kleurvlakken vervallen dan; alles met hoogte blijft voor de vliegsimulatie. De importer verkleint texturen tot 2048 px, dus ca. 15 cm per pixel over 300 m. Gevels hebben geen foto (een luchtfoto bevat geen gevels). `--zonder-luchtfoto` geeft de BGT-kleurvlakken terug.
+
+De volg- en vrije camera blijven boven de hoogtekaart: zit er bebouwing tussen drone en camera, dan stijgt de camera erboven uit in plaats van in een gevel te belanden.
+
+`examples/Tilburg-Station-360.glb` is dezelfde omgeving op de maximale gebiedsmaat van 360 × 360 m (183 panden); importeer met gebiedszijde 360 en dezelfde basis- en incidentposities.
+
+Importeer via **Instellingen → Eigen omgeving importeren** met schaal 1, gebiedszijde 300, basis X 10 / Z 125 (open plein ten noorden van het station) en incident X 0 / Z −20 (net ten zuiden van het station). Noord is +z, gelijk aan de minikaart en de windrichting, dus actueel weer klopt met de echte kaart.
+
+Een andere Nederlandse plek: `py -3 examples/maak_3dbag.py --lat <breedtegraad> --lon <lengtegraad> --size 300 --naam <naam>` (`--zonder-bgt` voor alleen gebouwen). Alleen standaardbibliotheek, geen Blender nodig. Enkele keuzes:
+
+- Terreinlagen liggen 12–38 cm boven 0, omdat Veldzicht zelf een grondvlak op 0 tekent; vlakken op exact dezelfde hoogte flikkeren.
+- Alles wordt precies op de rand van het vierkant afgeknipt. De importer centreert op het midden van de modelomvang, dus één uitstekend gebouw zou de hele kaart verschuiven.
+- `examples/driehoeken.py` knipt BGT-vlakken met gaten in driehoeken. Gecontroleerd op 534 vlakken rond Tilburg: oppervlak klopt tot op 0,5 m².
+
+### Zoeken tot iedereen gevonden is (nazoek)
+
+In dichte bebouwing bleef eerder tot 12% van de slachtoffers onontdekt. Twee oorzaken: een cel van 12,5 m telde alleen als zoekbaar als het middelpunt vrije grond was, en een korte blik tussen gebouwen gaf vaak maar één detectiepoging. Nu:
+
+- telt een cel als zoekbaar zodra er ergens vrije grond in ligt;
+- schat elke drone per cel de **detectiekans (POD)** uit zijn eigen waarnemingen, met dezelfde regels als voor personen (afstand, licht, rook, regen, stoten, kijktijd), zonder de verborgen posities te gebruiken;
+- volgt na de zoekbanen een **nazoek**: langzaam (4 m/s) en van boven over cellen met POD < 99%, maximaal twee keer per cel en alleen als terugkeer en landing binnen de missietijd passen.
+
+Resultaat in Tilburg: 99,2–100% gevonden (300 m) en 98,8–100% (360 m), tegen 88–92% eerder. Veldmeer blijft 100%. 100% is niet gegarandeerd; dat is bij echte zoekacties ook zo.
+
 ## Documentatie en broncode
 
 | Onderdeel | Vindplaats |

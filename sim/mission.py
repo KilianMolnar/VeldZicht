@@ -6,6 +6,7 @@ from math import hypot, isfinite, sqrt
 
 from .config import PARAMETERS, configuration, validate
 from .physics import DT, effective_sensor, move, reserve, sample, sensed
+from .weather import capacity_factor, peak_wind
 from .strategies import PlanningView, cooperative, fixed_lanes
 from .world import GRID, World
 from .library import read
@@ -15,6 +16,14 @@ from .pedestrians import Crowd, PROFILES
 from .tracking import Tracking
 
 MODEL_VERSION = "3.1.0"
+
+
+NAZOEK = "nazoek"      # pseudo-sector voor de nazoekronde, telt niet als zoekvak
+NAZOEK_BATCH = 6       # cellen per nazoekopdracht
+NAZOEK_SPEED = 4.0     # m/s tijdens nazoek
+NAZOEK_VISITS = 2      # hoe vaak een cel maximaal wordt nagezocht
+POD_TARGET = .99       # gewenste geschatte detectiekans per cel
+NAZOEK_MARGIN = 25     # s reserve voor stijgen, dalen en landen
 
 
 @dataclass
@@ -29,6 +38,7 @@ class Drone:
     vy: float = 0
     vz: float = 0
     speed: float = 0
+    airspeed: float = 0
     distance: float = 0
     battery: float = 100
     mode: str = "auto"
@@ -44,6 +54,9 @@ class Drone:
     scan: set = field(default_factory=set)
     cells: set = field(default_factory=set)
     done: set = field(default_factory=set)
+    pod: dict = field(default_factory=dict)         # geschatte detectiekans per grondcel
+    cell_dwell: dict = field(default_factory=dict)  # aaneengesloten kijktijd per (sensor, cel)
+    claim: list = field(default_factory=list)   # nazoekcellen in routevolgorde
     trail: deque = field(default_factory=lambda: deque(maxlen=80))
     loadout: dict = field(default_factory=dict)
     sensors: list = field(default_factory=list)
@@ -88,6 +101,7 @@ class Simulation:
         self.sensor_events=[]
         self.cell_visits, self.shared_cells = Counter(), set()
         self.shared_done, self.shared_counts = set(), Counter()
+        self.nazoek_tried, self.nazoek_logged = Counter(), False
         self.owners, self.previous = {}, {}
         self.started = False
         self.aborted=False
@@ -159,6 +173,7 @@ class Simulation:
             self.previous[name] = (d.id, why)
         d.sector = None
         d.route.clear()
+        d.claim = []
 
     def waypoint(self, drone_id, x, z, altitude):
         self._ensure_open()
@@ -249,7 +264,7 @@ class Simulation:
             self.shared_counts[f"{'ABCDEF'[cell//GRID//4]}{cell%GRID//4+1}"] += 1
         self.shared_cells.update(d.cells)
         self.discovered.update(d.surveyed)
-        if self.config["strategy"] == "baseline" or not d.sector:
+        if self.config["strategy"] == "baseline" or not d.sector or d.sector == NAZOEK:
             return
         owner = self.owners.get(d.sector)
         if d.sector in self.shared_done or (owner and owner[0] != d.id):
@@ -282,17 +297,68 @@ class Simulation:
                 self.log(f"Drone {d.id} neemt sector {name} over omdat Drone {previous[0]} {previous[1]}.")
             else:
                 self.log(f"Drone {d.id} krijgt sector {name}" + (" op basis van afstand, gedeelde dekking en vrije taken." if coop else " volgens het vaste baanplan."))
+        elif (not coop or len(self.shared_done) == len(self._world.sectors)) and self._nazoek(d):
+            pass
         elif not coop or len(self.shared_done) == len(self._world.sectors):
             self._return(d,"voltooiing van de zoekbanen")
         else:
             d.task = "Beschikbaar voor taakovername"
 
+    def _nazoek(self,d):
+        """Na de zoekbanen: vrije grondcellen die nog niemand in de kern van een camerabeeld zag,
+        recht van boven en langzaam naloppen. Gebruikt alleen eigen waarnemingen, nooit de
+        verborgen slachtofferposities. Doel: geschatte detectiekans (POD) per cel >= POD_TARGET."""
+        pod = self.cell_pod()
+        claimed = {c for o in self.drones if o is not d and o.sector == NAZOEK for c in o.claim}
+        cells = self._world.cells
+        # Nazoek mikt op de slechtst bekeken vrije plek van elke cel.
+        spot = {c: pod[c][1] for c in cells}
+        open_cells = [c for c in cells if pod[c][0] < POD_TARGET and self.nazoek_tried[c] < NAZOEK_VISITS
+                      and c not in claimed and not self._world.forbidden(*spot[c], 2)]
+        if not open_cells:
+            return False
+        route, x, z, length = [], d.x, d.z, 0.0
+        while open_cells and len(route) < NAZOEK_BATCH:
+            c = min(open_cells, key=lambda c: (hypot(spot[c][0]-x, spot[c][1]-z), c))
+            open_cells.remove(c)
+            route.append(c)
+            length += hypot(spot[c][0]-x, spot[c][1]-z)
+            x, z = spot[c]
+        # Alleen beginnen als nazoek, terugvlucht en landing binnen de missietijd passen;
+        # anders landt de drone niet meer op tijd en hangt hij bij het einde in de lucht.
+        home = hypot(d.home[0]-x, d.home[1]-z)/max(2.0, min(self.config["speed"], d.loadout['model']['frame']['speed']))
+        if self.time + length/NAZOEK_SPEED + home + NAZOEK_MARGIN > self.config["time_limit"]:
+            return False
+        d.sector, d.claim, d.route = NAZOEK, route, deque(spot[c] for c in route)
+        d.task = "Nazoek: plekken die nog niet goed in beeld waren"
+        if not self.nazoek_logged:
+            self.nazoek_logged = True
+            self.log(f"Zoekbanen afgewerkt. Nazoek van {len(open_cells)+len(route)} cellen met een geschatte "
+                     f"detectiekans onder {POD_TARGET:.0%}.")
+        return True
+
+    def cell_pod(self):
+        """Per cel: (detectiekans van de slechtst bekeken vrije plek, die plek). Waarnemingen van
+        verschillende drones zijn onafhankelijk en stapelen; een cel is pas goed doorzocht als
+        al haar vrije plekken dat zijn."""
+        miss = {}
+        for o in self.drones:
+            for point, p in o.pod.items():
+                miss[point] = miss.get(point, 1.0)*(1-p)
+        out = {}
+        for c, points in self._world.cell_points.items():
+            worst = min(range(len(points)), key=lambda k: (1-miss.get((c, k), 1.0), k))
+            out[c] = (1-miss.get((c, worst), 1.0), points[worst])
+        return out
+
     def _navigate(self,d):
         if d.mode in ("landed","failed"):
             return
         if d.mode != "return":
-            if self.config["wind"] > self.config["wind_limit"]:
+            if peak_wind(self.config) > self.config["wind_limit"]:
                 self._return(d,"overschrijding van de windgrens")
+            elif self.config.get("rain",0) > self.config.get("rain_limit",99):
+                self._return(d,"neerslag boven de regengrens")
             elif d.battery <= reserve(self.config,d):
                 self._return(d,"lage batterij")
         if d.mode=='auto' and d.connected and self.config['strategy']=='cooperative':
@@ -318,7 +384,9 @@ class Simulation:
             # Wachten houdt de bestaande positie vast. Ook zweven kost energie.
             if d.target is None:
                 d.target = (d.x,altitude,d.z)
-        move(self._world,self.config,d,d.target,self.drones,returning)
+        # Nazoek langzaam, zodat de camera lang genoeg op dezelfde plek kijkt.
+        cfg = {**self.config, "speed": min(self.config["speed"], NAZOEK_SPEED)} if d.sector == NAZOEK and not returning else self.config
+        move(self._world,cfg,d,d.target,self.drones,returning,self.time)
         if returning and hypot(d.x-d.home[0],d.z-d.home[1]) < 1.0 and d.y < home_y+.75:
             d.mode,d.task,d.target = "landed","Geland op basis",None
             d.vx = d.vy = d.vz = d.speed = 0
@@ -331,7 +399,12 @@ class Simulation:
             self.log(f"Drone {d.id} is uitgevallen door een lege batterij.")
         elif d.mode == "auto" and not d.inspection and d.route and hypot(d.x-d.target[0],d.z-d.target[2]) < 2.3 and d.y >= min(7,altitude):
             d.route.popleft()
-            if not d.route:
+            if d.sector == NAZOEK:
+                if d.claim:
+                    self.nazoek_tried[d.claim.pop(0)] += 1
+                if not d.route:
+                    d.sector, d.target = None, None
+            elif not d.route:
                 d.done.add(d.sector)
                 if d.connected:
                     self.shared_done.add(d.sector)
@@ -432,12 +505,12 @@ class Simulation:
     def _telemetry(self,d):
         footprints=[perception.footprint(self._world,self.config,d,s) for s in d.sensors]
         selected=next(p for p in footprints if p['slot']==d.active_sensor)
-        watts=equipment.power(d.loadout,d.sensors,self.config,d.speed,d.vy)
+        watts=equipment.power(d.loadout,d.sensors,self.config,d.airspeed,d.vy)
         return dict(id=d.id,x=round(d.x,3),y=round(d.y,3),z=round(d.z,3),heading=round(d.heading,4),
                     speed=round(d.speed,2),battery=round(d.battery,2),distance=round(d.distance,2),
                     connected=d.connected,sector=d.sector,task=d.task,mode=d.mode,detections=len(d.seen),
                     sensor_radius=selected['radius'],sensor_footprints=footprints,active_sensor=d.active_sensor,sensors=deepcopy(d.sensors),loadout=deepcopy(d.loadout),
-                    remaining_minutes=round(d.battery/100*d.loadout['model']['frame']['capacity']/watts*60,1) if d.mode not in ('landed','failed') else None,
+                    remaining_minutes=round(d.battery/100*d.loadout['model']['frame']['capacity']*capacity_factor(self.config)/watts*60,1) if d.mode not in ('landed','failed') else None,
                     energy_wh=round(d.energy_wh,3),power_w=round(watts,1),terrain_m2=round(len(d.surveyed)*(self._world.size/GRID)**2,1),searched_m2=round(len(d.cells)*(self._world.size/GRID)**2,1),assessments=sum(p['rank']==3 for p in d.observations.values()),
                     observations=sorted(d.observations.values(),key=lambda p:(p['time'],p['id']),reverse=True)[:20],
                     target=list(d.target) if d.target else None,trail=list(d.trail))

@@ -172,7 +172,8 @@ class MissionTests(unittest.TestCase):
             return sim.drones[0]
         self.assertGreater(flight(wind=9,wind_dir=90).x, flight(wind=9,wind_dir=270).x)
         self.assertGreater(flight(speed=14).x,flight(speed=4).x)
-        self.assertLess(flight(wind=9).battery,flight(wind=0).battery)
+        # Tegenwind kost energie; meewind mag dankzij translatielift goedkoper zijn (zie weather.drag_factor).
+        self.assertLess(flight(wind=9,wind_dir=270).battery,flight(wind=0).battery)
         self.assertLess(flight(battery=20).battery,flight(battery=6).battery)
         high,low = Simulation({"altitude":34}),Simulation({"altitude":9})
         advance(high,15)

@@ -2,6 +2,7 @@ import {installImporter} from './import-ui.js';
 import {installSightDemo} from './sight-demo.js';
 import {installReplay} from './replay.js';
 import {installBuilder,renderSensors,renderObservations} from './builder.js';
+import {installFullscreen} from './hud.js';
 const $ = (id) => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const node = (name, text) => {
@@ -30,6 +31,7 @@ const symbols = {
   step:'m5 5 11 7-11 7zm13 0v14',folder:'M3 6h6l2 2h10v11H3z',
   download:'M12 3v11m-5-5 5 5 5-5M4 16v4h16v-4', wind:'M2 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M3 16h5',
   radio:'M9 9a4 4 0 0 0 0 6m6-6a4 4 0 0 1 0 6M6 5a9 9 0 0 0 0 14M18 5a9 9 0 0 1 0 14M12 12h.1',
+  expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -157,10 +159,12 @@ function chooseCamera(mode) {
   print('view-guide',mode==='free'?'Slepen om te draaien · Scrollen om te zoomen':'OEFENGEBIED / SAR');
 }
 all('[data-camera]').forEach(el=>el.addEventListener('click',()=>chooseCamera(el.dataset.camera)));
+const hud=installFullscreen({panel:document.querySelector('.scene-panel'),viewport:document.querySelector('.scene-panel .viewport'),
+  button:$('fullscreen-button'),onPlay:()=>$('play').click(),onError:showError});
 function selectDrone(value) {
   if(!state?.drones.some(d=>d.id===value)) return;
   selected=value;scene?.setSelection(value);
-  renderFleet();drawMap();
+  renderFleet();drawMap();hud.render(state,selected);
   if (['follow','fpv'].includes(camera)) chooseCamera(camera);
 }
 async function initScene() {
@@ -276,7 +280,7 @@ function formattedParam(p,v) { return n(Number(v))+(p.unit==='°'||p.unit==='%'?
 const parameterGroups=[
   ['Persoonsmodel · simulatieaannames','person',['weight_deceased','weight_injured','weight_healthy','weight_shelter','walk_speed','crawl_speed','decision_interval','rest_chance','social_radius','shelter_preference','motion_noise']],
   ['Scenario en vloot','drone',['drones','victims','area','time_limit']],
-  ['Weer en zicht','wind',['wind','wind_dir','wind_limit','visibility','smoke','light']],
+  ['Weer en zicht','wind',['wind','gusts','wind_dir','wind_limit','temperature','rain','rain_limit','visibility','smoke','light']],
   ['Vlucht en sensor','track',['altitude','speed','sensor','battery']],
   ['Communicatie en tijd','radio',['comm','dropout','rate']],
 ];
@@ -286,6 +290,7 @@ function buildControls() {
     const head=node('div');head.className='panel-head';const h=node('h2');h.append(icon(glyph),title);head.append(h);
     const grid=node('div');grid.className='control-grid';
     section.append(head,grid);$('parameters').append(section);
+    if(keys.includes('wind'))section.insertBefore(liveWeather(),grid);
     for (const key of keys) {
       const p=schema.parameters[key];if(!p)continue;
       const row=node('div');row.className='control';
@@ -318,6 +323,35 @@ function buildControls() {
     await command('params',{rate:Number(rate.value)},'Simulatiesnelheid aangepast.');
     editing.delete('quick');syncControls();
   });
+}
+function liveWeather() {
+  // Haalt actueel weer op via de lokale server (Open-Meteo) en past het direct toe op de missie.
+  const box=node('div');box.className='control live-weather';
+  const row=node('div');row.className='control-top';
+  const field=(label,value,min,max)=>{const el=node('input');el.type='number';el.step='0.0001';el.min=min;el.max=max;el.value=value;el.setAttribute('aria-label',label);el.style.width='7.5em';return el;};
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('veldzicht-weerlocatie')||'null');}catch{}
+  const lat=field('Breedtegraad',saved?.lat??51.4416,-90,90), lon=field('Lengtegraad',saved?.lon??5.4697,-180,180);
+  const button=node('button','Actueel weer ophalen');button.type='button';button.className='button ghost';
+  const here=node('button','Mijn locatie');here.type='button';here.className='button ghost';
+  const note=node('p','Locatie voor het weer (standaard Eindhoven). Wind, windstoten, richting, temperatuur, neerslag, zicht en licht worden overgenomen.');note.className='micro';
+  row.append(lat,lon,here,button);box.append(row,note);
+  here.addEventListener('click',()=>{
+    if(!navigator.geolocation)return showError(new Error('Deze browser deelt geen locatie.'));
+    navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(4);lon.value=p.coords.longitude.toFixed(4);},e=>showError(new Error('Locatie niet beschikbaar: '+e.message)),{timeout:8000});
+  });
+  button.addEventListener('click',async()=>{
+    button.disabled=true;note.textContent='Weer ophalen…';
+    try{
+      const w=await api('weather?lat='+encodeURIComponent(lat.value)+'&lon='+encodeURIComponent(lon.value));
+      try{localStorage.setItem('veldzicht-weerlocatie',JSON.stringify({lat:lat.value,lon:lon.value}));}catch{}
+      const m=w.measured, t=(w.time||'').replace('T',' ');
+      if(await command('params',w.parameters,'Actueel weer toegepast.'))
+        note.textContent=`${w.source} · ${t} (${w.location.timezone}): ${n(m.temperature_2m)} °C, wind ${n(m.wind_speed_10m)} m/s uit ${Math.round(m.wind_direction_10m)}°, stoten ${n(m.wind_gusts_10m)} m/s, neerslag ${n(m.precipitation)} mm, zicht ${n(Math.round(m.visibility))} m.`;
+      else note.textContent='Weer opgehaald maar niet toegepast; zie de foutmelding.';
+    }catch(err){showError(err);note.textContent='Ophalen mislukt.';}
+    finally{button.disabled=false;}
+  });
+  return box;
 }
 function syncControls() {
   if(!state) return;
@@ -376,7 +410,7 @@ function render() {
     const status=statusName[state.status]||state.status;
     print('run-status',status);$('run-status').className='pill '+({running:'active',paused:'warn'}[state.status]||'');
     print('phase',state.reason || ({ready:'Klaar voor taakverdeling',paused:'Missie staat stil',running:m.available?'Zoekmissie in uitvoering':'Terugkeer naar basis'}[state.status]||status));
-    renderFleet();drawMap();syncControls();
+    renderFleet();drawMap();syncControls();hud.render(state,selected);
     const events=state.events.slice(-3).reverse();
     const key=JSON.stringify(events);
     if(key!==lastEventKey){renderEventList($('events-mini'),events);lastEventKey=key;}

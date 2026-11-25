@@ -6,6 +6,7 @@ from math import radians, tan, sqrt, pi
 from pathlib import Path
 
 from . import library
+from .weather import capacity_factor, drag_factor, rain_factor, thermal_contrast, turbulence
 
 VERSION = '1.0'
 
@@ -123,7 +124,8 @@ def power(loadout,states,config,speed=0,climb=0):
     payload=sum(sensors[s['type']]['mass'] for s in states)
     propulsion=f['power']*(1+payload/f['mass'])**1.5
     active=sum(sensors[s['type']]['power'] for s in states if s['enabled'])
-    return (propulsion*(1+.038*config['wind']+.012*speed+.055*max(0,climb))+active)*config['battery']/7
+    # speed is de luchtsnelheid; zie weather.drag_factor voor de vermogenscurve van een multirotor.
+    return (propulsion*(drag_factor(speed)+turbulence(config)+.055*max(0,climb))+active)*config['battery']/7
 
 
 def estimate(loadout,config):
@@ -132,11 +134,11 @@ def estimate(loadout,config):
     footprints=[]
     for s in states:
         spec=specs[s['type']]
-        reach=min(config['visibility'],spec['range']*config['sensor']/42)*(1-spec['light']*(1-config['light']/100))*(1-spec['smoke']*config['smoke']/100)
+        reach=min(config['visibility'],spec['range']*config['sensor']/42)*(1-spec['light']*(1-config['light']/100))*(1-spec['smoke']*config['smoke']/100)*rain_factor(config)*(thermal_contrast(config) if spec['function']=='heat' else 1)
         r=min(config['altitude']*tan(radians(spec['fov']/2)),sqrt(max(0,reach**2-config['altitude']**2))) if s['enabled'] else 0
         footprints.append(dict(sensor=spec['name'],width=round(2*r,1),area=round(pi*r*r),function=spec['function']))
-    return dict(mass=round(f['mass']+sum(specs[s['type']]['mass'] for s in states),2),power=round(p,1),minutes=round(f['capacity']/p*60,1),speed=min(config['speed'],f['speed']),footprints=footprints,
-                conditions={k:config[k] for k in ('altitude','light','visibility','smoke','wind','speed','battery')})
+    return dict(mass=round(f['mass']+sum(specs[s['type']]['mass'] for s in states),2),power=round(p,1),minutes=round(f['capacity']*capacity_factor(config)/p*60,1),speed=min(config['speed'],f['speed']),footprints=footprints,
+                conditions={k:config[k] for k in ('altitude','light','visibility','smoke','wind','gusts','temperature','rain','speed','battery')})
 
 
 def configure():

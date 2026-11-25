@@ -25,6 +25,19 @@ class ExtensionTests(unittest.TestCase):
                     self.assertEqual(p['y'],s._world.ground(p['x'],p['z']))
         self.assertEqual(len(set(signatures)),3)
 
+    def test_bundled_tilburg_location(self):
+        key='2fb3857b65d849588d69a6cddc7894c5'
+        with tempfile.TemporaryDirectory() as tmp, patch.object(library,'DATA',Path(tmp)):
+            self.assertIn(key,library.catalog('locations'))
+            self.assertTrue(library.find('locations',key,'.glb').is_file())
+            for dynamics in ('static','dynamic'):
+                s=Simulation(dict(location=key,area=360,drones=2,time_limit=30,person_dynamics=dynamics))
+                self.assertEqual(s.world()['location_name'],'Tilburg Station 360 m (luchtfoto)')
+                while s.status!='finished':s.step()
+                self.assertGreater(s.metrics()['distance'],0)
+                for p in s.truth()['victims']:
+                    self.assertEqual(p['y'],s._world.ground(p['x'],p['z']))
+
     def test_area_changes_sectors_and_positions(self):
         a,b=(Simulation(dict(area=n)) for n in (120,360))
         self.assertNotEqual(a.world()['sectors'],b.world()['sectors'])
