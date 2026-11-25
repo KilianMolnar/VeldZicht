@@ -46,7 +46,18 @@ def footprint(world,config,d,s):
 def merge(target,source):
     for key,value in source.items():
         previous=target.get(key)
-        if previous is None or (value['rank'],value['time'])>(previous['rank'],previous['time']):target[key]=value.copy()
+        if previous is None:
+            target[key]=value.copy()
+        elif 'last_seen' in value:
+            newer_position=value['last_seen']>previous['last_seen']
+            stronger=value['rank']>previous['rank'] or (value['rank']==previous['rank'] and value['time']>previous['time'])
+            if not (newer_position or stronger):
+                continue
+            evidence=value if stronger else previous
+            position=value if newer_position else previous
+            target[key]=dict(evidence,**{k:position[k] for k in ('x','y','z','last_seen','position_sensor')})
+        elif (value['rank'],value['time'])>(previous['rank'],previous['time']):
+            target[key]=value.copy()
 
 
 def scan(world,config,d,second):
@@ -74,6 +85,7 @@ def scan(world,config,d,second):
             visited.add(idx)
             dist=sees(world,d,x,z,world.ground(x,z)+.8,spec,reach,axis)
             if dist is None:continue
+            if hasattr(d,'sensor_visible'):d.sensor_visible.add(idx)
             key=(s['slot'],idx)
             last,duration=d.dwell.get(key,(-2,0))
             duration=(duration if last==second-1 else 0)+1/(1+d.speed/5)
@@ -81,13 +93,14 @@ def scan(world,config,d,second):
             if duration<spec['dwell']:continue
             probability=(.98-.35*(dist/max(1,reach))**2)*factor
             if sample(config['seed'],second,d.id,idx)>=probability:continue
+            if hasattr(d,'sensor_hits'):d.sensor_hits.add(idx)
             previous=d.observations.get(idx)
             shared=d.knowledge.get(idx)
             if shared and (not previous or shared['rank']>previous['rank']):previous=shared
             optical=s['type'] in ('wide','zoom')
             stage='person' if optical and previous else 'candidate'
             status='unknown';reason='Mogelijke persoon; een volgende visuele waarneming moet dit bevestigen.' if optical else 'Warmtebron waargenomen. Identiteit en gezondheid zijn onbekend.'
-            if previous and previous['stage']=='person':stage='person'
+            if previous and previous['stage']=='person' and (optical or config.get('person_dynamics')!='dynamic'):stage='person'
             if stage=='person':reason='Persoon visueel bevestigd; onvoldoende detail voor een statusinschatting.'
             rank=1 if stage=='candidate' else 2
             # A detail look requires a previous confirmation and consecutive dwell, including speed and view angle.
@@ -95,10 +108,14 @@ def scan(world,config,d,second):
                 status,reason=classify(world.victims[idx].get('features',{}))
                 if status!='unknown':rank=3
             own=d.observations.get(idx)
-            if own and own['rank']>=rank:continue
-            if previous and previous['rank']>rank:continue
+            if own and own['rank']>=rank:
+                if config.get('person_dynamics')=='dynamic':
+                    d.observations[idx]=dict(own,x=x,z=z,y=world.ground(x,z),last_seen=second,position_sensor=spec['name'])
+                continue
+            if previous and previous['rank']>rank and config.get('person_dynamics')!='dynamic':continue
             obs=dict(id=idx,x=x,z=z,y=world.ground(x,z),stage=stage,status=status,label=LABELS[status] if stage=='person' else 'Mogelijke persoon · onbevestigd',
                      health={'alive':'levend','injured':'gewond','deceased':'overleden'}.get(status,'onbekend'),provisional=True,sensor=spec['name'],sensor_type=s['type'],drone=d.id,time=second,reason=reason,rank=rank)
+            if config.get('person_dynamics')=='dynamic':obs.update(last_seen=second,position_sensor=spec['name'])
             d.observations[idx]=obs;updates.append(obs)
             s['last']=dict(time=second,text=obs['label']+f' · vondst {idx}')
             if stage=='person' and idx not in d.seen:new.add(idx)

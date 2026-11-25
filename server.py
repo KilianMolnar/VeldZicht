@@ -239,7 +239,9 @@ def result_csv(result):
             row("drone", d["id"], result["time"], key, value)
     for key in ("shared_ids", "observed_ids"):
         row("findings", "", result["time"], key, result[key])
-    for section in ("changes", "events", "sensor_events"):
+    for profile, values in result.get("person_profiles",{}).items():
+        for key,value in values.items():row("person_profiles",profile,result["time"],key,value)
+    for section in ("changes", "events", "sensor_events", "person_events"):
         for i, record in enumerate(result[section]):
             for key, value in record.items():
                 if key != "time":
@@ -267,7 +269,7 @@ class Server(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Veldzicht/3"
+    server_version = "Veldzicht/3.1"
 
     def log_message(self, fmt, *args):
         if len(args) > 1 and str(args[1]).startswith(("4", "5")):
@@ -353,6 +355,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/schema":
             return {"parameters":PARAMETERS,"scenarios":SCENARIOS,"strategies":{**STRATEGIES,**library.catalog("algorithms")},"locations":{**library.LOCATIONS,**library.catalog("locations")},"dt":DT,"equipment_version":equipment.VERSION}
         if path=='/api/equipment':return equipment.catalog()
+        if path=='/api/person-study':
+            return json.loads((ROOT/'docs'/'persoonsproef.json').read_text(encoding='utf-8'))
         if path=="/api/replays":return library.catalog("replays")
         m=re.fullmatch(r"/api/replays/([a-f0-9]{32})(?:/(world|results|[0-9]+))?",path)
         if m:return replay.frame(m[1],m[2]) if m[2] else library.read("replays",m[1])
@@ -393,7 +397,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description="Lokale DSCE-dronesimulatie")
-    parser.add_argument("--port", type=int, default=8767)
+    parser.add_argument("--port", type=int, default=8768)
     parser.add_argument("--open", action="store_true", help="Open het bedieningsscherm in de standaardbrowser")
     parser.add_argument("--scenario", type=Path, help="Pad naar een JSON-configuratie of eerdere JSON-export")
     args = parser.parse_args()
@@ -425,7 +429,7 @@ def main():
                 webbrowser.open(url)
             server.serve_forever()
     except OSError as exc:
-        parser.exit(1, f"Starten mislukt: {exc}. Kies eventueel --port 8767.\n")
+        parser.exit(1, f"Starten mislukt: {exc}. Kies eventueel --port 8769.\n")
     except KeyboardInterrupt:
         pass
     finally:

@@ -60,6 +60,7 @@
                 <label><input type="checkbox" data-option="sensors"> Detectiegebieden</label><label><input type="checkbox" data-option="labels" checked> Dronelabels</label>
                 <label class="separate"><input type="checkbox" id="truth"> Instructeursweergave</label>
                 <p class="micro">Toon ook de verborgen slachtofferlocaties.</p>
+                <button type="button" id="sight-open" class="button ghost" aria-haspopup="dialog" aria-controls="sight-demo">Zichtlijndemo openen</button>
                 <label class="select-label">Beeldkwaliteit<select id="quality"><option value="low">Laag</option><option selected value="medium">Normaal</option><option value="high">Hoog</option></select></label>
               </div></div></div>
           </div>
@@ -89,7 +90,8 @@
             </div>
             <div class="map-title"><h3><i data-icon="map"></i>Dekkingskaart</h3><span class="micro">Basisbeeld</span></div>
             <canvas id="map" width="480" height="180" aria-label="Basiskaart met het noorden boven, gemelde dekking, bevestigde vondsten en verbonden drones"></canvas>
-            <p id="sensor-map-coverage" class="coverage-note"></p>
+            <div id="truth-person" hidden><label>Instructeur · persoon <input id="truth-person-id" type="number" min="1" value="1"></label><p id="truth-person-info" class="micro"></p></div>
+            <p id="track-age" class="micro"></p><p id="sensor-map-coverage" class="coverage-note"></p>
             <details class="drone-observation-panel"><summary>Waarnemingen geselecteerde drone</summary><ol id="drone-observations" class="observation-list"></ol></details>
             <label class="map-control">Kaartkennis<select id="map-mode"><option value="full">Volledige kaart</option><option value="explore">Verkenningskaart</option></select></label><label class="map-control">Kaartlaag<select id="map-layer"><option>Schematisch</option><option disabled>Google Maps · geen geokoppeling</option></select></label><details class="legend"><summary>Legenda</summary><p id="legend-copy"></p></details><div class="map-legend"><span><b></b>Dekking</span><span><b></b>Online drone</span><span><b></b>Basis</span><span><b></b>Vondst</span></div>
           </div>
@@ -102,6 +104,7 @@
           <button class="button small ghost" id="step"><i data-icon="step"></i>Eén tijdstap</button></div>
         </section>
       </div>
+      <section class="panel fleet-equipment-panel"><div class="panel-head"><h2>Uitrusting van het team</h2><a class="text-link" href="#dronebouwer">Dronebouwer</a></div><div class="table-scroll"><table id="fleet-equipment"><caption class="builder-padding">Configuraties en rollen in deze missie</caption><thead><tr><th>Drone</th><th>Configuratie</th><th>Frame</th><th>Sensoren</th><th>Actieve rol</th></tr></thead><tbody></tbody></table></div></section>
     </section>
 
     <section id="page-dronebouwer" data-page="dronebouwer" hidden></section>
@@ -109,6 +112,7 @@
       <div class="intro"><div><div class="eyebrow"><span class="accent-line"></span>MISSIECONFIGURATIE</div><h1>Instellingen</h1><p class="subtitle">Stel het zoekgebied, het droneteam en de omstandigheden in.</p></div><div class="mission-actions"><a class="button ghost" href="#missie"><i data-icon="left"></i>Terreinbeeld</a></div></div>
       <div class="config-layout"><aside class="panel config-aside"><div class="panel-head"><h2><i data-icon="folder"></i>Nieuwe missie</h2></div><form id="setup" class="form-body">
         <label>Locatie<select id="location-select"></select></label><button class="button ghost" type="button" id="import-location">Eigen omgeving importeren</button><label>Scenario<select id="scenario"></select></label><p class="micro" id="scenario-description"></p>
+        <label>Persoonsmodel<select id="person-dynamics"><option value="static">Statisch · vaste posities</option><option value="dynamic">Dynamisch · bewegende personen</option></select></label>
         <label>Zoekstrategie<select id="strategy"></select></label><button type="button" id="algorithm-add" class="button ghost">+ Eigen algoritme</button><label>Wereldseed<input type="number" id="seed" required min="0" step="1"></label>
         <p class="micro">De seed bepaalt de fictieve wereld en de toevalstrekkingen. Een nieuw scenario laadt zijn eigen begincondities.</p>
         <p class="micro" id="restart-note">Ook instellingen met het label ‘Nieuwe missie’ worden bij het laden toegepast.</p>
@@ -122,6 +126,7 @@
           <div class="table-scroll"><table id="compare-table" hidden><caption>Uitkomsten per strategie</caption><thead></thead><tbody></tbody></table></div><p id="compare-msg" role="status"></p>
           <button id="compare-export" class="button ghost" hidden><i data-icon="download"></i>Proefpaar opslaan (JSON)</button></div>
       </div>
+      <section class="panel"><div class="panel-head"><h2>Statische en dynamische wereld</h2></div><div class="experiment-body"><p>Opgeslagen proef met vijf seeds, acht drones en 500 personen in Veldmeer. Per seed en strategie zijn dezelfde beginposities 30 simulatieseconden gevolgd.</p><button type="button" class="button ghost" id="person-study">Toon proefresultaten</button><div class="table-scroll"><table id="person-study-table" hidden><caption>Unieke bevestigde personen. Verschil = dynamisch min statisch.</caption><thead><tr><th>Strategie</th><th>Statisch gemiddeld</th><th>Dynamisch gemiddeld</th><th>Verschil gemiddeld</th><th>Mediaan verschil</th><th>Standaardafwijking verschil</th><th>P10–P90 verschil</th></tr></thead><tbody></tbody></table></div></div></section>
       <div class="panel measure-panel"><div class="panel-head"><h2><i data-icon="gauge"></i>Meetmethoden</h2></div><div class="experiment-body" id="methods"></div></div>
     </section>
     <section id="page-logboek" data-page="logboek" hidden>
@@ -133,6 +138,18 @@
     <footer><span>Veldzicht <b>·</b> DSCE-simulatieomgeving</span><span>Demonstratiealgoritmen <b>·</b> Fictieve oefenomgeving</span></footer>
   </main>
   <div class="toast" id="toast" role="status" hidden></div>
+  <dialog id="sight-demo" aria-labelledby="sight-title" aria-describedby="sight-description">
+    <header><h2 id="sight-title">Zichtlijndemo</h2><form method="dialog"><button class="button ghost" autofocus>Sluiten</button></form></header>
+    <p id="sight-description">Illustratie met een vaste wandelroute. Bekijk vanuit één camera hoe een voetganger achter een gebouw langsloopt.</p>
+    <canvas id="sight-frame" width="900" height="288" aria-label="Geïllustreerd straatbeeld met een voetganger en een gebouw"></canvas>
+    <p id="sight-status" role="status"></p>
+    <div class="sight-controls">
+      <button type="button" class="button primary" id="sight-play">Afspelen</button>
+      <label for="sight-time">Tijd in illustratie</label>
+      <input id="sight-time" type="range" min="0" max="12" step="0.1" value="0">
+      <span id="sight-seconds" aria-hidden="true">0,0 s</span>
+    </div>
+  </dialog>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

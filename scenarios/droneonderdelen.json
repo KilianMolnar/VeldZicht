@@ -16,7 +16,7 @@
     "medium": {
       "name": "Middelgroot multirotorframe",
       "mass": 2.8,
-      "payload": 1.15,
+      "payload": 1.0,
       "capacity": 110,
       "speed": 11,
       "acceleration": 4.8,

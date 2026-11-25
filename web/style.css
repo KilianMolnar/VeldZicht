@@ -325,3 +325,19 @@ td:not(:first-child) { font-family: var(--mono); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+#sight-open { margin: 6px 0; }
+#sight-demo { color: var(--ink); width: min(740px, 94vw); max-height: 90vh; margin: auto; padding: clamp(14px, 3vw, 24px); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 12px 54px #102c4990; }
+#sight-demo::backdrop { background: #142a40ad; }
+#sight-demo header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#sight-demo h2 { margin: 0; font-size: 1.4rem; }
+#sight-description { margin: 10px 0 16px; }
+#sight-frame { display: block; width: 100%; height: auto; border-radius: 3px; }
+#sight-status { font-weight: 650; margin: 12px 0; }
+.sight-controls { display: grid; grid-template-columns: auto auto minmax(60px, 1fr) auto; align-items: center; gap: 10px; }
+#sight-time { width: 100%; min-width: 0; }
+#sight-seconds { min-width: 4em; font-variant-numeric: tabular-nums; text-align: end; }
+@media (max-width: 520px) {
+  .sight-controls { grid-template-columns: 1fr auto; }
+  .sight-controls label { text-align: end; }
+}

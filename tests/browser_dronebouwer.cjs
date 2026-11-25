@@ -5,7 +5,7 @@ const {once}=require('node:events');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
 async function main(){
   const temp=await fs.mkdtemp(path.join(os.tmpdir(),'veldzicht-builder-'));
-  const root=path.resolve(__dirname,'..');
+  const root=process.env.VELDZICHT_ROOT?path.resolve(process.env.VELDZICHT_ROOT):path.resolve(__dirname,'..');
   const server=spawn(process.env.VELDZICHT_PYTHON||'python',['-u','server.py','--port','0'],{cwd:root,env:{...process.env,VELDZICHT_DATA:temp},windowsHide:true,stdio:['ignore','pipe','inherit']});
   let browser;
   try{
@@ -24,6 +24,11 @@ async function main(){
     assert(await page.locator('#build-save').isDisabled());
     assert.match(await page.textContent('#build-validation'),/Ongeschikte/);
     await page.selectOption('#build-library','inspect');
+    await page.waitForSelector('#build-validation.validation-ok');
+    await page.selectOption('[data-mount="belly"]','lidar');
+    await page.waitForSelector('#build-validation.validation-error');
+    assert.match(await page.textContent('#build-validation'),/Sensorlast/);
+    await page.selectOption('[data-mount="belly"]','wide');
     await page.waitForSelector('#build-validation.validation-ok');
     await page.fill('#build-name','Inspectieteam proef');await page.locator('#build-name').blur();
     await page.waitForFunction(()=>!document.querySelector('#build-save').disabled);
@@ -49,6 +54,9 @@ async function main(){
     await page.selectOption('#scenario','aanslag');await page.click('#setup button[type="submit"]');
     await page.waitForFunction(()=>document.querySelector('#scenario-name').textContent.includes('Aanslag'));
     let state=await api('state');assert.equal(state.config.fleet[0].name,'Zoeken bij weinig licht');assert.equal(state.config.fleet[1].name,'Inspectieteam proef');
+    assert.equal(await page.locator('#fleet-equipment tbody tr').count(),8);
+    await page.locator('#fleet-equipment tbody button').nth(1).click();
+    assert.match(await page.textContent('#drone-name'),/02/);
     const config=structuredClone(state.config);
     await page.locator('#fleet button').nth(1).click();
     await page.waitForFunction(()=>document.querySelector('#drone-sensors').textContent.includes('Inspectieteam proef'));

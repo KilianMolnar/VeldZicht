@@ -1,0 +1,11 @@
+{
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "seconds_simulated": 30.0,
+  "elapsed_s": 27.793,
+  "steps": 120,
+  "p95_step_ms": 592.55,
+  "max_step_ms": 1094.78,
+  "realtime_factor": 1.08
+}

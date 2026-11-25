@@ -1,6 +1,7 @@
 """Dronebouwer: modelcontracten, waarnemingen, bibliotheek en historische replays."""
 from copy import deepcopy
 import tempfile
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -50,9 +51,7 @@ class EquipmentTests(unittest.TestCase):
                  dict(name='te zwaar',frame='medium',sensors=[dict(type='zoom',slot='front'),dict(type='lidar',slot='belly'),dict(type='wide',slot='rear')])]
         for value in invalid:
             with self.assertRaises(ValueError):equipment.snapshot(value)
-        # A compatible but overweight model: two LiDARs on heavy, then use reduced payload in a catalog fixture.
-        with patch.dict(equipment.FRAMES['medium'],payload=.8):
-            with self.assertRaisesRegex(ValueError,'Sensorlast'):equipment.snapshot(dict(name='last',frame='medium',sensors=[dict(type='wide',slot='front'),dict(type='lidar',slot='belly')]))
+        with self.assertRaisesRegex(ValueError,'Sensorlast'):equipment.snapshot(dict(name='last',frame='medium',sensors=[dict(type='zoom',slot='front'),dict(type='lidar',slot='belly')]))
         with self.assertRaises(ValueError):equipment.snapshot(loadout('zoom')|{'sensors':[dict(type='zoom',slot='front',tilt=float('nan'))]})
         s=Simulation();self.assertEqual(len(s.config['fleet']),8)
 
@@ -121,6 +120,8 @@ class EquipmentTests(unittest.TestCase):
         self.assertGreater(equipment.power(heavy,heavy['sensors'],c),equipment.power(heavy,off,c))
         self.assertLess(equipment.estimate(heavy,c)['minutes'],equipment.estimate(light,c)['minutes'])
         original=deepcopy(light)
+        browser_roundtrip=json.loads(json.dumps(light),parse_float=lambda s:int(float(s)) if float(s).is_integer() else float(s))
+        self.assertEqual(equipment.snapshot(browser_roundtrip),original)
         with patch.dict(equipment.FRAMES['medium'],power=999):self.assertEqual(equipment.snapshot(light),original)
         broken=deepcopy(light);broken['model']['frame']['speed']=100
         with self.assertRaises(ValueError):equipment.snapshot(broken)
@@ -154,6 +155,24 @@ class EquipmentTests(unittest.TestCase):
                 with self.assertRaises(ValueError):m.command('/api/reset',{'fleet':[loadout('thermal','light')]})
                 self.assertEqual(before,m.sim.state())
             finally:m.recorder.close()
+
+    def test_live_sensor_toggle_affects_actual_energy_and_mapping(self):
+        config={'drones':1,'fleet':[loadout('lidar',slot='belly')],'light':100,'smoke':0,'wind':0}
+        a,b=Simulation(config),Simulation(config)
+        for s in (a,b):
+            s.waypoint(1,67,28,22)
+            for _ in range(20):s.step()
+        prior=set(b.drones[0].surveyed)
+        b.sensor(1,dict(slot='belly',enabled=False))
+        before=b.state()
+        with self.assertRaises(ValueError):b.sensor(1,dict(slot='belly',enabled=True,tilt=90))
+        self.assertEqual(before,b.state())
+        for _ in range(40):a.step();b.step()
+        self.assertGreater(a.drones[0].energy_wh,b.drones[0].energy_wh)
+        self.assertEqual(b.drones[0].surveyed,prior)
+        self.assertGreater(len(a.drones[0].surveyed),len(prior))
+        self.assertEqual(a.metrics()['found'],0);self.assertEqual(a.metrics()['coverage'],0)
+        self.assertEqual(b.changes[-1]['kind'],'sensor')
 
     def test_cooperative_inspection_receives_only_shared_candidates(self):
         s=Simulation({'drones':2,'scenario':'aanslag','comm':400,'light':100,'smoke':0,'fleet':['night','inspect']})

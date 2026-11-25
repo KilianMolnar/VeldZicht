@@ -199,7 +199,7 @@ export function createScene(container,onSelect=()=>{},onFPS=()=>{}){
     scene.fog.color.setHex(0xcbd1cc).multiplyScalar(.27+.83*light);
     sky.material.uniforms.horizon.value.copy(scene.fog.color);
     sky.material.uniforms.zenith.value.setHex(0x91adbf).multiplyScalar(.22+.87*light);
-    const observationKey=JSON.stringify((next.found||[]).map(p=>[p.id,p.status,p.stage,p.time]));
+    const observationKey=JSON.stringify((next.found||[]).map(p=>[p.id,p.status,p.stage,p.time,p.last_seen]));
     if(knownKey!==observationKey){markers.update(next.found,truth);knownKey=observationKey;}
   }
   function refreshSurvey(){

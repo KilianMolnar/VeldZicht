@@ -22,7 +22,7 @@ def fly(base, drone_id=1, wait=5.0):
     # Dit voorbeeld bestuurt een nieuwe proef. De gebruiker kan dezelfde drone volgen.
     schema = request(base, "schema")
     defaults = {key: prop["default"] for key, prop in schema["parameters"].items()}
-    request(base, "reset", {**defaults, "scenario": "veldmeer", "strategy": "cooperative",
+    request(base, "reset", {**defaults, "location":"wijk", "scenario": "veldmeer", "strategy": "cooperative",
                             "seed": 42, "rate": 2})
     path = f"drones/{drone_id}"
     for index, target in enumerate(({"x": -17, "z": 12, "altitude": 22},
@@ -40,7 +40,7 @@ def fly(base, drone_id=1, wait=5.0):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default="http://127.0.0.1:8767")
+    parser.add_argument("--url", default="http://127.0.0.1:8768")
     args = parser.parse_args()
     try:
         fly(args.url.rstrip("/"))

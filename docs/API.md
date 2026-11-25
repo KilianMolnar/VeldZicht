@@ -1,6 +1,12 @@
 # Lokale HTTP-API
 
-Start de server zoals beschreven in de README. De standaardbasis is `http://127.0.0.1:8767/api`. Gebruik `Content-Type: application/json` bij een POST met gegevens. Een leesverzoek gebruikt GET. De uitvoerbare voorbeelden `examples/externe_piloot.py` en `examples/dronebouwer.py` hebben alleen Python nodig.
+Start de server zoals beschreven in de README. De standaardbasis is `http://127.0.0.1:8768/api`. Gebruik `Content-Type: application/json` bij een POST met gegevens. Een leesverzoek gebruikt GET. De uitvoerbare voorbeelden `examples/externe_piloot.py` en `examples/dronebouwer.py` hebben alleen Python nodig.
+
+## Bewegende personen in 3.1
+
+POST `/reset` accepteert bijvoorbeeld `{"person_dynamics":"dynamic","walk_speed":0.9,"seed":42}`. Alle persoonsparameters uit `/schema` worden bij een nieuwe missie ingesteld. Een export uit 3.0 zonder modelkeuze start statisch. Stuur `{"person_dynamics":"static"}` bij een reset om de beginconfiguratie met stilstaande personen te herhalen.
+
+De gewone waarnemingen en de replay bevatten laatst gemeten posities met `last_seen` in simulatieseconden. Alleen `GET /instructor/truth` geeft per persoon profiel, actuele positie, doel en recent spoor. `GET /results` en de exports bevatten profielafstanden en contactepisodes. `GET /person-study` leest de meegeleverde gepaarde proef. De velddefinities, eenheden en instructies voor het uitvoeren van andere proeven staan in [Persoonsmodel](PERSOONSMODEL.md).
 
 ## Dronebouwer in model 3.0
 
@@ -100,7 +106,7 @@ from urllib.request import Request, urlopen
 
 def call(path, body=None):
     payload = None if body is None else json.dumps(body).encode()
-    req = Request("http://127.0.0.1:8767/api/" + path, data=payload,
+    req = Request("http://127.0.0.1:8768/api/" + path, data=payload,
                   headers={"Content-Type": "application/json"})
     with urlopen(req, timeout=5) as response:
         return json.load(response)

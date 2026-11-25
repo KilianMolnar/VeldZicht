@@ -10,7 +10,7 @@ export function installReplay(api){
   function pause(){playing=false;clearTimeout(timer);e('play').textContent='Afspelen';}
   function select(i){e('drone').value=i;viewer.setSelection(+i);if(state){const u=state.drones.find(x=>x.id===+i);e('info').textContent=u?'Drone '+u.id+' · '+u.task+' · '+u.battery+'% batterij · '+u.detections+' eigen detecties':'';
     e('equipment').textContent=u?.loadout?u.loadout.name+' · '+u.loadout.model.frame.name+' · '+u.sensors.map(s=>u.loadout.model.sensors[s.type].name+': '+(s.enabled?'aan':'uit')+(s.slot===u.active_sensor?' (geselecteerd)':'')+' / '+s.yaw+'° richting, '+s.tilt+'° kanteling').join(' · '):'Oudere opname: geen droneconfiguratie vastgelegd.';
-    renderObservations(e('observations'),u?.observations||[]);
+    renderObservations(e('observations'),u?.observations||[],state.time);
   }}
   async function seek(index){
     const s=++seq;clearTimeout(timer);

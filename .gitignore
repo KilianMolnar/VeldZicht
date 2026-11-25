@@ -5,6 +5,9 @@ gegevens/
 
 # Local project material and archived versions
 Veldzicht-2.0/
+Veldzicht-3.0/
+Veldzicht-3.1/
+Veldzicht-3.1-zichtdemo/
 Veldzicht-*.zip
 bank.txt
 workbook.txt
@@ -19,3 +22,6 @@ uitwerkingen/
 
 # Synchronisation logs
 tools/logs/
+tools/watch_github.ps1
+output/
+tmp/

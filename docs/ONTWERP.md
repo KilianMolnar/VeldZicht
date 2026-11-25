@@ -42,6 +42,8 @@ De applicatie levert Three.js **0.180.0 (r180)** lokaal mee. Kern en renderer ko
 
 ## Herkomst van beelden en licenties
 
+De Dronebouwer in versie 3 voegt geen externe assets of afhankelijkheden toe. De lichte, middelgrote en zware frames, camera's en LiDAR-behuizing zijn procedurele uitbreidingen van `makeDrone` in `web/geometry.js`. De bouwer en missie gebruiken hetzelfde model. Onderdelen en modelwaarden staan apart in `sim/equipment.py` en `scenarios/droneonderdelen.json`; `sim/perception.py` verzorgt sensorkegels en alleen op waarneembare kenmerken gebaseerde voorlopige classificatie. `web/builder.js` verzorgt de bediening en 3D-voorvertoning. Zie [Dronebouwer](DRONEBOUWER.md) voor de gekozen afwegingen en beperkingen.
+
 Het wijkontwerp, het wrak, de drones, gebouwen, objecten, interface-iconen en lokaal berekende materialen zijn procedureel voor dit project gemaakt. De bron voor deze assets zit in `web/`. De ingebouwde 3D-scène bevat fictieve locaties en personen. De naam Veldzicht hoort bij het prototype.
 
 ### Interface in Defensiestijl · 10 november 2026

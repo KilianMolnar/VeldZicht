@@ -8,9 +8,21 @@ from pathlib import Path
 from . import library
 
 VERSION = '1.0'
+
+
+def content_version(value):
+    # JavaScript serializes 1.0 as 1. Normalize numbers before hashing so a JSON
+    # round trip through the browser does not invalidate a genuine snapshot.
+    def normalized(item):
+        if isinstance(item,dict):return {k:normalized(v) for k,v in item.items()}
+        if isinstance(item,list):return [normalized(v) for v in item]
+        if type(item) is float and item.is_integer():return int(item)
+        return item
+    return sha256(json.dumps(normalized(value),sort_keys=True).encode()).hexdigest()[:16]
+
 FRAMES = {
     'light': dict(name='Licht verkenningsframe', mass=1.2, payload=.36, capacity=45, speed=16, acceleration=6, turn=2.4, power=110, slots=['front']),
-    'medium': dict(name='Middelgroot multirotorframe', mass=2.8, payload=1.15, capacity=110, speed=11, acceleration=4.8, turn=1.8, power=230, slots=['front', 'belly']),
+    'medium': dict(name='Middelgroot multirotorframe', mass=2.8, payload=1.0, capacity=110, speed=11, acceleration=4.8, turn=1.8, power=230, slots=['front', 'belly']),
     'heavy': dict(name='Zwaar draagframe', mass=5.2, payload=2.5, capacity=180, speed=8, acceleration=2.8, turn=.9, power=420, slots=['front', 'belly', 'rear']),
 }
 SENSORS = {
@@ -59,8 +71,20 @@ def snapshot(value='scout'):
     # Snapshots contain their own frozen model, verified by a content digest, not library lookups.
     if isinstance(value,dict) and 'model' in value:
         copy=deepcopy(value);digest=copy.pop('version',None)
-        if digest!=sha256(json.dumps(copy,sort_keys=True).encode()).hexdigest()[:16]:
+        if digest!=content_version(copy):
             raise ValueError('De drone-momentopname is gewijzigd. Kies de configuratie opnieuw in de Dronebouwer.')
+        try:
+            model=copy['model'];frame=model['frame'];specs=model['sensors']
+            if copy['frame'] not in FRAMES or set(frame)!=set(FRAMES[copy['frame']]) or not isinstance(model['version'],str):raise ValueError()
+            if set(specs)!={s['type'] for s in copy['sensors']}:raise ValueError()
+            if len(frame['slots'])!={'light':1,'medium':2,'heavy':3}[copy['frame']]:raise ValueError()
+            for kind,spec in specs.items():
+                if kind not in SENSORS or set(spec)!=set(SENSORS[kind]) or spec['function']!=SENSORS[kind]['function']:raise ValueError()
+            for item in [frame,*specs.values()]:
+                library.cleantext(item['name'],80)
+                if not isinstance(item['slots'],list) or not item['slots'] or len(set(item['slots']))!=len(item['slots']) or set(item['slots'])-{'front','belly','rear'}:raise ValueError()
+        except (KeyError,TypeError,ValueError,AttributeError) as exc:
+            raise ValueError('Onvolledige of ongeldige modelwaarden in de drone-momentopname.') from exc
         # Model values are bounded separately so an API snapshot cannot inject unsafe values.
         for key,lo,hi in [('mass',.1,100),('payload',.1,100),('capacity',1,10000),('power',1,100000),('speed',1,30),('acceleration',.1,20),('turn',.1,10)]:
             library.numeric(copy['model']['frame'][key],lo,hi)
@@ -73,7 +97,7 @@ def snapshot(value='scout'):
         value=PRESETS[value] if value in PRESETS else library.read('loadouts',value)
     clean=validate(value)
     clean['model']=dict(version=VERSION,frame=deepcopy(FRAMES[clean['frame']]),sensors={s['type']:deepcopy(SENSORS[s['type']]) for s in clean['sensors']})
-    clean['version']=sha256(json.dumps(clean,sort_keys=True).encode()).hexdigest()[:16]
+    clean['version']=content_version(clean)
     return clean
 
 

@@ -1,4 +1,8 @@
-# Veldzicht 3.0
+# Veldzicht 3.1
+
+Via **Missie → Terreinbeeld → Beeldlagen → Zichtlijndemo openen** kun je in twaalf seconden laten zien hoe een voetganger achter een gebouw uit het camerabeeld verdwijnt en weer verschijnt. [Bediening van de illustratie](docs/DEMONSTRATIE.md)
+
+In **Instellingen → Persoonsmodel** kies je een statische of dynamische wereld. Bij **Vergelijken → Toon proefresultaten** vind je de gepaarde proef met vijf seeds. [Handleiding en metingen](docs/PERSOONSMODEL.md)
 
 Lokale 3D-zoek- en reddingssimulatie voor de dronesimulatieopdracht van het Data Science Centre of Excellence. In de fictieve wijk Veldmeer zoekt een team drones na een vliegtuigcrash. Je kunt het zoekwerk volgen, zelf een drone besturen en twee zoekstrategieën onder gelijke omstandigheden vergelijken.
 
@@ -6,7 +10,7 @@ Lokale 3D-zoek- en reddingssimulatie voor de dronesimulatieopdracht van het Data
 
 1. Pak bij een ZIP-bestand eerst **de hele map** uit. Laat de mappen `web` en `sim` naast `server.py` staan.
 2. Dubbelklik in Windows op **Start Veldzicht.cmd**. De starter zoekt eerst een aanwezige Python-installatie en daarna de lokale Codex-runtime. Houd het terminalvenster open tijdens de demonstratie.
-3. De standaardbrowser opent [de meldkamer](http://127.0.0.1:8767/). Klik op **Start missie**. Kies een drone in het terreinbeeld of in het droneteam en klik op **Volgen**. **Dronebouwer** opent de nieuwe uitrustingspagina.
+3. De standaardbrowser opent [de meldkamer](http://127.0.0.1:8768/). Klik op **Start missie**. Kies een drone in het terreinbeeld of in het droneteam en klik op **Volgen**. **Dronebouwer** opent de nieuwe uitrustingspagina.
 4. Stop de toepassing met **Ctrl+C** in het terminalvenster. Exporteer een run vóór resetten of afsluiten.
 
 **Benodigd** zijn Python 3.10 of nieuwer en een desktopbrowser met WebGL 2. De geteste combinatie staat in [de testresultaten](docs/VERIFICATIE.md). De Python-code gebruikt alleen de standaardbibliotheek. De ingebouwde locaties en opgeslagen importmodellen werken offline. Voor het ophalen van een externe Cesium-bron is tijdens de import een verbinding met die bron nodig.
@@ -17,7 +21,7 @@ Start vanuit een terminal in deze map op Windows met het onderstaande commando. 
 py -3 server.py --open --scenario scenarios/veldmeer.json
 ```
 
-Als poort 8767 bezet is, kies bijvoorbeeld `--port 8768`. Het terminalvenster toont het gebruikte adres. Een eventueel nog draaiende versie 2 op 8766 blijft apart beschikbaar. Open bij een leeg terreinbeeld de site via het nieuwe adres, controleer hardwareversnelling/WebGL 2 in de browser en probeer de beeldkwaliteit **Laag**. Bij een ontbrekende Python-installatie kun je de Windows-installer verkrijgen bij [Python](https://www.python.org/downloads/).
+Als poort 8768 bezet is, kies bijvoorbeeld `--port 8769`. Het terminalvenster toont het gebruikte adres. Een eventueel nog draaiende versie 2 op 8766 blijft apart beschikbaar. Open bij een leeg terreinbeeld de site via het nieuwe adres, controleer hardwareversnelling/WebGL 2 in de browser en probeer de beeldkwaliteit **Laag**. Bij een ontbrekende Python-installatie kun je de Windows-installer verkrijgen bij [Python](https://www.python.org/downloads/).
 
 ## Werken met een missie
 
@@ -28,7 +32,7 @@ Als poort 8767 bezet is, kies bijvoorbeeld `--port 8768`. Het terminalvenster to
 - Onder **Missie** wissel je tussen de volledige kaart en de verkenningskaart. **Missie afbreken en terugkeren** stuurt de vloot terug. **Replays** opent eerder opgeslagen vluchten met tijdlijn, camera en de kennis op het gekozen moment.
 - **Vergelijken** rekent de twee demonstratiestrategieën apart door met de beginconfiguratie van de huidige missie. Tijdens een vlucht gewijzigde parameters en externe commando's worden bijgehouden in het missieresultaat.
 - **Logboek** toont beslissingen en meetwaarden. Bewaar JSON voor reconstructie of CSV voor analyse. Laad de begincondities uit een export met `py -3 server.py --scenario mijn-resultaten.json --open`.
-- Start het voorbeeld hieronder in een tweede terminal terwijl de meldkamer open staat. Het voorbeeld begint een nieuwe missie, geeft drone 1 twee waypoints en draagt de besturing terug. Bij een andere poort gebruik je `--url http://127.0.0.1:8767`.
+- Start het voorbeeld hieronder in een tweede terminal terwijl de meldkamer open staat. Het voorbeeld begint een nieuwe missie, geeft drone 1 twee waypoints en draagt de besturing terug. Bij een andere poort gebruik je `--url http://127.0.0.1:8769`.
 
 ```shell
 py -3 examples/externe_piloot.py

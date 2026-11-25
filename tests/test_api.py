@@ -6,14 +6,22 @@ import json
 import threading
 import time
 import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from server import Mission, Server
+from sim import library
 
 
 class APITest(unittest.TestCase):
     def setUp(self):
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        store=patch.object(library,'DATA',Path(temp.name));store.start()
+        self.addCleanup(store.stop)
         self.mission = Mission()
         self.server = Server(("127.0.0.1", 0), self.mission)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)

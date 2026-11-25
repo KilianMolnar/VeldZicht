@@ -1,5 +1,7 @@
 # Zoekmodel en meetmethode
 
+Vanaf versie 3.1 is het hieronder beschreven vaste persoonsmodel de standaardvariant. De dynamische variant, zichtmetingen en vergelijking staan in [Persoonsmodel](PERSOONSMODEL.md).
+
 Model 3.0.0 modelleert een zoekmissie in de fictieve wijk Veldmeer na een vliegtuigcrash. De eenheid van vergelijking is één volledige missie met vastgelegde begincondities. Beide meegeleverde strategieën zijn demonstratiealgoritmes. Er zijn geen operationele DSCE-algoritmes of vluchtgegevens gebruikt.
 
 ## Locaties en scenario's
@@ -78,8 +80,10 @@ De gemarkeerde sensorcirkel is een schatting op vlak terrein, geen claim dat all
 
 | Maat | Eenheid en definitie |
 |---|---|
-| Uniek gevonden | Aantal verschillende persoon-ID’s in de unie van alle lokale waarnemingen, inclusief nog onverzonden data. Elk ID telt maximaal één keer. |
-| Gedeeld | Aantal verschillende ID’s dat de basis heeft ontvangen. Alleen deze locaties komen standaard op de kaart. |
+| Uniek gevonden | Aantal verschillende visueel bevestigde persoon-ID’s in de unie van alle lokale waarnemingen, inclusief nog onverzonden data. Kandidaten tellen nog niet mee. Elk ID telt maximaal één keer. |
+| Gedeeld | Aantal verschillende visueel bevestigde ID’s dat de basis heeft ontvangen. De kaart toont daarnaast gedeelde kandidaten met een onbekend-symbool. |
+| Terrein in kaart | Unie van alle waargenomen dak-/terreincellen gedeeld door de 576 totale rastercellen. Optische camera's, warmtebeeld en LiDAR kunnen bijdragen. |
+| Voorlopig beoordeeld | Aantal unieke persoons-ID's met een bruikbare optische detailinschatting. Een kandidaat of onbekende bevestiging telt hier niet mee. |
 | Eerste vondst | Simulatietijd in seconden van de eerste lokale visuele bevestiging. `null` betekent dat nog geen vindmoment gemeten is. |
 | Gebiedsdekking | Percentage van de vrije celcentra die ooit binnen het bruikbare beeld van een ingeschakelde optische camera met vrije zichtlijn vielen. Er zijn 24 × 24 cellen; bij het standaardgebied is iedere cel 10 × 10 m. Centra binnen obstakels vallen vooraf uit de noemer. Bron is de unie van lokale scans. De compacte kaart gebruikt uitsluitend de naar de basis verzonden cellen en kan tijdelijk achterlopen. |
 | Overlap | Van alle bekeken vrije celcentra het percentage dat minstens twee verschillende drones zagen. Meerdere passages van hetzelfde toestel tellen één keer. Zonder bekeken cel is de verhouding niet van toepassing, weergegeven als `null`. |

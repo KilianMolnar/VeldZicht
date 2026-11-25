@@ -28,6 +28,20 @@ PARAMETERS = {
     "rate": parameter("Simulatiesnelheid", "×", 0.5, 16, 0.5, 1, "Hoeveel simulatietijd per echte seconde wordt gevraagd."),
 }
 
+PERSON_PARAMETERS = {
+    'walk_speed': ('Loopsnelheid','m/s',.1,1.8,.1,.9,'Gewenste snelheid op vrije grond.'),
+    'crawl_speed': ('Kruipsnelheid','m/s',.03,.45,.01,.14,'Gewenste snelheid van een gewonde persoon.'),
+    'decision_interval': ('Doelkeuze elke','s',3,45,1,12,'Minimumtijd tussen twee doelkeuzes.'),
+    'rest_chance': ('Rustkans','%',0,100,1,25,'Kans per doelkeuze voor een gewonde. Bij lopers geldt 12% van deze kans.'),
+    'social_radius': ('Lokale waarnemingsafstand','m',1,8,.5,3,'Afstand waarbinnen nabije personen meewegen bij de keuze van een verzamelplek.'),
+    'shelter_preference': ('Voorkeur voor schuilplaats','%',0,100,5,75,'Gewicht van de afstand tot de vaste schuilplaats.'),
+    'motion_noise': ('Bewegingsonzekerheid','%',0,100,5,15,'Schaalt variatie in doelkeuze en zijwaartse versnelling.'),
+}
+for key,label,weight in [('deceased','Overleden',1),('injured','Gewond',1),('healthy','Lopend',.75),('shelter','Schuilplaatszoekend',.25)]:
+    PERSON_PARAMETERS['weight_'+key] = ('Verdeling · '+label,'gewicht',0,5,.25,weight,'Relatief aandeel. De gewichten worden samen genormaliseerd.')
+for key,(label,unit,low,high,step,default,help_text) in PERSON_PARAMETERS.items():
+    PARAMETERS[key]=parameter(label,unit,low,high,step,default,help_text+' Simulatieaanname.',True)
+
 SCENARIOS = {
     "veldmeer": dict(label="Veldmeer", description="Een passagiersvliegtuig is neergekomen in het wijkpark van Veldmeer.", defaults={}),
     "helikopter": dict(label="Helikoptercrash", description="Doorzoek de noodlandingszone rond het beschadigde toestel en lokaliseer de inzittenden.",defaults=dict(visibility=210)),
@@ -51,6 +65,9 @@ def validate(changes, live=False):
                 raise ValueError(f"{p['label']} vereist een getal van {p['min']} tot {p['max']}.")
             if key in ("drones", "victims") and type(value) is not int:
                 raise ValueError(f"{p['label']} moet een geheel getal zijn.")
+        elif key == 'person_dynamics':
+            if live or value not in ('static','dynamic'):
+                raise ValueError('Kies static of dynamic bij een nieuwe missie.')
         elif key == 'fleet':
             if live: raise ValueError('Droneconfiguraties vereisen een nieuwe missie.')
             if not isinstance(value,list) or len(value)>30: raise ValueError('Gebruik maximaal 30 droneconfiguraties.')
@@ -74,7 +91,7 @@ def configuration(options):
     validate(changes)
     scenario = changes.get("scenario", "veldmeer")
     config = {key: p["default"] for key, p in PARAMETERS.items()}
-    config.update(location="wijk",scenario=scenario, strategy="cooperative", seed=42)
+    config.update(person_dynamics="static",location="wijk",scenario=scenario, strategy="cooperative", seed=42)
     config.update(SCENARIOS[scenario]["defaults"])
     config.update(changes)
     return config

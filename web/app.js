@@ -1,4 +1,5 @@
 import {installImporter} from './import-ui.js';
+import {installSightDemo} from './sight-demo.js';
 import {installReplay} from './replay.js';
 import {installBuilder,renderSensors,renderObservations} from './builder.js';
 const $ = (id) => document.getElementById(id);
@@ -50,6 +51,12 @@ const statusName = {ready:'Gereed',running:'Missie actief',paused:'Gepauzeerd',f
 const cameraName = {overview:'Overzicht',free:'Vrije camera',follow:'Volgcamera',fpv:'Dronecamera'};
 const options = {routes:true,sectors:false,sensors:false,labels:true,quality:'medium'};
 const measurements = [
+  ['first_contacts','Eerste sensorcontacten','Unieke personen met een eerste sensorsignaal, inclusief kandidaten.'],
+  ['redetections','Herdetecties','Nieuw sensorsignaal na een volledige scan buiten beeld van alle persoonsensoren.'],
+  ['lost_contacts','Uit beeld geraakt','Aantal overgangen van een gevolgd contact naar buiten beeld.'],
+  ['redetection_delay_s','Tijd tot herdetectie (s)','Gemiddelde tijd van eerste contact tot een herdetectie.'],
+  ['visible_person_time_pct','Zichtbare persoonstijd (%)','Zichtbare persoonseconden gedeeld door alle bemonsterde persoonseconden.'],
+  ['unseen_person_time_pct','Persoonstijd uit beeld (%)','Complement van het aandeel zichtbare persoonstijd.'],
   ['found','Unieke vondsten','Aantal verschillende personen dat minstens één drone heeft gedetecteerd.'],
   ['shared','Gedeelde vondsten','Unieke detecties die de basis via een verbinding hebben bereikt.'],
   ['first','Tijd tot eerste vondst','Simulatietijd in seconden totdat een drone de eerste persoon detecteert.'],
@@ -117,6 +124,7 @@ function navigate() {
 }
 window.addEventListener('hashchange',navigate);
 function closeLayers() { $('layers').hidden=true;$('layer-button').setAttribute('aria-expanded','false'); }
+installSightDemo(() => { closeLayers(); $('layer-button').focus(); });
 $('layer-button').addEventListener('click',()=>{
   $('layers').hidden=!$('layers').hidden;
   $('layer-button').setAttribute('aria-expanded',String(!$('layers').hidden));
@@ -125,15 +133,16 @@ document.addEventListener('click',e=>{if(!e.target.closest('.popover-wrap')) clo
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('layers').hidden){closeLayers();$('layer-button').focus();}});
 for (const el of all('[data-option]')) el.addEventListener('change',()=>{ options[el.dataset.option]=el.checked;scene?.setOptions(options); });
 $('quality').addEventListener('change',e=>{options.quality=e.target.value;scene?.setOptions(options);});
-let truthRequest=0;
-async function syncTruth() {
+let truthRequest=0,truthPeople=[],truthTick=null;
+$('truth-person-id').oninput=()=>drawMap();
+async function syncTruth(refresh=false) {
   const request=++truthRequest;
-  scene?.setTruth(null);
-  $('truth-stamp').hidden=true;
+  if(refresh!==true){truthPeople=[];scene?.setTruth(null);$('truth-stamp').hidden=true;$('truth-person').hidden=true;drawMap();}
   if (!$('truth').checked || !scene || options.explore) return;
   try {
     const data=await api('instructor/truth');
     if (request!==truthRequest) return;
+    truthPeople=data.victims;truthTick=Math.floor(data.time);$('truth-person').hidden=false;$('truth-person-id').max=truthPeople.length;drawMap();
     scene.setTruth(data.victims);$('truth-stamp').hidden=false;
   } catch(err) {
     if(request===truthRequest){$('truth').checked=false;showError(err);}
@@ -176,7 +185,7 @@ function makeOptions(id, entries) {
 async function loadSchema() {
   if (schema) return;
   if (!loadingSchema) loadingSchema=api('schema').then(data=>{
-    if(!data.equipment_version)throw new Error('Op dit adres draait de eerdere server. Open Veldzicht 3 via Start Veldzicht.cmd of http://127.0.0.1:8767/.');
+    if(!data.parameters?.walk_speed)throw new Error('Open Veldzicht 3.1 met Start Veldzicht.cmd op poort 8768.');
     schema=data;
     makeOptions('location-select',data.locations);
     makeOptions('scenario',Object.fromEntries(Object.entries(data.scenarios).map(([k,v])=>[k,v.label])));
@@ -199,6 +208,7 @@ async function applyState(data,request) {
     eventRevision=null;nextEvent=0;fullEvents=[];lastEventKey='';
     Object.keys(restartDraft).forEach(k=>delete restartDraft[k]);
     $('location-select').value=data.config.location;
+    $('person-dynamics').value=data.config.person_dynamics??'static';
     $('strategy').value=data.config.strategy;$('scenario').value=data.config.scenario;$('seed').value=data.config.seed;
     print('asset-credit',map.credit||'');
     print('scenario-description',schema.scenarios[data.config.scenario].description);
@@ -206,6 +216,7 @@ async function applyState(data,request) {
     if (!$('truth').checked) scene?.setTruth(null); else syncTruth();
   }
   state=data;
+  if(page==='missie'&&$('truth').checked&&truthPeople.length&&data.config.person_dynamics==='dynamic'&&Math.floor(data.time)!==truthTick)await syncTruth(true);
   if(page==='instellingen')builder.refresh().catch(showError);
   if (!data.drones.some(d=>d.id===selected)) {
     selected=data.drones[0]?.id||1;
@@ -263,6 +274,7 @@ $('reset').addEventListener('click',()=>command('reset',{},'Beginstatus hersteld
 function bounds(input,p) { input.min=p.min;input.max=p.max;input.step=p.step; }
 function formattedParam(p,v) { return n(Number(v))+(p.unit==='°'||p.unit==='%'?'':' ')+p.unit; }
 const parameterGroups=[
+  ['Persoonsmodel · simulatieaannames','person',['weight_deceased','weight_injured','weight_healthy','weight_shelter','walk_speed','crawl_speed','decision_interval','rest_chance','social_radius','shelter_preference','motion_noise']],
   ['Scenario en vloot','drone',['drones','victims','area','time_limit']],
   ['Weer en zicht','wind',['wind','wind_dir','wind_limit','visibility','smoke','light']],
   ['Vlucht en sensor','track',['altitude','speed','sensor','battery']],
@@ -335,6 +347,7 @@ $('setup').addEventListener('submit',async event=>{
   // A new mission with the same preset should use the conditions currently shown.
   const same=$('scenario').value===state.config.scenario;
   const config={...(same?state.config:{}),...restartDraft,location:$('location-select').value,scenario:$('scenario').value,strategy:$('strategy').value,seed:Number($('seed').value)};
+  config.person_dynamics=$('person-dynamics').value;
   config.fleet=builder.fleet();
   if(schema.locations[config.location]&&!['wijk','centrum','bergen'].includes(config.location)){
     const meta=await api('locations/'+config.location);config.area=meta.settings.size;
@@ -399,7 +412,17 @@ function renderFleet() {
   print('d-battery',n(d.battery)+'%');$('battery-bar').style.width=d.battery+'%';
   $('battery-bar').style.background=d.battery<22?'#c88037':'';
   renderSensors($('drone-sensors'),d,data=>command('drones/'+d.id+'/sensor',data,'Sensorinstelling toegepast.'));
-  renderObservations($('drone-observations'),d.observations);
+  renderObservations($('drone-observations'),d.observations,state.time);
+  const table=$('fleet-equipment'),key=JSON.stringify([selected,...state.drones.map(d=>[d.loadout.version,d.sensors.map(s=>s.enabled)])]);
+  if(table.dataset.key!==key){
+    table.dataset.key=key;
+    const role={wide:'Breed zoeken',zoom:'Detailinspectie',thermal:'Warmtebronnen zoeken',lidar:'Terrein meten'};
+    table.querySelector('tbody').replaceChildren(...state.drones.map(d=>{
+      const row=node('tr'),pick=node('button','D'+padded(d.id));pick.className='button ghost small';pick.ariaLabel='Selecteer Drone '+d.id;pick.setAttribute('aria-pressed',String(d.id===selected));pick.onclick=()=>selectDrone(d.id);const cell=node('td');cell.append(pick);row.append(cell);
+      for(const text of [d.loadout.name,d.loadout.model.frame.name,d.sensors.map(s=>d.loadout.model.sensors[s.type].name+(s.enabled?'':' (uit)')).join(' · '),d.sensors.filter(s=>s.enabled).map(s=>role[s.type]).join(' · ')||'Sensoren uit'])row.append(node('td',text));
+      return row;
+    }));
+  }
 }
 function drawMap() {
   if(!world||!state||page!=='missie')return;
@@ -429,7 +452,20 @@ function drawMap() {
   ctx.strokeStyle='#a5b5a377';ctx.lineWidth=.7;
   ctx.strokeRect(px(-world.size/2),pz(world.size/2),world.size*scale,world.size*scale);
   ctx.fillStyle='#8fe9d5';
-  for(const person of state.found){ctx.fillStyle=({levend:'#64bd76',gewond:'#ffa648',overleden:'#d86354'}[person.health]||'#bcc9d7');ctx.fillRect(px(person.x)-.8,pz(person.z)-.8,1.6,1.6);if(person.rank===3){ctx.strokeStyle=ctx.fillStyle;ctx.strokeRect(px(person.x)-2,pz(person.z)-2,4,4);}}
+  const moving=state.config.person_dynamics==='dynamic';
+  print('track-age',moving?'Laatst gemelde posities. Vervaagde markeringen zijn minstens 5 s oud.':'');
+  for(const person of state.found){ctx.globalAlpha=moving&&state.time-(person.last_seen??person.time)>=5?.45:1;ctx.fillStyle=({levend:'#64bd76',gewond:'#ffa648',overleden:'#d86354'}[person.health]||'#bcc9d7');ctx.fillRect(px(person.x)-.8,pz(person.z)-.8,1.6,1.6);if(person.rank===3){ctx.strokeStyle=ctx.fillStyle;ctx.strokeRect(px(person.x)-2,pz(person.z)-2,4,4);}}
+  ctx.globalAlpha=1;
+  if($('truth').checked&&truthPeople.length){
+    const p=truthPeople.find(p=>p.id===Number($('truth-person-id').value));
+    if(p){
+      print('truth-person-info','Profiel '+({deceased:'overleden',injured:'gewond',healthy:'lopend',shelter:'schuilplaatszoekend'}[p.profile]||'onbekend')+' · x '+n(p.x)+' m · z '+n(p.z)+' m. Geel spoor en huidig doel op de kaart.');
+      ctx.strokeStyle='#ffe479';ctx.lineWidth=2;ctx.beginPath();
+      (p.route||[]).forEach(([x,z],i)=>i?ctx.lineTo(px(x),pz(z)):ctx.moveTo(px(x),pz(z)));ctx.stroke();
+      ctx.fillStyle='#ffe479';ctx.fillRect(px(p.x)-2,pz(p.z)-2,4,4);
+      if(p.target){ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px(p.x),pz(p.z));ctx.lineTo(px(p.target[0]),pz(p.target[1]));ctx.stroke();ctx.setLineDash([]);}
+    }else print('truth-person-info','Kies een bestaand persoonsnummer.');
+  }
   if(options.sensors){const d=state.drones.find(d=>d.id===selected),s=d?.sensors.find(s=>s.slot===d.active_sensor);if(s?.enabled){ctx.strokeStyle='#8ee7f0';ctx.lineWidth=.6;for(const i of s.visible_cells||[]){const x=-world.size/2+(i%world.grid)*cell,z=-world.size/2+(Math.floor(i/world.grid)+1)*cell;ctx.strokeRect(px(x),pz(z),cell*scale,cell*scale);}}}
   ctx.fillStyle='#e4f1e2';ctx.fillRect(px(world.base.x)-2,pz(world.base.z)-2,4,4);
   for (const d of state.drones){
@@ -459,6 +495,18 @@ async function refreshEvents() {
     if(reset||data.events.length)renderEventList($('events-full'),[...fullEvents].reverse());
   }catch(err){showError(err);}finally{eventsPending=false;}
 }
+$('person-study').onclick=async()=>{
+  try{
+    const report=await api('person-study');
+    const table=$('person-study-table');
+    table.tBodies[0].replaceChildren(...Object.entries(report.statistics).map(([key,data])=>{
+      const values=data.found,delta=values.dynamic_minus_static,row=node('tr');
+      for(const value of [schema.strategies[key],n(values.static.mean),n(values.dynamic.mean),n(delta.mean),n(delta.median),n(delta.sd),n(delta.p10)+' – '+n(delta.p90)])row.append(node('td',value));
+      return row;
+    }));
+    table.hidden=false;
+  }catch(err){showError(err);}
+};
 function renderComparison(job) {
   comparison=job;
   const status={idle:'Gereed',running:'Bezig',done:'Afgerond',error:'Mislukt'};

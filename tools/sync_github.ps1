@@ -15,7 +15,7 @@ function Write-Log([string] $message) {
 try {
     Set-Location $projectRoot
     Write-Log "Start synchronisatiecontrole."
-    git fetch origin main --quiet
+    git -c credential.interactive=false fetch origin main --quiet
     if ($LASTEXITCODE -ne 0) {
         throw "GitHub kon niet worden bereikt of de opgeslagen aanmelding is niet beschikbaar."
     }
@@ -45,7 +45,7 @@ try {
     }
 
     git commit -m "Werk Veldzicht automatisch bij" --quiet
-    git push origin HEAD:main --quiet
+    git -c credential.interactive=false push origin HEAD:main --quiet
     if ($LASTEXITCODE -ne 0) {
         throw "De wijzigingen konden niet naar GitHub worden gepubliceerd."
     }

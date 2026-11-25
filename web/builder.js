@@ -97,7 +97,7 @@ export function renderSensors(container,d,onCommand){
   for(const key of ['yaw','tilt'])container.querySelector('.sensor-'+key).onchange=e=>onCommand({slot:d.active_sensor,[key]:Number(e.target.value)});
 }
 
-export function renderObservations(container,observations=[]){
-  const key=JSON.stringify(observations);if(container.dataset.key===key)return;container.dataset.key=key;
-  container.innerHTML=observations.length?observations.map(p=>`<li class="observation ${esc(p.status)}"><strong>${p.stage==='candidate'?'?':'~'} ${esc(p.label)} · ${p.id}</strong><span>${esc(p.sensor)} · D${p.drone} · ${fmt(p.time,' s')}</span><p>${esc(p.reason)}</p></li>`).join(''):'<li class="micro">Nog geen bruikbare persoonswaarneming.</li>';
+export function renderObservations(container,observations=[],now=0){
+  const key=JSON.stringify(observations)+Math.floor(now);if(container.dataset.key===key)return;container.dataset.key=key;
+  container.innerHTML=observations.length?observations.map(p=>`<li class="observation ${esc(p.status)}"><strong>${p.stage==='candidate'?'?':'~'} ${esc(p.label)} · ${p.id}</strong><span>${esc(p.sensor)} · D${p.drone} · ${fmt(p.time,' s')}</span><p>${esc(p.reason)}${p.last_seen==null?'':' Laatste positie: '+fmt(now-p.last_seen,' s')+' geleden ('+esc(p.position_sensor)+').'}</p></li>`).join(''):'<li class="micro">Nog geen bruikbare persoonswaarneming.</li>';
 }

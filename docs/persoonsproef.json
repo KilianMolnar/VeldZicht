@@ -1,0 +1,1117 @@
+{
+  "model_version": "3.1.0",
+  "settings": {
+    "area": 240,
+    "drones": 8,
+    "victims": 500,
+    "wind": 3,
+    "wind_dir": 60,
+    "visibility": 360,
+    "smoke": 32,
+    "light": 85,
+    "altitude": 18,
+    "speed": 10,
+    "sensor": 42,
+    "battery": 7,
+    "comm": 250,
+    "dropout": 0,
+    "wind_limit": 16,
+    "time_limit": 30,
+    "rate": 1,
+    "walk_speed": 0.9,
+    "crawl_speed": 0.14,
+    "decision_interval": 12,
+    "rest_chance": 25,
+    "social_radius": 3,
+    "shelter_preference": 75,
+    "motion_noise": 15,
+    "weight_deceased": 1,
+    "weight_injured": 1,
+    "weight_healthy": 0.75,
+    "weight_shelter": 0.25,
+    "person_dynamics": "dynamic",
+    "location": "wijk",
+    "scenario": "veldmeer",
+    "strategy": "cooperative",
+    "seed": 45,
+    "fleet": [
+      {
+        "name": "Snelle verkenner",
+        "frame": "light",
+        "sensors": [
+          {
+            "type": "wide",
+            "slot": "front",
+            "enabled": true,
+            "yaw": 0,
+            "tilt": 0
+          }
+        ],
+        "model": {
+          "version": "1.0",
+          "frame": {
+            "name": "Licht verkenningsframe",
+            "mass": 1.2,
+            "payload": 0.36,
+            "capacity": 45,
+            "speed": 16,
+            "acceleration": 6,
+            "turn": 2.4,
+            "power": 110,
+            "slots": [
+              "front"
+            ]
+          },
+          "sensors": {
+            "wide": {
+              "name": "Groothoekcamera",
+              "mass": 0.18,
+              "power": 6,
+              "fov": 112,
+              "range": 48,
+              "detail": 13,
+              "dwell": 1,
+              "light": 0.9,
+              "smoke": 0.65,
+              "slots": [
+                "front",
+                "belly",
+                "rear"
+              ],
+              "function": "person"
+            }
+          }
+        },
+        "version": "6c42293a7edea6a1"
+      },
+      {
+        "name": "Snelle verkenner",
+        "frame": "light",
+        "sensors": [
+          {
+            "type": "wide",
+            "slot": "front",
+            "enabled": true,
+            "yaw": 0,
+            "tilt": 0
+          }
+        ],
+        "model": {
+          "version": "1.0",
+          "frame": {
+            "name": "Licht verkenningsframe",
+            "mass": 1.2,
+            "payload": 0.36,
+            "capacity": 45,
+            "speed": 16,
+            "acceleration": 6,
+            "turn": 2.4,
+            "power": 110,
+            "slots": [
+              "front"
+            ]
+          },
+          "sensors": {
+            "wide": {
+              "name": "Groothoekcamera",
+              "mass": 0.18,
+              "power": 6,
+              "fov": 112,
+              "range": 48,
+              "detail": 13,
+              "dwell": 1,
+              "light": 0.9,
+              "smoke": 0.65,
+              "slots": [
+                "front",
+                "belly",
+                "rear"
+              ],
+              "function": "person"
+            }
+          }
+        },
+        "version": "6c42293a7edea6a1"
+      },
+      {
+        "name": "Snelle verkenner",
+        "frame": "light",
+        "sensors": [
+          {
+            "type": "wide",
+            "slot": "front",
+            "enabled": true,
+            "yaw": 0,
+            "tilt": 0
+          }
+        ],
+        "model": {
+          "version": "1.0",
+          "frame": {
+            "name": "Licht verkenningsframe",
+            "mass": 1.2,
+            "payload": 0.36,
+            "capacity": 45,
+            "speed": 16,
+            "acceleration": 6,
+            "turn": 2.4,
+            "power": 110,
+            "slots": [
+              "front"
+            ]
+          },
+          "sensors": {
+            "wide": {
+              "name": "Groothoekcamera",
+              "mass": 0.18,
+              "power": 6,
+              "fov": 112,
+              "range": 48,
+              "detail": 13,
+              "dwell": 1,
+              "light": 0.9,
+              "smoke": 0.65,
+              "slots": [
+                "front",
+                "belly",
+                "rear"
+              ],
+              "function": "person"
+            }
+          }
+        },
+        "version": "6c42293a7edea6a1"
+      },
+      {
+        "name": "Snelle verkenner",
+        "frame": "light",
+        "sensors": [
+          {
+            "type": "wide",
+            "slot": "front",
+            "enabled": true,
+            "yaw": 0,
+            "tilt": 0
+          }
+        ],
+        "model": {
+          "version": "1.0",
+          "frame": {
+            "name": "Licht verkenningsframe",
+            "mass": 1.2,
+            "payload": 0.36,
+            "capacity": 45,
+            "speed": 16,
+            "acceleration": 6,
+            "turn": 2.4,
+            "power": 110,
+            "slots": [
+              "front"
+            ]
+          },
+          "sensors": {
+            "wide": {
+              "name": "Groothoekcamera",
+              "mass": 0.18,
+              "power": 6,
+              "fov": 112,
+              "range": 48,
+              "detail": 13,
+              "dwell": 1,
+              "light": 0.9,
+              "smoke": 0.65,
+              "slots": [
+                "front",
+                "belly",
+                "rear"
+              ],
+              "function": "person"
+            }
+          }
+        },
+        "version": "6c42293a7edea6a1"
+      },
+      {
+        "name": "Snelle verkenner",
+        "frame": "light",
+        "sensors": [
+          {
+            "type": "wide",
+            "slot": "front",
+            "enabled": true,
+            "yaw": 0,
+            "tilt": 0
+          }
+        ],
+        "model": {
+          "version": "1.0",
+          "frame": {
+            "name": "Licht verkenningsframe",
+            "mass": 1.2,
+            "payload": 0.36,
+            "capacity": 45,
+            "speed": 16,
+            "acceleration": 6,
+            "turn": 2.4,
+            "power": 110,
+            "slots": [
+              "front"
+            ]
+          },
+          "sensors": {
+            "wide": {
+              "name": "Groothoekcamera",
+              "mass": 0.18,
+              "power": 6,
+              "fov": 112,
+              "range": 48,
+              "detail": 13,
+              "dwell": 1,
+              "light": 0.9,
+              "smoke": 0.65,
+              "slots": [
+                "front",
+                "belly",
+                "rear"
+              ],
+              "function": "person"
+            }
+          }
+        },
+        "version": "6c42293a7edea6a1"
+      },
+      {
+        "name": "Snelle verkenner",
+        "frame": "light",
+        "sensors": [
+          {
+            "type": "wide",
+            "slot": "front",
+            "enabled": true,
+            "yaw": 0,
+            "tilt": 0
+          }
+        ],
+        "model": {
+          "version": "1.0",
+          "frame": {
+            "name": "Licht verkenningsframe",
+            "mass": 1.2,
+            "payload": 0.36,
+            "capacity": 45,
+            "speed": 16,
+            "acceleration": 6,
+            "turn": 2.4,
+            "power": 110,
+            "slots": [
+              "front"
+            ]
+          },
+          "sensors": {
+            "wide": {
+              "name": "Groothoekcamera",
+              "mass": 0.18,
+              "power": 6,
+              "fov": 112,
+              "range": 48,
+              "detail": 13,
+              "dwell": 1,
+              "light": 0.9,
+              "smoke": 0.65,
+              "slots": [
+                "front",
+                "belly",
+                "rear"
+              ],
+              "function": "person"
+            }
+          }
+        },
+        "version": "6c42293a7edea6a1"
+      },
+      {
+        "name": "Snelle verkenner",
+        "frame": "light",
+        "sensors": [
+          {
+            "type": "wide",
+            "slot": "front",
+            "enabled": true,
+            "yaw": 0,
+            "tilt": 0
+          }
+        ],
+        "model": {
+          "version": "1.0",
+          "frame": {
+            "name": "Licht verkenningsframe",
+            "mass": 1.2,
+            "payload": 0.36,
+            "capacity": 45,
+            "speed": 16,
+            "acceleration": 6,
+            "turn": 2.4,
+            "power": 110,
+            "slots": [
+              "front"
+            ]
+          },
+          "sensors": {
+            "wide": {
+              "name": "Groothoekcamera",
+              "mass": 0.18,
+              "power": 6,
+              "fov": 112,
+              "range": 48,
+              "detail": 13,
+              "dwell": 1,
+              "light": 0.9,
+              "smoke": 0.65,
+              "slots": [
+                "front",
+                "belly",
+                "rear"
+              ],
+              "function": "person"
+            }
+          }
+        },
+        "version": "6c42293a7edea6a1"
+      },
+      {
+        "name": "Snelle verkenner",
+        "frame": "light",
+        "sensors": [
+          {
+            "type": "wide",
+            "slot": "front",
+            "enabled": true,
+            "yaw": 0,
+            "tilt": 0
+          }
+        ],
+        "model": {
+          "version": "1.0",
+          "frame": {
+            "name": "Licht verkenningsframe",
+            "mass": 1.2,
+            "payload": 0.36,
+            "capacity": 45,
+            "speed": 16,
+            "acceleration": 6,
+            "turn": 2.4,
+            "power": 110,
+            "slots": [
+              "front"
+            ]
+          },
+          "sensors": {
+            "wide": {
+              "name": "Groothoekcamera",
+              "mass": 0.18,
+              "power": 6,
+              "fov": 112,
+              "range": 48,
+              "detail": 13,
+              "dwell": 1,
+              "light": 0.9,
+              "smoke": 0.65,
+              "slots": [
+                "front",
+                "belly",
+                "rear"
+              ],
+              "function": "person"
+            }
+          }
+        },
+        "version": "6c42293a7edea6a1"
+      }
+    ]
+  },
+  "seeds": [
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "runs": [
+    {
+      "seed": 41,
+      "strategy": "baseline",
+      "static": {
+        "first_contacts": 220,
+        "redetections": 65,
+        "lost_contacts": 240,
+        "redetection_delay_s": 10.55,
+        "visible_person_time_pct": 13.89,
+        "unseen_person_time_pct": 86.11,
+        "ever_visible_pct": 53.0,
+        "found": 179,
+        "shared": 179,
+        "first": 5.0,
+        "terrain_coverage": 46.01,
+        "inspected": 0,
+        "energy_wh": 11.629,
+        "coverage": 45.52,
+        "overlap": 81.59,
+        "distance": 1859.78,
+        "energy": 25.843,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 222,
+        "redetections": 64,
+        "lost_contacts": 244,
+        "redetection_delay_s": 10.17,
+        "visible_person_time_pct": 13.49,
+        "unseen_person_time_pct": 86.51,
+        "ever_visible_pct": 53.0,
+        "found": 173,
+        "shared": 173,
+        "first": 5.0,
+        "terrain_coverage": 46.01,
+        "inspected": 0,
+        "energy_wh": 11.629,
+        "coverage": 45.52,
+        "overlap": 81.59,
+        "distance": 1859.78,
+        "energy": 25.843,
+        "available": 8
+      }
+    },
+    {
+      "seed": 42,
+      "strategy": "baseline",
+      "static": {
+        "first_contacts": 221,
+        "redetections": 70,
+        "lost_contacts": 254,
+        "redetection_delay_s": 10.5,
+        "visible_person_time_pct": 13.02,
+        "unseen_person_time_pct": 86.98,
+        "ever_visible_pct": 52.8,
+        "found": 181,
+        "shared": 181,
+        "first": 5.0,
+        "terrain_coverage": 46.53,
+        "inspected": 0,
+        "energy_wh": 11.629,
+        "coverage": 46.02,
+        "overlap": 80.17,
+        "distance": 1859.77,
+        "energy": 25.842,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 225,
+        "redetections": 68,
+        "lost_contacts": 258,
+        "redetection_delay_s": 10.53,
+        "visible_person_time_pct": 12.95,
+        "unseen_person_time_pct": 87.05,
+        "ever_visible_pct": 53.0,
+        "found": 183,
+        "shared": 183,
+        "first": 5.0,
+        "terrain_coverage": 46.53,
+        "inspected": 0,
+        "energy_wh": 11.629,
+        "coverage": 46.02,
+        "overlap": 80.17,
+        "distance": 1859.77,
+        "energy": 25.842,
+        "available": 8
+      }
+    },
+    {
+      "seed": 43,
+      "strategy": "baseline",
+      "static": {
+        "first_contacts": 221,
+        "redetections": 76,
+        "lost_contacts": 253,
+        "redetection_delay_s": 10.89,
+        "visible_person_time_pct": 13.39,
+        "unseen_person_time_pct": 86.61,
+        "ever_visible_pct": 54.4,
+        "found": 177,
+        "shared": 177,
+        "first": 5.0,
+        "terrain_coverage": 46.35,
+        "inspected": 0,
+        "energy_wh": 11.633,
+        "coverage": 46.33,
+        "overlap": 81.67,
+        "distance": 1860.0,
+        "energy": 25.851,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 224,
+        "redetections": 71,
+        "lost_contacts": 249,
+        "redetection_delay_s": 10.79,
+        "visible_person_time_pct": 13.31,
+        "unseen_person_time_pct": 86.69,
+        "ever_visible_pct": 54.4,
+        "found": 177,
+        "shared": 177,
+        "first": 5.0,
+        "terrain_coverage": 46.35,
+        "inspected": 0,
+        "energy_wh": 11.633,
+        "coverage": 46.33,
+        "overlap": 81.67,
+        "distance": 1860.0,
+        "energy": 25.851,
+        "available": 8
+      }
+    },
+    {
+      "seed": 44,
+      "strategy": "baseline",
+      "static": {
+        "first_contacts": 220,
+        "redetections": 78,
+        "lost_contacts": 245,
+        "redetection_delay_s": 11.12,
+        "visible_person_time_pct": 13.6,
+        "unseen_person_time_pct": 86.4,
+        "ever_visible_pct": 51.8,
+        "found": 180,
+        "shared": 180,
+        "first": 5.0,
+        "terrain_coverage": 46.18,
+        "inspected": 0,
+        "energy_wh": 11.629,
+        "coverage": 47.07,
+        "overlap": 82.57,
+        "distance": 1859.77,
+        "energy": 25.842,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 221,
+        "redetections": 74,
+        "lost_contacts": 239,
+        "redetection_delay_s": 10.82,
+        "visible_person_time_pct": 13.73,
+        "unseen_person_time_pct": 86.27,
+        "ever_visible_pct": 51.6,
+        "found": 178,
+        "shared": 178,
+        "first": 5.0,
+        "terrain_coverage": 46.18,
+        "inspected": 0,
+        "energy_wh": 11.629,
+        "coverage": 47.07,
+        "overlap": 82.57,
+        "distance": 1859.77,
+        "energy": 25.842,
+        "available": 8
+      }
+    },
+    {
+      "seed": 45,
+      "strategy": "baseline",
+      "static": {
+        "first_contacts": 229,
+        "redetections": 69,
+        "lost_contacts": 253,
+        "redetection_delay_s": 10.39,
+        "visible_person_time_pct": 13.13,
+        "unseen_person_time_pct": 86.87,
+        "ever_visible_pct": 52.6,
+        "found": 185,
+        "shared": 185,
+        "first": 5.0,
+        "terrain_coverage": 46.01,
+        "inspected": 0,
+        "energy_wh": 11.629,
+        "coverage": 46.07,
+        "overlap": 82.5,
+        "distance": 1859.77,
+        "energy": 25.842,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 223,
+        "redetections": 61,
+        "lost_contacts": 244,
+        "redetection_delay_s": 10.56,
+        "visible_person_time_pct": 12.91,
+        "unseen_person_time_pct": 87.09,
+        "ever_visible_pct": 52.8,
+        "found": 182,
+        "shared": 182,
+        "first": 5.0,
+        "terrain_coverage": 46.01,
+        "inspected": 0,
+        "energy_wh": 11.629,
+        "coverage": 46.07,
+        "overlap": 82.5,
+        "distance": 1859.77,
+        "energy": 25.842,
+        "available": 8
+      }
+    },
+    {
+      "seed": 41,
+      "strategy": "cooperative",
+      "static": {
+        "first_contacts": 331,
+        "redetections": 104,
+        "lost_contacts": 351,
+        "redetection_delay_s": 11.43,
+        "visible_person_time_pct": 24.65,
+        "unseen_person_time_pct": 75.35,
+        "ever_visible_pct": 69.4,
+        "found": 300,
+        "shared": 300,
+        "first": 5.0,
+        "terrain_coverage": 58.16,
+        "inspected": 0,
+        "energy_wh": 11.548,
+        "coverage": 57.71,
+        "overlap": 61.39,
+        "distance": 1680.41,
+        "energy": 25.662,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 343,
+        "redetections": 103,
+        "lost_contacts": 365,
+        "redetection_delay_s": 11.65,
+        "visible_person_time_pct": 25.02,
+        "unseen_person_time_pct": 74.98,
+        "ever_visible_pct": 72.0,
+        "found": 314,
+        "shared": 314,
+        "first": 5.0,
+        "terrain_coverage": 58.16,
+        "inspected": 0,
+        "energy_wh": 11.548,
+        "coverage": 57.71,
+        "overlap": 61.39,
+        "distance": 1680.41,
+        "energy": 25.662,
+        "available": 8
+      }
+    },
+    {
+      "seed": 42,
+      "strategy": "cooperative",
+      "static": {
+        "first_contacts": 331,
+        "redetections": 93,
+        "lost_contacts": 342,
+        "redetection_delay_s": 11.38,
+        "visible_person_time_pct": 24.41,
+        "unseen_person_time_pct": 75.59,
+        "ever_visible_pct": 71.6,
+        "found": 300,
+        "shared": 300,
+        "first": 5.0,
+        "terrain_coverage": 57.81,
+        "inspected": 0,
+        "energy_wh": 11.55,
+        "coverage": 58.06,
+        "overlap": 60.54,
+        "distance": 1686.06,
+        "energy": 25.667,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 343,
+        "redetections": 88,
+        "lost_contacts": 346,
+        "redetection_delay_s": 11.62,
+        "visible_person_time_pct": 25.07,
+        "unseen_person_time_pct": 74.93,
+        "ever_visible_pct": 73.4,
+        "found": 305,
+        "shared": 305,
+        "first": 5.0,
+        "terrain_coverage": 57.81,
+        "inspected": 0,
+        "energy_wh": 11.55,
+        "coverage": 58.06,
+        "overlap": 60.54,
+        "distance": 1686.06,
+        "energy": 25.667,
+        "available": 8
+      }
+    },
+    {
+      "seed": 43,
+      "strategy": "cooperative",
+      "static": {
+        "first_contacts": 336,
+        "redetections": 108,
+        "lost_contacts": 354,
+        "redetection_delay_s": 11.66,
+        "visible_person_time_pct": 24.39,
+        "unseen_person_time_pct": 75.61,
+        "ever_visible_pct": 70.6,
+        "found": 313,
+        "shared": 313,
+        "first": 5.0,
+        "terrain_coverage": 58.33,
+        "inspected": 0,
+        "energy_wh": 11.548,
+        "coverage": 59.07,
+        "overlap": 61.76,
+        "distance": 1680.41,
+        "energy": 25.662,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 339,
+        "redetections": 107,
+        "lost_contacts": 360,
+        "redetection_delay_s": 11.4,
+        "visible_person_time_pct": 24.91,
+        "unseen_person_time_pct": 75.09,
+        "ever_visible_pct": 71.6,
+        "found": 313,
+        "shared": 313,
+        "first": 5.0,
+        "terrain_coverage": 58.33,
+        "inspected": 0,
+        "energy_wh": 11.548,
+        "coverage": 59.07,
+        "overlap": 61.76,
+        "distance": 1680.41,
+        "energy": 25.662,
+        "available": 8
+      }
+    },
+    {
+      "seed": 44,
+      "strategy": "cooperative",
+      "static": {
+        "first_contacts": 327,
+        "redetections": 109,
+        "lost_contacts": 352,
+        "redetection_delay_s": 11.52,
+        "visible_person_time_pct": 23.75,
+        "unseen_person_time_pct": 76.25,
+        "ever_visible_pct": 68.2,
+        "found": 301,
+        "shared": 301,
+        "first": 5.0,
+        "terrain_coverage": 56.6,
+        "inspected": 0,
+        "energy_wh": 11.548,
+        "coverage": 57.81,
+        "overlap": 61.15,
+        "distance": 1680.41,
+        "energy": 25.662,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 328,
+        "redetections": 95,
+        "lost_contacts": 346,
+        "redetection_delay_s": 11.36,
+        "visible_person_time_pct": 24.15,
+        "unseen_person_time_pct": 75.85,
+        "ever_visible_pct": 69.8,
+        "found": 307,
+        "shared": 307,
+        "first": 5.0,
+        "terrain_coverage": 56.6,
+        "inspected": 0,
+        "energy_wh": 11.548,
+        "coverage": 57.81,
+        "overlap": 61.15,
+        "distance": 1680.41,
+        "energy": 25.662,
+        "available": 8
+      }
+    },
+    {
+      "seed": 45,
+      "strategy": "cooperative",
+      "static": {
+        "first_contacts": 343,
+        "redetections": 106,
+        "lost_contacts": 362,
+        "redetection_delay_s": 11.75,
+        "visible_person_time_pct": 24.93,
+        "unseen_person_time_pct": 75.07,
+        "ever_visible_pct": 73.2,
+        "found": 314,
+        "shared": 314,
+        "first": 5.0,
+        "terrain_coverage": 57.99,
+        "inspected": 0,
+        "energy_wh": 11.548,
+        "coverage": 57.97,
+        "overlap": 62.25,
+        "distance": 1680.41,
+        "energy": 25.662,
+        "available": 8
+      },
+      "dynamic": {
+        "first_contacts": 346,
+        "redetections": 110,
+        "lost_contacts": 373,
+        "redetection_delay_s": 11.58,
+        "visible_person_time_pct": 25.41,
+        "unseen_person_time_pct": 74.59,
+        "ever_visible_pct": 75.0,
+        "found": 325,
+        "shared": 325,
+        "first": 5.0,
+        "terrain_coverage": 57.99,
+        "inspected": 0,
+        "energy_wh": 11.548,
+        "coverage": 57.97,
+        "overlap": 62.25,
+        "distance": 1680.41,
+        "energy": 25.662,
+        "available": 8
+      }
+    }
+  ],
+  "statistics": {
+    "baseline": {
+      "found": {
+        "static": {
+          "mean": 180.4,
+          "median": 180,
+          "sd": 2.966,
+          "p10": 177.8,
+          "p90": 183.4
+        },
+        "dynamic": {
+          "mean": 178.6,
+          "median": 178,
+          "sd": 4.037,
+          "p10": 174.6,
+          "p90": 182.6
+        },
+        "dynamic_minus_static": {
+          "mean": -1.8,
+          "median": -2,
+          "sd": 3.033,
+          "p10": -4.8,
+          "p90": 1.2
+        }
+      },
+      "first_contacts": {
+        "static": {
+          "mean": 222.2,
+          "median": 221,
+          "sd": 3.834,
+          "p10": 220.0,
+          "p90": 225.8
+        },
+        "dynamic": {
+          "mean": 223,
+          "median": 223,
+          "sd": 1.581,
+          "p10": 221.4,
+          "p90": 224.6
+        },
+        "dynamic_minus_static": {
+          "mean": 0.8,
+          "median": 2,
+          "sd": 3.962,
+          "p10": -3.2,
+          "p90": 3.6
+        }
+      },
+      "redetections": {
+        "static": {
+          "mean": 71.6,
+          "median": 70,
+          "sd": 5.32,
+          "p10": 66.6,
+          "p90": 77.2
+        },
+        "dynamic": {
+          "mean": 67.6,
+          "median": 68,
+          "sd": 5.225,
+          "p10": 62.2,
+          "p90": 72.8
+        },
+        "dynamic_minus_static": {
+          "mean": -4,
+          "median": -4,
+          "sd": 2.739,
+          "p10": -6.8,
+          "p90": -1.4
+        }
+      },
+      "lost_contacts": {
+        "static": {
+          "mean": 249,
+          "median": 253,
+          "sd": 6.205,
+          "p10": 242.0,
+          "p90": 253.6
+        },
+        "dynamic": {
+          "mean": 246.8,
+          "median": 244,
+          "sd": 7.19,
+          "p10": 241.0,
+          "p90": 254.4
+        },
+        "dynamic_minus_static": {
+          "mean": -2.2,
+          "median": -4,
+          "sd": 5.933,
+          "p10": -7.8,
+          "p90": 4.0
+        }
+      },
+      "visible_person_time_pct": {
+        "static": {
+          "mean": 13.406,
+          "median": 13.39,
+          "sd": 0.353,
+          "p10": 13.064,
+          "p90": 13.774
+        },
+        "dynamic": {
+          "mean": 13.278,
+          "median": 13.31,
+          "sd": 0.351,
+          "p10": 12.926,
+          "p90": 13.634
+        },
+        "dynamic_minus_static": {
+          "mean": -0.128,
+          "median": -0.08,
+          "sd": 0.197,
+          "p10": -0.328,
+          "p90": 0.05
+        }
+      }
+    },
+    "cooperative": {
+      "found": {
+        "static": {
+          "mean": 305.6,
+          "median": 301,
+          "sd": 7.232,
+          "p10": 300.0,
+          "p90": 313.6
+        },
+        "dynamic": {
+          "mean": 312.8,
+          "median": 313,
+          "sd": 7.823,
+          "p10": 305.8,
+          "p90": 320.6
+        },
+        "dynamic_minus_static": {
+          "mean": 7.2,
+          "median": 6,
+          "sd": 5.45,
+          "p10": 2.0,
+          "p90": 12.8
+        }
+      },
+      "first_contacts": {
+        "static": {
+          "mean": 333.6,
+          "median": 331,
+          "sd": 6.148,
+          "p10": 328.6,
+          "p90": 340.2
+        },
+        "dynamic": {
+          "mean": 339.8,
+          "median": 343,
+          "sd": 7.05,
+          "p10": 332.4,
+          "p90": 344.8
+        },
+        "dynamic_minus_static": {
+          "mean": 6.2,
+          "median": 3,
+          "sd": 5.357,
+          "p10": 1.8,
+          "p90": 12.0
+        }
+      },
+      "redetections": {
+        "static": {
+          "mean": 104,
+          "median": 106,
+          "sd": 6.442,
+          "p10": 97.4,
+          "p90": 108.6
+        },
+        "dynamic": {
+          "mean": 100.6,
+          "median": 103,
+          "sd": 9.017,
+          "p10": 90.8,
+          "p90": 108.8
+        },
+        "dynamic_minus_static": {
+          "mean": -3.4,
+          "median": -1,
+          "sd": 6.731,
+          "p10": -10.4,
+          "p90": 2.0
+        }
+      },
+      "lost_contacts": {
+        "static": {
+          "mean": 352.2,
+          "median": 352,
+          "sd": 7.155,
+          "p10": 345.6,
+          "p90": 358.8
+        },
+        "dynamic": {
+          "mean": 358,
+          "median": 360,
+          "sd": 11.895,
+          "p10": 346.0,
+          "p90": 369.8
+        },
+        "dynamic_minus_static": {
+          "mean": 5.8,
+          "median": 6,
+          "sd": 7.694,
+          "p10": -2.0,
+          "p90": 12.8
+        }
+      },
+      "visible_person_time_pct": {
+        "static": {
+          "mean": 24.426,
+          "median": 24.41,
+          "sd": 0.437,
+          "p10": 24.006,
+          "p90": 24.818
+        },
+        "dynamic": {
+          "mean": 24.912,
+          "median": 25.02,
+          "sd": 0.465,
+          "p10": 24.454,
+          "p90": 25.274
+        },
+        "dynamic_minus_static": {
+          "mean": 0.486,
+          "median": 0.48,
+          "sd": 0.114,
+          "p10": 0.382,
+          "p90": 0.604
+        }
+      }
+    }
+  }
+}

@@ -2,6 +2,10 @@
 
 **Herkomst.** O = schriftelijke DSCE-opdracht (PDF, p. 1–2). G = toelichting uit de gesprekssamenvatting van 14 oktober 2026. U = aanvullende wensen en acceptatiepunten in de bouwopdracht. A = invulling gekozen voor dit prototype. Het onderzoeksdocument en de eerdere eisenanalyse geven context. Formele acceptatie door het DSCE heeft nog niet plaatsgevonden.
 
+## Dynamisch persoonsmodel · versie 3.1
+
+Aanvullende gebruikerswens U. Profielwaarden en krachten zijn ontwerpaannames A. Implementatie, verificatie, prestatiemeting en afwijking bij het vierde profiel staan in [Persoonsmodel](PERSOONSMODEL.md).
+
 ## Dronebouwer · versie 3
 
 Herkomst **U**: de afzonderlijke Dronebouwer-opdracht. De concrete frame-/sensorwaarden en classificatiekenmerken zijn **A**, geen bevestigde Defensie-eisen.

@@ -1,5 +1,11 @@
 # Vijf minuten in Veldmeer
 
+### Een zichtlijn laten zien (12 seconden)
+
+Open **Missie → Terreinbeeld → Beeldlagen → Zichtlijndemo openen**. Vanuit een vaste camera zie je een voetganger een straat doorlopen. Schuif naar 2 seconden voor het zichtbare beeld, naar 6 seconden wanneer het gebouw de persoon volledig aan het zicht onttrekt en naar 10 seconden voor het terugkeren in beeld. Met **Pauzeren** kun je een moment bespreken. **Sluiten** of **Esc** zet de illustratie uit.
+
+De vaste wandelroute is een afzonderlijke illustratie. De voetganger reageert niet op een drone. De missie houdt haar eigen klok, metingen en replay. Bij de systeeminstelling voor verminderde beweging begint de illustratie gepauzeerd.
+
 ### Variant voor een demonstratie met een eigen terrein (vijf minuten)
 
 | Tijd | Bediening |

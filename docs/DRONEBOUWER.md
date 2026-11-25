@@ -17,7 +17,7 @@ Zonder eigen keuze krijgen alle drones een geldig licht frame met groothoekcamer
 | Frame | Plaatsen | Leeggewicht | Sensorlast | Batterij | Kruissnelheid | Versnelling | Draaisnelheid |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Licht | 1 | 1,20 kg | 0,36 kg | 45 Wh | 16 m/s | 6 m/s² | 2,4 rad/s |
-| Middelgroot | 2 | 2,80 kg | 1,15 kg | 110 Wh | 11 m/s | 4,8 m/s² | 1,8 rad/s |
+| Middelgroot | 2 | 2,80 kg | 1,00 kg | 110 Wh | 11 m/s | 4,8 m/s² | 1,8 rad/s |
 | Zwaar | 3 | 5,20 kg | 2,50 kg | 180 Wh | 8 m/s | 2,8 m/s² | 0,9 rad/s |
 
 | Sensor | Massa | Vermogen | Volledige beeldhoek | Nominaal bereik | Detailbereik | Kijktijd | Montage |
@@ -44,6 +44,8 @@ min(zichtafstand, nominaal bereik × instelling sensorbereik / 42)
 ```
 
 De rookfractie neemt gaussiaans af rondom het benedenwindse incidentcentrum. Groothoek en zoom hebben lichtgevoeligheid 0,90 en 0,85; warmtebeeld en LiDAR 0. Rookgevoeligheid is respectievelijk 0,65 / 0,65 / 0,30 / 0,50. Rook en zicht beperken dus ook warmtebeeld en LiDAR.
+
+In dit prototype horen de mogelijke warmtebronnen bij de fictieve scenario-personen; warme voertuigen, dieren en andere valse alarmen worden nog niet gegenereerd. Een gedetecteerde locatie heeft geen toegevoegde plaatsfout. Deze vereenvoudigingen maken de samenwerking zichtbaar, maar beperken de voorspellende waarde van zoekresultaten.
 
 Een zichtbare persoon bouwt per opeenvolgende scan `1 / (1 + snelheid / 5)` seconden effectieve kijktijd op. Onderbreking wist de aaneengesloten kijktijd. Na de vereiste kijktijd wordt een seedgestuurde trekking gedaan, met kans `(0,98 − 0,35 × (afstand / bereik)²) × omgevingsfactor`. Een groothoekcamera ziet meer grond; de zoomcamera levert op grotere afstand bruikbaar detail. Dit zijn aannemelijke demonstratieregels, geen gemeten detectieprestaties.
 

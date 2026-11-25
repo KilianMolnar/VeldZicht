@@ -11,7 +11,10 @@ from .world import GRID, World
 from .library import read
 from . import equipment, perception
 
-MODEL_VERSION = "3.0.0"
+from .pedestrians import Crowd, PROFILES
+from .tracking import Tracking
+
+MODEL_VERSION = "3.1.0"
 
 
 @dataclass
@@ -50,6 +53,8 @@ class Drone:
     dwell: dict = field(default_factory=dict)
     inspection: dict | None = None
     attempted: set = field(default_factory=set)
+    sensor_visible: set = field(default_factory=set)
+    sensor_hits: set = field(default_factory=set)
     energy_wh: float = 0
 
 
@@ -62,6 +67,8 @@ class Simulation:
         self.config['fleet']=equipment.fleet(self.config.get('fleet'),self.config['drones'])
         self.initial_config = deepcopy(self.config)
         self._world = World(self.config["seed"], self.config["victims"], self.config['drones'], self.config, imported)
+        self.crowd = Crowd(self._world, self.config)
+        self.tracking = Tracking()
         self.drones = []
         for i, pad in enumerate(self._world.public["pads"], 1):
             d = Drone(i,pad["x"],pad["z"],(pad["x"],pad["z"]))
@@ -99,7 +106,7 @@ class Simulation:
         return self._world.public
 
     def truth(self):
-        return dict(victims=list(self._world.victims.values()))
+        return dict(time=self.time, victims=self.crowd.truth())
 
     def drone(self, drone_id):
         if type(drone_id) is not int or not 1 <= drone_id <= len(self.drones):
@@ -345,6 +352,10 @@ class Simulation:
         if not candidates:return
         p=min(candidates,key=lambda p:(hypot(p['x']-d.x,p['z']-d.z),p['id']))
         self._vacate(d,'een gedeelde vondst nader inspecteert')
+        last=p.get('last_seen',p['time'])
+        if self.crowd.dynamic and self.time-last>=5:
+            self.tracking.events.append(dict(time=self.time,kind='stale_search',id=p['id'],drone=d.id,last_seen=last))
+            self.log(f"Drone {d.id} zoekt bij een positie van {self.time-last:.0f} s geleden.")
         d.inspection={**p,'deadline':self.time+hypot(p['x']-d.x,p['z']-d.z)/max(2,min(self.config['speed'],d.loadout['model']['frame']['speed']))+16}
         d.task=f"Inspecteert gedeelde vondst {p['id']} met zoomcamera"
         self.log(f"Drone {d.id} inspecteert vondst {p['id']} na een melding van Drone {p['drone']}.")
@@ -357,7 +368,12 @@ class Simulation:
         self.tick += 1
         second = int(self.time)
         whole = self.tick % 4 == 0
-        if whole:self.current=set()
+        self.crowd.advance(self.time)
+        if whole:
+            self.current=set()
+            for d in self.drones:
+                d.sensor_visible.clear()
+                d.sensor_hits.clear()
         for d in self.drones:
             if d.mode != "failed":
                 self._radio(d,second,whole)
@@ -386,6 +402,7 @@ class Simulation:
                 self.log(f"Drone {d.id} doet de eerste lokale vondst.")
             self.local_seen.update(people)
             self._broadcast(d)
+        if whole:self.tracking.record(second,self.drones)
         self.current=set().union(*(d.scan for d in self.drones if d.connected and d.mode not in ('landed','failed')))
         self.discovered.update(self.current)
         self.discovered.update(self.shared_cells)
@@ -437,7 +454,7 @@ class Simulation:
 
     def metrics(self):
         seen = len(self.cell_visits)
-        return dict(found=len(self.local_seen), shared=len(self.shared_seen), first=self.first,
+        return dict(**self.tracking.metrics(self.config['victims']),found=len(self.local_seen), shared=len(self.shared_seen), first=self.first,
                     terrain_coverage=round(len(set().union(*(d.surveyed for d in self.drones)))*100/(GRID*GRID),2),
                     inspected=len({p['id'] for d in self.drones for p in d.observations.values() if p['rank']==3}),
                     energy_wh=round(sum(d.energy_wh for d in self.drones),3),
@@ -458,4 +475,5 @@ class Simulation:
                     scenario=self.config["scenario"],initial_config=self.initial_config.copy(),config=self.config.copy(),
                     changes=list(self.changes),modified=self.modified,status=self.status,time=self.time,reason=self.reason,
                     metrics=self.metrics(),events=list(self.events),drones=[self._telemetry(d) for d in self.drones],
+                    person_events=list(self.tracking.events),person_profiles={name:dict(count=self.crowd.counts[name],distance_m=round(self.crowd.totals[name],3)) for name in PROFILES},
                     sensor_events=deepcopy(self.sensor_events),observations=list(self.shared_observations.values()),shared_ids=sorted(self.shared_seen),observed_ids=sorted(self.local_seen))

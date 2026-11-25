@@ -1,5 +1,55 @@
 # Verificatie op de demonstratiecomputer
 
+## Dynamisch persoonsmodel · versie 3.1 · 18 november 2026
+
+De volledige Python-testsuite doorliep 39 tests. Zes nieuwe tests controleren onder meer stilstand van overledenen, bewegingsgrenzen van de drie mobiele profielen, onderlinge vrije ruimte, obstakels, terreinranden, herhaalbaarheid, zichtlijnen en het onderscheid tussen een laatste melding en de werkelijke positie. De dichtste testwereld bevat 700 personen op een terrein van 120 m breed. In een afzonderlijke regressieproef zijn 48 stappen van de statische simulatie naast de uitgegeven versie 3.0 gelegd. De bestaande meetwaarden, gedeelde vondsten en dronesporen kwamen voor beide seeds exact overeen. Er waren 164 respectievelijk 169 gedeelde vondsten bij seed 7 en 42.
+
+De browsertest koos de dynamische variant, startte de missie, controleerde de ouderdom van sensorinformatie en de profielinformatie op de instructeurskaart, schakelde de kaart weer uit en opende de resultaten van de opgeslagen vergelijking. Dezelfde proef is vanuit een nieuw uitgepakte Veldzicht-3.1.zip uitgevoerd, inclusief het afsluiten van browser en testserver. [Browserproef](../tests/browser_personen.cjs)
+
+### Bevestigde personen na 30 simulatieseconden
+
+Veldmeer, acht drones en 500 personen. Beide strategieën gebruikten dezelfde vijf seeds (41–45). Het verschil is steeds dynamisch min statisch binnen dezelfde seed. De spreiding is de steekproefstandaardafwijking. P10 en P90 zijn geïnterpoleerde percentielen van deze vijf uitkomsten.
+
+| Zoekstrategie | Persoonsmodel | Gemiddeld | Mediaan | Spreiding | P10 | P90 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Vaste banen | Statisch | 180,4 | 180 | 2,97 | 177,8 | 183,4 |
+| Vaste banen | Dynamisch | 178,6 | 178 | 4,04 | 174,6 | 182,6 |
+| Vaste banen | Gepaard verschil | −1,8 | −2 | 3,03 | −4,8 | 1,2 |
+| Samenwerkend | Statisch | 305,6 | 301 | 7,23 | 300,0 | 313,6 |
+| Samenwerkend | Dynamisch | 312,8 | 313 | 7,82 | 305,8 | 320,6 |
+| Samenwerkend | Gepaard verschil | +7,2 | 6 | 5,45 | 2,0 | 12,8 |
+
+Deze verschillen beschrijven deze korte oefenmissies met de gekozen sensoren en bewegingsaannames. De opgeslagen proef bevat ook de verdelingen van eerste detecties, herdetecties, verloren contacten en zichtbare persoonstijd. [Volledige proef met instellingen en individuele uitkomsten](persoonsproef.json)
+
+### Belasting bij 30 drones en 700 bewegende of stilstaande personen
+
+Op Windows 11 met een Intel Family 6 Model 140 en Python 3.12.14 kostten 120 stappen van 0,25 simulatieseconde samen 27,793 s rekentijd. Dat is gemiddeld 1,08 maal realtime. Met echte replay-opname elke simulatieseconde en serialisatie van de status na elke stap was het 95e percentiel 593 ms en de langzaamste stap 1.095 ms. Deze uitschieters kunnen merkbare vertraging geven bij maximale bezetting. De meting betreft de simulatiebackend. De grafische beeldsnelheid is voor versie 3.1 niet gemeten. [Meetbestand](persoonsbelasting.json) · [Herhaalbare belastingproef](../tests/benchmark_personen.py)
+
+## Dronebouwer · versie 3.0.0 · 10 november 2026
+
+De uitbreiding omvat de volledige keten: onderdelen kiezen, valideren, opslaan, vergelijken, aan de vloot toewijzen, vliegen met de gekozen eigenschappen, sensorbediening, kennisdeling, voorlopige statusinschatting, resultaten en historische replay. Er zijn geen nieuwe runtime-afhankelijkheden toegevoegd; Python-standaardbibliotheek en de reeds lokaal meegeleverde Three.js-bibliotheek blijven de basis.
+
+**Eindcontrole geslaagd: 33 Python-tests en beide browserflows.** De Dronebouwer-browserproef is ook vanuit een nieuw uitgepakte `Veldzicht-3.0.zip` uitgevoerd. Het pakket startte op een eigen lokale poort en doorliep dezelfde opslag-, toewijzings-, sensor- en replaycontroles, het nieuwe Python-voorbeeld en de twintig schermbreedte/pagina-combinaties. De teamtabel toont per drone de configuratie, het frame, de sensoren en de actieve rol; selectie vanuit deze tabel is eveneens gecontroleerd.
+
+**Model en API:** de bestaande 23 Python-tests zijn opnieuw uitgevoerd, aangevuld met 10 Dronebouwer-tests. Deze controleren montageplaatsen en sensorlast, groothoek versus zoom, zichtbaar detail zonder toegang tot verborgen gezondheid, kandidaat/bevestiging/status, warmtebeeld bij weinig licht, gebouw- en bergocclusie, LiDAR zonder persoonsdekking, richting/snelheid/kijktijd, massa en actief vermogen, werkelijke energie-/kaartverandering bij uitschakelen, radio-afhankelijke inspectietaak en onveranderlijke hardware in replays. Een configuratie wordt tijdens een proef aangepast én verwijderd; de lopende missie en latere replay houden de oorspronkelijke uitrusting. Een test controleert de numerieke JSON-rondreis tussen Python en browser. De twee oudere tests die een specifieke voltooiingsuitkomst en de oude batterijcalibratie aannamen, zijn aangepast aan de nieuwe kegel-/kijktijdregels en een expliciet uitgeputte drone; ze blijven volledige voltooiing en batterijretour/taakovername toetsen.
+
+**Werkende browserflow:** `tests/browser_dronebouwer.cjs` bedient de drie frames, ongeschikte en te zware combinaties, 3D-draaien/zoomen, opslaan/dupliceren/verwijderen, vergelijking, bulk- en individuele toewijzing, sensorselectie/uitschakeling, missie-einde, replay op begin/einde en reset. Vier pagina's worden op 320, 390, 768, 1024 en 1440 pixels op horizontale overloop gecontroleerd. Een gevonden navigatie-overloop bij 320 pixels is hersteld. Het nieuwe zelfstandige Python-voorbeeld wordt tegen de zichtbare toepassing uitgevoerd. De oorspronkelijke `tests/browser.cjs` is eveneens geslaagd met 3D-selectie, alle camera's, overlays, externe Python-waypoints, start/pauze/stap/reset, scenario's, strategieproef en JSON/CSV-download. Screenshots van de bouwer, missie en replay zijn visueel beoordeeld.
+
+**Prestaties:** Chrome **157.0.8103.39**, Intel **Iris Xe** via **ANGLE / Direct3D 11**, browservenster 1440 × 960, 8 standaarddrones, 500 personen, wijk, seed 42, snelheid 1×. Tijdens de volledige bedieningstest zijn **212 beeldintervallen in 10,0165 s** gemeten: **21,2 FPS**, mediaan **33,4 ms**, p95 **50,5 ms**, canvas 1062 × 454. Het voorlopige doel van 30 FPS werd in deze ronde niet gehaald.
+
+Een aanvullende meting met `tests/performance.cjs`, na vijf seconden aanloop per kwaliteitsniveau, gaf:
+
+| Beeldkwaliteit | Canvas | Intervallen / meetduur | Gemiddeld | Mediaan | p95 |
+| --- | --- | --- | --- | --- | --- |
+| Laag | 743 × 317 | 329 / 10,0165 s | 32,8 FPS | 33,3 ms | 33,8 ms |
+| Normaal | 1062 × 454 | 319 / 10,0333 s | 31,8 FPS | 33,3 ms | 49,8 ms |
+
+De cijfers meten echte `requestAnimationFrame`-intervallen, geen verzonnen indicator. De computer was niet gereserveerd voor een geïsoleerde benchmark; andere activiteiten en variërende belasting kunnen invloed hebben. 30 FPS is dus een voorlopig ontwerpdoel en geen gegarandeerde prestatie. Dertig drones, maximale imports en andere computers hebben voor deze uitbreiding geen aparte FPS-meting.
+
+**Beperkingen:** sensoren zijn analytische kegels met vereenvoudigde zichtlijnen en seedgestuurde detectie, geen echte beeldenanalyse. Statuskenmerken zijn fictieve oefensignalen; de specifieke markering voor mogelijk overlijden is bewust kunstmatig. Warmtebeeld krijgt geen gezondheidsclassificatie. Er is geen aparte thermische videoweergave. Opnames uit versie 2 hebben geen uitrustingsgegevens. De importflow is in versie 3 niet opnieuw met externe Cesium-diensten doorlopen; de eerdere importverificatie hieronder blijft als historische controle staan.
+
+De exacte sensorregels, energieformule, configuratievelden en aannames staan in [Dronebouwer](DRONEBOUWER.md). De oorspronkelijke verificaties hieronder horen bij hun genoemde oudere versies.
+
 ## Vernieuwde interface · 10 november 2026
 
 De interface gebruikt nu het officiële Rijkslint, ministerieblauw, een witte logostrook en rechte panelen. De cameraknoppen staan boven het 3D-beeld. De wijzigingen beperken zich tot HTML, CSS, het logo en de bijbehorende documentatie. Een bestandsvergelijking met het eerdere opleverpakket bevestigde dat alle 31 Python- en JavaScript-bronbestanden, inclusief tests en voorbeeldscripts, byte voor byte gelijk zijn gebleven.
