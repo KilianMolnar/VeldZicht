@@ -7,7 +7,7 @@
   <title>Veldzicht · Dronesimulatie DSCE</title>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./workshop.css">
-  <link rel="stylesheet" href="./builder.css">
+  <link rel="stylesheet" href="./builder.css"><link rel="stylesheet" href="./batch.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23154273'/%3E%3Cpath d='m7 9 9 15 9-15M10 9l6 10 6-10' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -24,7 +24,7 @@
       <a href="#dronebouwer" data-nav="dronebouwer"><i data-icon="drone"></i>Dronebouwer</a>
       <a href="#instellingen" data-nav="instellingen"><i data-icon="sliders"></i>Instellingen</a>
       <a href="#vergelijken" data-nav="vergelijken"><i data-icon="compare"></i>Vergelijken</a>
-      <a href="batch.html">Batchsimulatie</a>
+      <a href="#batchsimulatie" data-nav="batchsimulatie"><i data-icon="compare"></i>Batchsimulatie</a>
       <a href="#logboek" data-nav="logboek"><i data-icon="list"></i>Logboek</a>
     </nav>
     <span class="api-status" id="api-status" role="status"><b class="dot"></b>Verbinding maken</span>
@@ -135,6 +135,25 @@
       <div class="analysis-grid"><div class="panel"><div class="panel-head"><h2><i data-icon="list"></i>Gebeurtenissen</h2><span class="micro">Nieuwste eerst</span></div><ol id="events-full" class="events full"></ol></div>
       <aside class="panel"><div class="panel-head"><h2><i data-icon="gauge"></i>Meetresultaten</h2></div><div class="experiment-body"><div class="pill" id="modified"></div><dl id="all-metrics" class="summary"></dl><p class="micro" id="log-identity"></p></div></aside></div>
       <section class="panel equipment-results"><div class="panel-head"><h2>Resultaten per drone</h2></div><div class="table-scroll"><table id="equipment-results"><caption>Metingen uit de huidige missie</caption><thead><tr><th>Drone / configuratie</th><th>Terrein m²</th><th>Visueel gescand m²</th><th>Eigen unieke vondsten</th><th>Voorlopige statussen</th><th>Energie Wh</th></tr></thead><tbody></tbody></table></div><p class="builder-padding micro">Vondsten van verschillende drones kunnen dezelfde persoon betreffen. Het missietotaal ontdubbelt deze IDs.</p></section>
+    </section>
+    <section id="page-batchsimulatie" data-page="batchsimulatie" hidden>
+<div class="intro"><div><h1>Batchsimulatie</h1><p class="subtitle">Vergelijk zoekmethoden in Veldmeer. Binnen elke iteratie krijgen de methoden dezelfde wereldseed en dezelfde missie-instellingen.</p>
+</div></div><div class="batch-workspace"><form class="panel batch-panel" id="batch-form"><fieldset id="batch-setup" disabled><legend>Experiment instellen</legend>
+<label>Scenario<select id="batch-scenario"><option value="veldmeer">Veldmeer</option><option value="rookfront">Veldmeer bij rook</option></select></label>
+<label>Iteraties per methode<input id="batch-iterations" type="number" value="10" min="1" max="1000" required></label>
+<label>Eerste wereldseed<input id="batch-seed" type="number" value="42" min="0" max="2147483647" required></label>
+<label>Missieduur (s)<input id="batch-duration" type="number" value="420" min="30" max="1800" required></label>
+<h3>Zoekalgoritmes</h3><div id="batch-algorithms"></div><h3>Lokale AI-modellen</h3><div id="batch-models"></div>
+<details><summary>Hoe zijn de modellen getraind?</summary><p>Beide modellen leren lokaal van 240 synthetische voorbeelden van afstand en eerder bekeken cellen. Ze schatten de tijd tot een nieuwe steekproef. De simulaties meten vervolgens hoeveel personen elke methode echt vindt in de virtuele wereld.</p></details>
+<p id="batch-estimate"></p><button class="button primary" id="batch-start">Start reeks</button></fieldset></form>
+<section class="panel batch-panel"><div class="panel-head"><h2>Resultaten</h2><button class="button ghost" id="batch-export" disabled>Download CSV</button></div>
+<p id="batch-status" role="status">Experiment laden…</p><p id="batch-context"></p><progress id="batch-progress" max="1" value="0" aria-label="Afgeronde simulaties"></progress>
+<button class="button ghost" id="batch-stop" hidden>Stop reeks</button><p id="batch-error" role="alert"></p>
+<p>Download de CSV om je resultaten te bewaren voordat je een nieuwe reeks start of de server afsluit.</p>
+<div id="batch-results" hidden><label>Grafiek<select id="batch-metric"><option value="found">Gevonden personen</option><option value="coverage">Zoekdekking (%)</option><option value="energy">Energieverbruik (Wh)</option><option value="time">Missietijd (s)</option></select></label>
+<figure><figcaption>Gemiddelde per methode</figcaption><div id="batch-chart"></div></figure>
+<div class="table-scroll"><table><caption>Spreiding per methode voor de gekozen meting</caption><thead><tr><th>Methode</th><th>Runs</th><th>Minimum</th><th>Gemiddeld</th><th>Maximum</th></tr></thead><tbody id="batch-stats"></tbody></table></div></div>
+</section></div>
     </section>
     <footer><span>Veldzicht <b>·</b> DSCE-simulatieomgeving</span><span>Demonstratiealgoritmen <b>·</b> Fictieve oefenomgeving</span></footer>
   </main>

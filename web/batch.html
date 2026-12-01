@@ -1,21 +1,2 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Batchsimulatie · Veldzicht</title><link rel="stylesheet" href="batch.css"><script type="module" src="batch.js"></script></head>
-<body><header><nav><strong>Veldzicht</strong><a href="/#vergelijken">Terug naar de meldkamer</a></nav></header>
-<main><h1>Batchsimulatie</h1><p>Vergelijk zoekmethoden in Veldmeer. Binnen elke iteratie krijgen de methoden dezelfde wereldseed en dezelfde missie-instellingen.</p>
-<div class="workspace"><form id="form"><fieldset id="setup" disabled><legend>Experiment instellen</legend>
-<label>Scenario<select id="scenario"><option value="veldmeer">Veldmeer</option><option value="rookfront">Veldmeer bij rook</option></select></label>
-<label>Iteraties per methode<input id="iterations" type="number" value="10" min="1" max="1000" required></label>
-<label>Eerste wereldseed<input id="seed" type="number" value="42" min="0" max="2147483647" required></label>
-<label>Missieduur (s)<input id="duration" type="number" value="420" min="30" max="1800" required></label>
-<h3>Zoekalgoritmes</h3><div id="algorithms"></div><h3>Lokale AI-modellen</h3><div id="models"></div>
-<details><summary>Hoe zijn de modellen getraind?</summary><p>Beide modellen leren lokaal van 240 synthetische voorbeelden van afstand en eerder bekeken cellen. Ze schatten de tijd tot een nieuwe steekproef. De simulaties meten vervolgens hoeveel personen elke methode echt vindt in de virtuele wereld.</p></details>
-<p id="estimate"></p><button id="start">Start reeks</button></fieldset></form>
-<section><div class="result-head"><h2>Resultaten</h2><button id="export" disabled>Download CSV</button></div>
-<p id="status" role="status">Experiment laden…</p><p id="context"></p><progress id="progress" max="1" value="0" aria-label="Afgeronde simulaties"></progress>
-<button id="stop" hidden>Stop reeks</button><p id="error" role="alert"></p>
-<p>Download de CSV om je resultaten te bewaren voordat je een nieuwe reeks start of de server afsluit.</p>
-<div id="results" hidden><label>Grafiek<select id="metric"><option value="found">Gevonden personen</option><option value="coverage">Zoekdekking (%)</option><option value="energy">Energieverbruik (Wh)</option><option value="time">Missietijd (s)</option></select></label>
-<figure><figcaption>Gemiddelde per methode</figcaption><div id="chart"></div></figure>
-<div class="scroll"><table><caption>Spreiding per methode voor de gekozen meting</caption><thead><tr><th>Methode</th><th>Runs</th><th>Minimum</th><th>Gemiddeld</th><th>Maximum</th></tr></thead><tbody id="stats"></tbody></table></div></div>
-</section></div></main></body></html>
+<html lang="nl"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./#batchsimulatie"><title>Batchsimulatie · Veldzicht</title></head><body><a href="./#batchsimulatie">Open Batchsimulatie in Veldzicht</a></body></html>

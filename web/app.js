@@ -3,6 +3,7 @@ import {installSightDemo} from './sight-demo.js';
 import {installReplay} from './replay.js';
 import {installBuilder,renderSensors,renderObservations} from './builder.js';
 import {installFullscreen} from './hud.js';
+import {showBatch} from './batch.js';
 const $ = (id) => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const node = (name, text) => {
@@ -110,10 +111,11 @@ async function api(path, body) {
 function showError(err) { error('Verzoek mislukt. '+err.message); }
 function navigate() {
   const hash=location.hash.slice(1);
-  page=['dronebouwer','instellingen','vergelijken','logboek'].includes(hash)?hash:'missie';
+  page=['dronebouwer','instellingen','vergelijken','batchsimulatie','logboek'].includes(hash)?hash:'missie';
   all('[data-page]').forEach(el=>el.hidden=el.dataset.page!==page);
   all('[data-nav]').forEach(el=>{ if(el.dataset.nav===page) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); });
   closeLayers();
+  showBatch(page === 'batchsimulatie');
   if(page==='dronebouwer')builder.open().catch(showError);
   if(page==='instellingen')builder.refresh().catch(showError);
   if (state) {

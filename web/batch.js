@@ -1,9 +1,9 @@
-const el = id => document.getElementById(id);
+const el = id => document.getElementById('batch-' + id);
 const make = (tag, text) => Object.assign(document.createElement(tag), {textContent:text});
 const number = new Intl.NumberFormat('nl-NL', {maximumFractionDigits:1});
 const states = {idle:'Klaar voor een nieuwe reeks.', running:'Reeks wordt uitgevoerd', stopping:'Reeks wordt gestopt', stopped:'Reeks gestopt', done:'Reeks afgerond', error:'Reeks onderbroken'};
 let job = null, rows = [], labels = {}, pending = Promise.resolve();
-const selected = () => [...document.querySelectorAll('input[name=method]:checked')].map(box => box.value);
+const selected = () => [...el('form').querySelectorAll('input[name=method]:checked')].map(box => box.value);
 
 function estimate() {
   const count = selected().length * Number(el('iterations').value);
@@ -97,8 +97,16 @@ el('export').onclick = () => {
   link.href = URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
   link.download = 'veldzicht-'+job.id+'.csv'; link.click(); setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
-async function poll() {
+let pollGeneration = 0;
+let timer;
+
+async function poll(generation) {
   await request('?id='+(job?.id ?? '')+'&offset='+rows.length);
-  setTimeout(poll, 1800);
+  if (generation === pollGeneration) timer = setTimeout(() => poll(generation), 1800);
 }
-poll();
+
+export function showBatch(visible) {
+  clearTimeout(timer);
+  pollGeneration++;
+  if (visible) poll(pollGeneration);
+}
