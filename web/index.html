@@ -119,11 +119,6 @@
         <p class="micro" id="restart-note">Ook instellingen met het label ‘Nieuwe missie’ worden bij het laden toegepast.</p>
         <button type="submit" class="button primary"><i data-icon="reset"></i>Nieuwe missie laden</button><button type="button" id="defaults" class="button ghost">Standaardinstellingen herstellen</button></form><section id="loadout-assignments"></section></aside>
         <div id="parameters" class="parameter-sections"></div></div>
-      <section class="panel batch-panel"><h2>Methoden voor de batchsimulatie</h2>
-        <p>Deze selectie geldt voor je volgende reeks. <a href="#batchsimulatie">Naar de batchsimulatie</a></p>
-        <div id="batch-methods"><h3>Zoekalgoritmes</h3><div id="batch-algorithms"></div>
-        <h3>Lokale AI-modellen</h3><div id="batch-models"></div></div>
-      </section>
     </section>
     <section id="page-vergelijken" data-page="vergelijken" hidden>
       <div class="intro"><div><div class="eyebrow"><span class="accent-line"></span>STRATEGIEONDERZOEK</div><h1>Strategieën vergelijken</h1><p class="subtitle">Vaste zoekbanen en dynamische taakverdeling in dezelfde wereld.</p></div><button id="compare" class="button primary"><i data-icon="compare"></i>Start vergelijking</button></div>
@@ -147,7 +142,11 @@
 <label>Iteraties per wereldseed<input id="batch-iterations" type="number" value="1" min="1" max="1000" required></label>
 <label>Aantal wereldseeds<input id="batch-worlds" type="number" value="10" min="1" max="1000" required></label>
 <label>Missieduur (s)<input id="batch-duration" type="number" min="30" max="1800" step="any" required></label>
-<p><a href="#instellingen">Missie-instellingen en methoden wijzigen</a></p>
+<p><a href="#instellingen">Missie-instellingen wijzigen</a></p>
+<div id="batch-methods">
+  <h3>Zoekalgoritmes</h3><div id="batch-algorithms"></div>
+  <h3>Lokale AI-modellen</h3><div id="batch-models"></div>
+</div>
 <p id="batch-estimate"></p><button class="button primary" id="batch-start">Start reeks</button></fieldset></form>
 <section class="panel batch-panel"><div class="panel-head"><h2>Resultaten</h2><button class="button ghost" id="batch-export" disabled>Download CSV</button></div>
 <p id="batch-status" role="status">Experiment laden…</p><p id="batch-context"></p><progress id="batch-progress" max="1" value="0" aria-label="Afgeronde simulaties"></progress>
