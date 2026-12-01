@@ -63,7 +63,9 @@ def merge(target,source):
             target[key]=value.copy()
 
 
-def scan(world,config,d,second):
+def scan(world,config,d,second,observation_seed=None):
+    if observation_seed is None:
+        observation_seed = config['seed']
     terrain=set();person_cells=set();new=set();updates=[]
     if d.y-world.ground(d.x,d.z)<4:
         d.dwell.clear();return terrain,person_cells,new,updates
@@ -105,7 +107,7 @@ def scan(world,config,d,second):
             if duration<spec['dwell']:continue
             # Vlagen laten het beeld trillen: iets minder trefkans per m/s stootoverschot.
             probability=(.98-.35*(dist/max(1,reach))**2)*factor*shake(config)
-            if sample(config['seed'],second,d.id,idx)>=probability:continue
+            if sample(observation_seed,second,d.id,idx)>=probability:continue
             if hasattr(d,'sensor_hits'):d.sensor_hits.add(idx)
             previous=d.observations.get(idx)
             shared=d.knowledge.get(idx)

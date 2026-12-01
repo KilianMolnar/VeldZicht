@@ -3,6 +3,7 @@ import multiprocessing
 import os
 import threading
 from functools import partial
+from copy import deepcopy
 from uuid import uuid4
 
 from .mission import Simulation
@@ -17,16 +18,18 @@ METHODS = {
 
 
 def simulate(task):
-    scenario, duration, seed, method = task
+    config, seed, iteration, method = task
+    observation_seed = (seed + (iteration - 1) * 2654435761) & 0xffffffff
     builtin = method in ("baseline", "cooperative")
-    trial = Simulation(dict(scenario=scenario, seed=seed, time_limit=duration,
-                            strategy=method if builtin else "cooperative"),
+    trial = Simulation(dict(config, seed=seed, strategy=method if builtin else "cooperative"),
+                       observation_seed=observation_seed,
                        sector_rank=None if builtin else partial(sector_cost, method))
     trial.start()
     while trial.status != "finished":
         trial.step()
     metrics = trial.metrics()
-    return dict(seed=seed, method=method, found=metrics["found"], coverage=metrics["coverage"],
+    return dict(seed=seed, iteration=iteration, observation_seed=observation_seed,
+                method=method, found=metrics["found"], coverage=metrics["coverage"],
                 energy=metrics["energy_wh"], time=trial.time, reason=trial.reason)
 
 
@@ -44,26 +47,35 @@ class Batch:
             return dict(self.job, methods=METHODS, offset=start, rows=self.rows[start:],
                         completed=len(self.rows))
 
-    def start(self, data):
+    def start(self, data, mission_config):
         methods = data.get("methods")
-        n, seed, duration = (data.get(key) for key in ("iterations", "seed", "duration"))
-        scenario = data.get("scenario")
+        n, worlds, duration = (data.get(key) for key in ("iterations", "worlds", "duration"))
+        seed = mission_config["seed"]
         if not isinstance(methods, list) or not methods or any(
                 not isinstance(m, str) or m not in METHODS for m in methods) or len(set(methods)) != len(methods):
             raise ValueError("Selecteer één of meer verschillende methoden.")
         if type(n) != int or not 1 <= n <= 1000:
             raise ValueError("Kies 1 tot 1000 iteraties per methode.")
-        if type(seed) != int or not 0 <= seed <= 2147483648-n:
+        if type(worlds) != int or not 1 <= worlds <= 1000:
+            raise ValueError("Kies 1 tot 1000 wereldseeds.")
+        if worlds*n > 1000:
+            raise ValueError("Kies maximaal 1000 combinaties van wereldseed en iteratie per methode.")
+        if seed + worlds > 2147483648:
             raise ValueError("De gekozen reeks seeds valt buiten het toegestane bereik.")
-        if scenario not in ("veldmeer", "rookfront") or type(duration) != int or not 30 <= duration <= 1800:
-            raise ValueError("Ongeldig scenario of ongeldige missieduur.")
+        if type(duration) not in (int, float) or not 30 <= duration <= 1800:
+            raise ValueError("Kies een missieduur tussen 30 en 1800 seconden.")
         with self.lock:
             if self.job["status"] in ("running", "stopping"):
                 raise ValueError("Er loopt al een reeks.")
             self.rows = []
             self.cancel.clear()
-            self.job = dict(id=uuid4().hex, status="running", total=n*len(methods), settings=data.copy())
-            tasks = ((scenario, duration, s, m) for s in range(seed, seed+n) for m in methods)
+            config = deepcopy(mission_config)
+            config["time_limit"] = duration
+            settings = dict(methods=methods, iterations=n, worlds=worlds, duration=duration,
+                            seed=seed, scenario=config["scenario"], config=config)
+            self.job = dict(id=uuid4().hex, status="running", total=worlds*n*len(methods), settings=settings)
+            tasks = ((config, s, i, m) for s in range(seed, seed+worlds)
+                     for i in range(1, n+1) for m in methods)
             threading.Thread(target=self._run, args=(tasks, self.job["total"]), daemon=True).start()
         return self.snapshot()
 

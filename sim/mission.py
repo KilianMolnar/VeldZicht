@@ -75,9 +75,10 @@ class Simulation:
     dt = DT
     model_version = MODEL_VERSION
 
-    def __init__(self, config=None, imported=None, sector_rank=None):
+    def __init__(self, config=None, imported=None, sector_rank=None, observation_seed=None):
         self.sector_rank = sector_rank
         self.config = configuration(config)
+        self.observation_seed = self.config["seed"] if observation_seed is None else observation_seed
         self.config['fleet']=equipment.fleet(self.config.get('fleet'),self.config['drones'])
         self.initial_config = deepcopy(self.config)
         self._world = World(self.config["seed"], self.config["victims"], self.config['drones'], self.config, imported)
@@ -462,7 +463,7 @@ class Simulation:
             if not whole or d.mode in ("failed","landed"):
                 continue
             d.trail.append((round(d.x,2),round(d.y,2),round(d.z,2)))
-            d.scan,cells,people,updates=perception.scan(self._world,self.config,d,second)
+            d.scan,cells,people,updates=perception.scan(self._world,self.config,d,second,self.observation_seed)
             d.surveyed.update(d.scan)
             self.sensor_events.extend(deepcopy(updates))
             if updates:

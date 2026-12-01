@@ -3,7 +3,7 @@ import {installSightDemo} from './sight-demo.js';
 import {installReplay} from './replay.js';
 import {installBuilder,renderSensors,renderObservations} from './builder.js';
 import {installFullscreen} from './hud.js';
-import {showBatch} from './batch.js';
+import {showBatch, configureBatchMethods, syncBatchDuration} from './batch.js';
 const $ = (id) => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const node = (name, text) => {
@@ -193,6 +193,7 @@ async function loadSchema() {
   if (!loadingSchema) loadingSchema=api('schema').then(data=>{
     if(!data.parameters?.walk_speed)throw new Error('Open Veldzicht 3.1 met Start Veldzicht.cmd op poort 8768.');
     schema=data;
+    configureBatchMethods(data.batch_methods);
     makeOptions('location-select',data.locations);
     makeOptions('scenario',Object.fromEntries(Object.entries(data.scenarios).map(([k,v])=>[k,v.label])));
     makeOptions('strategy',data.strategies);
@@ -222,6 +223,7 @@ async function applyState(data,request) {
     if (!$('truth').checked) scene?.setTruth(null); else syncTruth();
   }
   state=data;
+  syncBatchDuration(data.config.time_limit);
   if(page==='missie'&&$('truth').checked&&truthPeople.length&&data.config.person_dynamics==='dynamic'&&Math.floor(data.time)!==truthTick)await syncTruth(true);
   if(page==='instellingen')builder.refresh().catch(showError);
   if (!data.drones.some(d=>d.id===selected)) {

@@ -119,6 +119,11 @@
         <p class="micro" id="restart-note">Ook instellingen met het label ‘Nieuwe missie’ worden bij het laden toegepast.</p>
         <button type="submit" class="button primary"><i data-icon="reset"></i>Nieuwe missie laden</button><button type="button" id="defaults" class="button ghost">Standaardinstellingen herstellen</button></form><section id="loadout-assignments"></section></aside>
         <div id="parameters" class="parameter-sections"></div></div>
+      <section class="panel batch-panel"><h2>Methoden voor de batchsimulatie</h2>
+        <p>Deze selectie geldt voor je volgende reeks. <a href="#batchsimulatie">Naar de batchsimulatie</a></p>
+        <div id="batch-methods"><h3>Zoekalgoritmes</h3><div id="batch-algorithms"></div>
+        <h3>Lokale AI-modellen</h3><div id="batch-models"></div></div>
+      </section>
     </section>
     <section id="page-vergelijken" data-page="vergelijken" hidden>
       <div class="intro"><div><div class="eyebrow"><span class="accent-line"></span>STRATEGIEONDERZOEK</div><h1>Strategieën vergelijken</h1><p class="subtitle">Vaste zoekbanen en dynamische taakverdeling in dezelfde wereld.</p></div><button id="compare" class="button primary"><i data-icon="compare"></i>Start vergelijking</button></div>
@@ -137,14 +142,12 @@
       <section class="panel equipment-results"><div class="panel-head"><h2>Resultaten per drone</h2></div><div class="table-scroll"><table id="equipment-results"><caption>Metingen uit de huidige missie</caption><thead><tr><th>Drone / configuratie</th><th>Terrein m²</th><th>Visueel gescand m²</th><th>Eigen unieke vondsten</th><th>Voorlopige statussen</th><th>Energie Wh</th></tr></thead><tbody></tbody></table></div><p class="builder-padding micro">Vondsten van verschillende drones kunnen dezelfde persoon betreffen. Het missietotaal ontdubbelt deze IDs.</p></section>
     </section>
     <section id="page-batchsimulatie" data-page="batchsimulatie" hidden>
-<div class="intro"><div><h1>Batchsimulatie</h1><p class="subtitle">Vergelijk zoekmethoden in Veldmeer. Binnen elke iteratie krijgen de methoden dezelfde wereldseed en dezelfde missie-instellingen.</p>
+<div class="intro"><div><h1>Batchsimulatie</h1><p class="subtitle">Elke reeks gebruikt de toegepaste instellingen van de meldkamer. Per wereldseed krijgen alle methoden dezelfde opeenvolgende sensorproeven.</p>
 </div></div><div class="batch-workspace"><form class="panel batch-panel" id="batch-form"><fieldset id="batch-setup" disabled><legend>Experiment instellen</legend>
-<label>Scenario<select id="batch-scenario"><option value="veldmeer">Veldmeer</option><option value="rookfront">Veldmeer bij rook</option></select></label>
-<label>Iteraties per methode<input id="batch-iterations" type="number" value="10" min="1" max="1000" required></label>
-<label>Eerste wereldseed<input id="batch-seed" type="number" value="42" min="0" max="2147483647" required></label>
-<label>Missieduur (s)<input id="batch-duration" type="number" value="420" min="30" max="1800" required></label>
-<h3>Zoekalgoritmes</h3><div id="batch-algorithms"></div><h3>Lokale AI-modellen</h3><div id="batch-models"></div>
-<details><summary>Hoe zijn de modellen getraind?</summary><p>Beide modellen leren lokaal van 240 synthetische voorbeelden van afstand en eerder bekeken cellen. Ze schatten de tijd tot een nieuwe steekproef. De simulaties meten vervolgens hoeveel personen elke methode echt vindt in de virtuele wereld.</p></details>
+<label>Iteraties per wereldseed<input id="batch-iterations" type="number" value="1" min="1" max="1000" required></label>
+<label>Aantal wereldseeds<input id="batch-worlds" type="number" value="10" min="1" max="1000" required></label>
+<label>Missieduur (s)<input id="batch-duration" type="number" min="30" max="1800" step="any" required></label>
+<p><a href="#instellingen">Missie-instellingen en methoden wijzigen</a></p>
 <p id="batch-estimate"></p><button class="button primary" id="batch-start">Start reeks</button></fieldset></form>
 <section class="panel batch-panel"><div class="panel-head"><h2>Resultaten</h2><button class="button ghost" id="batch-export" disabled>Download CSV</button></div>
 <p id="batch-status" role="status">Experiment laden…</p><p id="batch-context"></p><progress id="batch-progress" max="1" value="0" aria-label="Afgeronde simulaties"></progress>
@@ -152,6 +155,7 @@
 <p>Download de CSV om je resultaten te bewaren voordat je een nieuwe reeks start of de server afsluit.</p>
 <div id="batch-results" hidden><label>Grafiek<select id="batch-metric"><option value="found">Gevonden personen</option><option value="coverage">Zoekdekking (%)</option><option value="energy">Energieverbruik (Wh)</option><option value="time">Missietijd (s)</option></select></label>
 <figure><figcaption>Gemiddelde per methode</figcaption><div id="batch-chart"></div></figure>
+<figure><figcaption>Spreiding per methode</figcaption><p class="micro">De lijn loopt van minimum tot maximum. Het vlak bevat de middelste 50% van de runs. De stip geeft de mediaan aan.</p><div id="batch-spread"></div></figure>
 <div class="table-scroll"><table><caption>Spreiding per methode voor de gekozen meting</caption><thead><tr><th>Methode</th><th>Runs</th><th>Minimum</th><th>Gemiddeld</th><th>Maximum</th></tr></thead><tbody id="batch-stats"></tbody></table></div></div>
 </section></div>
     </section>

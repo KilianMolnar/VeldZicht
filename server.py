@@ -102,7 +102,7 @@ class Mission:
 
     def command(self, path, data):
         if path == "/api/batch":
-            return self.batch.start(data)
+            return self.batch.start(data, self.sim.config)
         if path == "/api/batch/stop":
             return self.batch.stop()
         # Caller serializes reads and writes. Replace a world only after validation.
@@ -373,7 +373,8 @@ class Handler(BaseHTTPRequestHandler):
             query = parse_qs(parsed.query)
             return mission.batch.snapshot(query.get("id", [""])[0], int(query.get("offset", [0])[0]))
         if path == "/api/schema":
-            return {"parameters":PARAMETERS,"scenarios":SCENARIOS,"strategies":{**STRATEGIES,**library.catalog("algorithms")},"locations":{**library.LOCATIONS,**library.catalog("locations")},"dt":DT,"equipment_version":equipment.VERSION}
+            from sim.batch import METHODS
+            return {"parameters":PARAMETERS,"scenarios":SCENARIOS,"batch_methods":METHODS,"strategies":{**STRATEGIES,**library.catalog("algorithms")},"locations":{**library.LOCATIONS,**library.catalog("locations")},"dt":DT,"equipment_version":equipment.VERSION}
         if path=='/api/equipment':return equipment.catalog()
         if path=='/api/person-study':
             return json.loads((ROOT/'docs'/'persoonsproef.json').read_text(encoding='utf-8'))

@@ -25,4 +25,10 @@
 .batch-panel .track { background: #edf2f2; }
 .batch-panel .bar { height: 13px; background: #157b78; }
 #batch-error { color: #a12722; }
+.batch-boxplot { position: relative; height: 24px; background: #f0f4f6; }
+.batch-boxplot span { position: absolute; top: 50%; transform: translateY(-50%); }
+.batch-boxplot .whisker { height: 2px; background: #315774; }
+.batch-boxplot .quartiles { height: 14px; background: #8bcac5; border: 1px solid #388780; }
+.batch-boxplot .median { min-width: 8px; height: 8px; border-radius: 50%; background: #173c60; transform: translate(-50%,-50%); }
+.batch-axis > span:nth-child(2) { display: flex; justify-content: space-between; font-size: 12px; color: #536977; }
 @media (max-width: 740px) { .batch-workspace { grid-template-columns: 1fr; } }
