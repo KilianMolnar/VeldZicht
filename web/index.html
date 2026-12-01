@@ -149,7 +149,16 @@
 </div>
 <p id="batch-estimate"></p><button class="button primary" id="batch-start">Start reeks</button></fieldset></form>
 <section class="panel batch-panel"><div class="panel-head"><h2>Resultaten</h2><button class="button ghost" id="batch-export" disabled>Download CSV</button></div>
-<p id="batch-status" role="status">Experiment laden…</p><p id="batch-context"></p><progress id="batch-progress" max="1" value="0" aria-label="Afgeronde simulaties"></progress>
+<p id="batch-status" role="status">Experiment laden…</p><p id="batch-context"></p>
+<div id="batch-progress-panel" class="batch-progress-panel" hidden>
+  <div class="batch-progress-heading"><strong>Voortgang</strong><strong id="batch-percent"></strong></div>
+  <progress id="batch-progress" max="1" value="0" aria-label="Afgeronde simulaties"></progress>
+  <dl class="batch-progress-stats">
+    <div><dt>Gemiddeld per seconde</dt><dd id="batch-rate"></dd></div>
+    <div><dt>Geschatte resterende tijd</dt><dd id="batch-eta"></dd></div>
+  </dl>
+  <p class="micro">Eén iteratie telt hier als één simulatie van één methode.</p>
+</div>
 <button class="button ghost" id="batch-stop" hidden>Stop reeks</button><p id="batch-error" role="alert"></p>
 <p>Download de CSV om je resultaten te bewaren voordat je een nieuwe reeks start of de server afsluit.</p>
 <div id="batch-results" hidden><label>Grafiek<select id="batch-metric"><option value="found">Gevonden personen</option><option value="coverage">Zoekdekking (%)</option><option value="energy">Energieverbruik (Wh)</option><option value="time">Missietijd (s)</option></select></label>

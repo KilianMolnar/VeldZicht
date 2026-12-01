@@ -90,6 +90,16 @@ function draw() {
   }
 }
 
+function formatRemaining(seconds) {
+  if (seconds === 0) return '0 s';
+  if (seconds < 1) return 'Minder dan 1 s';
+  const total = Math.ceil(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor(total / 60) % 60;
+  return hours ? hours + ' u ' + minutes + ' min' :
+    minutes ? minutes + ' min ' + total % 60 + ' s' : total + ' s';
+}
+
 function update(data) {
   const changed = !job || data.id !== job.id || rows.length !== data.offset || data.rows.length > 0;
   labels = data.methods;
@@ -100,6 +110,13 @@ function update(data) {
   el('setup').disabled = active; el('stop').hidden = !active;
   el('stop').disabled = job.status === 'stopping';
   el('progress').max = job.total || 1; el('progress').value = job.completed;
+  el('progress-panel').hidden = !job.total;
+  el('percent').textContent = (job.total ? Math.floor(100 * job.completed / job.total) : 0) + '%';
+  const rate = job.iterations_per_second;
+  el('rate').textContent = rate == null ? '—' :
+    (rate < 0.1 ? '< 0,1' : number.format(rate)) + ' iteraties/s';
+  el('eta').textContent = job.remaining_seconds != null ? formatRemaining(job.remaining_seconds) :
+    job.status === 'running' ? 'Wacht op de eerste run' : '—';
   el('status').textContent = states[job.status] + (job.total ? ' · '+job.completed+' / '+job.total+' simulaties' : '');
   const s = job.settings;
   el('context').textContent = s ? [s.scenario, s.duration+' s per missie', 'Seeds '+s.seed+'–'+(s.seed+(s.worlds ?? s.iterations)-1), (s.worlds ? s.iterations : 1)+' iteratie(s) per seed'].join(' · ') : '';

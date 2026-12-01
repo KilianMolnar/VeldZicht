@@ -4,6 +4,7 @@ import os
 import threading
 from functools import partial
 from copy import deepcopy
+from time import monotonic
 from uuid import uuid4
 
 from .mission import Simulation
@@ -40,12 +41,23 @@ class Batch:
         self.cancel = threading.Event()
         self.job = dict(id=None, status="idle", total=0)
         self.rows = []
+        self.started_at = None
+        self.finished_at = None
 
     def snapshot(self, job_id="", offset=0):
         with self.lock:
             start = offset if job_id == self.job["id"] and 0 <= offset <= len(self.rows) else 0
+            completed = len(self.rows)
+            elapsed = None if self.started_at is None else (
+                (self.finished_at if self.finished_at is not None else monotonic()) - self.started_at)
+            rate = completed / elapsed if completed and elapsed and elapsed > 0 else None
+            remaining = None
+            if self.job["status"] == "done":
+                remaining = 0
+            elif self.job["status"] == "running" and rate:
+                remaining = (self.job["total"] - completed) / rate
             return dict(self.job, methods=METHODS, offset=start, rows=self.rows[start:],
-                        completed=len(self.rows))
+                        completed=completed, iterations_per_second=rate, remaining_seconds=remaining)
 
     def start(self, data, mission_config):
         methods = data.get("methods")
@@ -68,6 +80,8 @@ class Batch:
             if self.job["status"] in ("running", "stopping"):
                 raise ValueError("Er loopt al een reeks.")
             self.rows = []
+            self.started_at = monotonic()
+            self.finished_at = None
             self.cancel.clear()
             config = deepcopy(mission_config)
             config["time_limit"] = duration
@@ -99,7 +113,9 @@ class Batch:
                     with self.lock:
                         self.rows.append(row)
             with self.lock:
+                self.finished_at = monotonic()
                 self.job["status"] = "done" if len(self.rows) == count else "stopped"
         except Exception as exc:
             with self.lock:
+                self.finished_at = monotonic()
                 self.job.update(status="error", error=str(exc))

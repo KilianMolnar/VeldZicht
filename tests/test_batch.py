@@ -7,6 +7,24 @@ from sim.batch import Batch, simulate
 
 
 class BatchSettingsTest(unittest.TestCase):
+    def test_progress_uses_wall_time_and_freezes_at_the_end(self):
+        batch = Batch(threading.Event())
+        batch.job.update(id="batch", status="running", total=10)
+        batch.started_at = 100
+        with patch("sim.batch.monotonic", return_value=104):
+            self.assertIsNone(batch.snapshot()["remaining_seconds"])
+            batch.rows.extend([{}, {}])
+            snapshot = batch.snapshot("batch", offset=2)
+            self.assertEqual(snapshot["rows"], [])
+            self.assertEqual(snapshot["iterations_per_second"], 0.5)
+            self.assertEqual(snapshot["remaining_seconds"], 16)
+        batch.rows.extend({} for _ in range(8))
+        batch.job["status"] = "done"
+        batch.finished_at = 110
+        with patch("sim.batch.monotonic", return_value=150):
+            self.assertEqual(batch.snapshot()["iterations_per_second"], 1)
+            self.assertEqual(batch.snapshot()["remaining_seconds"], 0)
+
     def test_paired_runs_use_applied_mission_settings(self):
         mission = Simulation(dict(scenario="rookfront", seed=77, drones=2, time_limit=90))
         mission.set_params({"wind": 8.5})
