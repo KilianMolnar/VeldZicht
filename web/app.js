@@ -3,7 +3,7 @@ import {installSightDemo} from './sight-demo.js';
 import {installReplay} from './replay.js';
 import {installBuilder,renderSensors,renderObservations} from './builder.js';
 import {installFullscreen} from './hud.js';
-import {showBatch, configureBatchMethods, syncBatchDuration} from './batch.js';
+import {showBatch, syncBatchDuration} from './batch.js';
 const $ = (id) => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const node = (name, text) => {
@@ -193,7 +193,6 @@ async function loadSchema() {
   if (!loadingSchema) loadingSchema=api('schema').then(data=>{
     if(!data.parameters?.walk_speed)throw new Error('Open Veldzicht 3.1 met Start Veldzicht.cmd op poort 8768.');
     schema=data;
-    configureBatchMethods(data.batch_methods);
     makeOptions('location-select',data.locations);
     makeOptions('scenario',Object.fromEntries(Object.entries(data.scenarios).map(([k,v])=>[k,v.label])));
     makeOptions('strategy',data.strategies);
@@ -608,5 +607,5 @@ for(const action of ['test','save'])$('alg-'+action).onclick=async()=>{try{
  $('alg-msg').textContent='Proefopdracht: sector '+result.sector+' · '+result.waypoints.length+' waypoints · versie '+result.version;$('alg-save').disabled=false;
  if(action==='save'){schema=await api('schema');makeOptions('strategy',schema.strategies);$('strategy').value=result.id;editor.close();}
 }catch(e){$('alg-msg').textContent=e.message;$('alg-save').disabled=true;}};
-new ResizeObserver(drawMap).observe($('map'));
+if (typeof ResizeObserver === 'function') new ResizeObserver(drawMap).observe($('map'));
 navigate();initScene();poll();

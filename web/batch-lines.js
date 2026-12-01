@@ -28,6 +28,7 @@ export function drawBatchLines(canvas, legend, rows, settings, metric, labels) {
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   ctx.scale(ratio, ratio);
   canvas.setAttribute('aria-label', metric.label + ' per run voor ' + methods.map(method => labels[method]).join(', '));
 

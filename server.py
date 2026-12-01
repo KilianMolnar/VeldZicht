@@ -371,7 +371,8 @@ class Handler(BaseHTTPRequestHandler):
         path, sim = parsed.path, mission.sim
         if path == "/api/batch":
             query = parse_qs(parsed.query)
-            return mission.batch.snapshot(query.get("id", [""])[0], int(query.get("offset", [0])[0]))
+            snapshot = mission.batch.snapshot(query.get("id", [""])[0], int(query.get("offset", [0])[0]))
+            return dict(snapshot, mission_duration=sim.config["time_limit"])
         if path == "/api/schema":
             from sim.batch import METHODS
             return {"parameters":PARAMETERS,"scenarios":SCENARIOS,"batch_methods":METHODS,"strategies":{**STRATEGIES,**library.catalog("algorithms")},"locations":{**library.LOCATIONS,**library.catalog("locations")},"dt":DT,"equipment_version":equipment.VERSION}

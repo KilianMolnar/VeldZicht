@@ -5,28 +5,31 @@ const make = (tag, text) => Object.assign(document.createElement(tag), {textCont
 const number = new Intl.NumberFormat('nl-NL', {maximumFractionDigits:1});
 const states = {idle:'Klaar voor een nieuwe reeks.', running:'Reeks wordt uitgevoerd', stopping:'Reeks wordt gestopt', stopped:'Reeks gestopt', done:'Reeks afgerond', error:'Reeks onderbroken'};
 let job = null, rows = [], labels = {}, pending = Promise.resolve();
+let commandPending = false;
 const selected = () => [...el('methods').querySelectorAll('input:checked')].map(box => box.value);
 let missionDuration;
 export function syncBatchDuration(seconds) {
-  if (seconds !== missionDuration) {
+  if (Number.isFinite(seconds) && seconds !== missionDuration) {
     missionDuration = seconds;
     el('duration').value = seconds;
+    estimate();
   }
 }
 
 function estimate() {
   const combinations = Number(el('worlds').value) * Number(el('iterations').value);
-  const count = selected().length * combinations;
-  el('estimate').textContent = combinations > 1000 ? 'Maximaal 1000 combinaties per methode.' :
-    selected().length + ' methoden · ' + number.format(count) + ' simulaties';
-  el('start').disabled = count <= 0 || combinations > 1000;
+  const methods = selected().length;
+  const count = methods * combinations;
+  el('estimate').textContent = !methods ? 'Vink minstens één algoritme of AI-model aan.' :
+    combinations > 1000 ? 'Maximaal 1000 combinaties per methode.' :
+    methods + ' methoden · ' + number.format(count) + ' simulaties';
+  el('start').disabled = commandPending || count <= 0 || combinations > 1000 || !Number.isFinite(missionDuration);
 }
 
-export function configureBatchMethods(catalog) {
-  labels = catalog || {};
+function configureBatchMethods(catalog) {
   let saved;
   try { saved = JSON.parse(localStorage.getItem('veldzicht.batch.methods')); } catch {}
-  for (const [id, label] of Object.entries(labels)) {
+  for (const [id, label] of Object.entries(catalog)) {
     const box = document.createElement('input');
     Object.assign(box, {type:'checkbox', name:'method', value:id, checked:!Array.isArray(saved) || saved.includes(id)});
     const line = document.createElement('label');
@@ -98,7 +101,7 @@ function drawLines() {
   drawBatchLines(el('lines'), el('line-legend'), rows, job.settings, el('metric').selectedOptions[0], labels);
 }
 
-new ResizeObserver(drawLines).observe(el('lines'));
+if (typeof ResizeObserver === 'function') new ResizeObserver(drawLines).observe(el('lines'));
 
 function formatRemaining(seconds) {
   if (seconds === 0) return '0 s';
@@ -112,12 +115,15 @@ function formatRemaining(seconds) {
 
 function update(data) {
   const changed = !job || data.id !== job.id || rows.length !== data.offset || data.rows.length > 0;
+  if (!job) configureBatchMethods(data.methods);
   labels = data.methods;
+  syncBatchDuration(data.mission_duration);
   if (data.offset === 0) rows = [];
   rows.push(...data.rows);
   job = data;
   const active = ['running','stopping'].includes(job.status);
   el('setup').disabled = active; el('stop').hidden = !active;
+  estimate();
   el('stop').disabled = job.status === 'stopping';
   el('progress').max = job.total || 1; el('progress').value = job.completed;
   el('progress-panel').hidden = !job.total;
@@ -142,19 +148,40 @@ function request(path, data) {
 
 async function send(path, data) {
   if (data) el('error').textContent = '';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch('/api/batch'+path, data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {});
-    const body = await res.json();
-    if (!res.ok) throw new Error(body.error);
+    const options = data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {};
+    const res = await fetch('/api/batch'+path, {...options, cache:'no-store', signal:controller.signal});
+    const body = await res.json().catch(() => null);
+    if (!res.ok || !body?.methods) {
+      throw new Error(body?.error || 'Deze webomgeving bereikt de Veldzicht-batchserver niet. Open de meldkamer via Start Veldzicht.cmd.');
+    }
+    el('connection').textContent = '';
     update(body);
-  } catch (e) { el('error').textContent = e.message; }
+  } catch (e) {
+    const message = e.name === 'AbortError' || e instanceof TypeError ?
+      'Geen antwoord van de batchserver. Controleer of Veldzicht draait.' : e.message;
+    el(data ? 'error' : 'connection').textContent = message;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 el('form').oninput = estimate;
 el('form').onsubmit = async e => {
   e.preventDefault();
-  await request('',{methods:selected(), iterations:+el('iterations').value, worlds:+el('worlds').value,
-    duration:+el('duration').value});
+  if (commandPending || el('start').disabled || el('setup').disabled) return;
+  commandPending = true;
+  estimate();
+  el('status').textContent = 'Reeks starten…';
+  try {
+    await request('',{methods:selected(), iterations:+el('iterations').value, worlds:+el('worlds').value,
+      duration:+el('duration').value});
+  } finally {
+    commandPending = false;
+    estimate();
+  }
 };
 el('stop').onclick = () => request('/stop',{});
 el('metric').onchange = draw;
