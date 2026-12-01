@@ -75,7 +75,8 @@ class Simulation:
     dt = DT
     model_version = MODEL_VERSION
 
-    def __init__(self, config=None, imported=None):
+    def __init__(self, config=None, imported=None, sector_rank=None):
+        self.sector_rank = sector_rank
         self.config = configuration(config)
         self.config['fleet']=equipment.fleet(self.config.get('fleet'),self.config['drones'])
         self.initial_config = deepcopy(self.config)
@@ -281,7 +282,7 @@ class Simulation:
         view = PlanningView(d.id,len(self.drones),d.x,d.z,self._world.sectors, frozenset(d.done),
                             frozenset(self.shared_done), {n:v[0] for n,v in self.owners.items()}, self.shared_counts.copy())
         coop = self.config["strategy"] != "baseline"
-        choice = cooperative(view,self.policy['rule'] if self.policy else None) if coop else fixed_lanes(view)
+        choice = cooperative(view,self.policy['rule'] if self.policy else None, self.sector_rank) if coop else fixed_lanes(view)
         if choice:
             name,path = choice
             path=[p for p in path if not self._world.forbidden(*p,2)]

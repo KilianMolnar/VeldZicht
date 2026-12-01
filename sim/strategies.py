@@ -26,7 +26,7 @@ def fixed_lanes(view):
     return None
 
 
-def cooperative(view,rule=None):
+def cooperative(view,rule=None, rank=None):
     candidates = []
     for name, sector in view.sectors.items():
         if name in view.shared_done or name in view.own_done or name in view.owners:
@@ -36,6 +36,8 @@ def cooperative(view,rule=None):
             path.reverse()
         # Eén reeds bekeken grondcel staat gelijk aan vier extra meters aanvlucht.
         cost = hypot(path[0][0]-view.x, path[0][1]-view.z) + 4*view.shared_counts.get(name,0)
+        if rank:
+            cost = rank(hypot(path[0][0]-view.x, path[0][1]-view.z), view.shared_counts.get(name, 0))
         if rule:
             if 'path' in rule:
                 path=[(sector['x']+px*sector['w'],sector['z']+pz*sector['d']) for px,pz in rule['path']]

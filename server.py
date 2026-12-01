@@ -18,6 +18,7 @@ from urllib.request import urlopen
 from sim import library, replay, equipment
 import weerbron
 from sim import PARAMETERS, SCENARIOS, Simulation
+from sim.batch import Batch
 
 
 ROOT = Path(__file__).resolve().parent
@@ -48,6 +49,7 @@ class Mission:
         self.recorder=replay.Recorder(self.sim)
         self.lock = threading.RLock()
         self.shutdown = threading.Event()
+        self.batch = Batch(self.shutdown)
         self.revision = 1
         self.error = None
         self.last_clock = time.monotonic()
@@ -99,6 +101,10 @@ class Mission:
         self.last_clock=time.monotonic()
 
     def command(self, path, data):
+        if path == "/api/batch":
+            return self.batch.start(data)
+        if path == "/api/batch/stop":
+            return self.batch.stop()
         # Caller serializes reads and writes. Replace a world only after validation.
         if path=='/api/equipment/save':
             return equipment.save(data)
@@ -363,6 +369,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def read_api(self, mission, parsed):
         path, sim = parsed.path, mission.sim
+        if path == "/api/batch":
+            query = parse_qs(parsed.query)
+            return mission.batch.snapshot(query.get("id", [""])[0], int(query.get("offset", [0])[0]))
         if path == "/api/schema":
             return {"parameters":PARAMETERS,"scenarios":SCENARIOS,"strategies":{**STRATEGIES,**library.catalog("algorithms")},"locations":{**library.LOCATIONS,**library.catalog("locations")},"dt":DT,"equipment_version":equipment.VERSION}
         if path=='/api/equipment':return equipment.catalog()

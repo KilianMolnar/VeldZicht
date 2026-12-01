@@ -1,0 +1,93 @@
+"""Gepaarde reddingssimulaties in onafhankelijke lokale werkprocessen."""
+import multiprocessing
+import os
+import threading
+from functools import partial
+from uuid import uuid4
+
+from .mission import Simulation
+from .sector_models import sector_cost
+
+
+METHODS = {
+    "baseline": "Vaste zoekbanen", "cooperative": "Dynamische taakverdeling",
+    "nearest": "Dichtstbijzijnde sector", "least_seen": "Minst bekeken sector",
+    "linear": "Lineaire regressie", "mlp": "Neuraal netwerk (5 neuronen)",
+}
+
+
+def simulate(task):
+    scenario, duration, seed, method = task
+    builtin = method in ("baseline", "cooperative")
+    trial = Simulation(dict(scenario=scenario, seed=seed, time_limit=duration,
+                            strategy=method if builtin else "cooperative"),
+                       sector_rank=None if builtin else partial(sector_cost, method))
+    trial.start()
+    while trial.status != "finished":
+        trial.step()
+    metrics = trial.metrics()
+    return dict(seed=seed, method=method, found=metrics["found"], coverage=metrics["coverage"],
+                energy=metrics["energy_wh"], time=trial.time, reason=trial.reason)
+
+
+class Batch:
+    def __init__(self, shutdown):
+        self.shutdown = shutdown
+        self.lock = threading.Lock()
+        self.cancel = threading.Event()
+        self.job = dict(id=None, status="idle", total=0)
+        self.rows = []
+
+    def snapshot(self, job_id="", offset=0):
+        with self.lock:
+            start = offset if job_id == self.job["id"] and 0 <= offset <= len(self.rows) else 0
+            return dict(self.job, methods=METHODS, offset=start, rows=self.rows[start:],
+                        completed=len(self.rows))
+
+    def start(self, data):
+        methods = data.get("methods")
+        n, seed, duration = (data.get(key) for key in ("iterations", "seed", "duration"))
+        scenario = data.get("scenario")
+        if not isinstance(methods, list) or not methods or any(
+                not isinstance(m, str) or m not in METHODS for m in methods) or len(set(methods)) != len(methods):
+            raise ValueError("Selecteer één of meer verschillende methoden.")
+        if type(n) != int or not 1 <= n <= 1000:
+            raise ValueError("Kies 1 tot 1000 iteraties per methode.")
+        if type(seed) != int or not 0 <= seed <= 2147483648-n:
+            raise ValueError("De gekozen reeks seeds valt buiten het toegestane bereik.")
+        if scenario not in ("veldmeer", "rookfront") or type(duration) != int or not 30 <= duration <= 1800:
+            raise ValueError("Ongeldig scenario of ongeldige missieduur.")
+        with self.lock:
+            if self.job["status"] in ("running", "stopping"):
+                raise ValueError("Er loopt al een reeks.")
+            self.rows = []
+            self.cancel.clear()
+            self.job = dict(id=uuid4().hex, status="running", total=n*len(methods), settings=data.copy())
+            tasks = ((scenario, duration, s, m) for s in range(seed, seed+n) for m in methods)
+            threading.Thread(target=self._run, args=(tasks, self.job["total"]), daemon=True).start()
+        return self.snapshot()
+
+    def stop(self):
+        with self.lock:
+            if self.job["status"] == "running":
+                self.job["status"] = "stopping"
+                self.cancel.set()
+        return self.snapshot()
+
+    def _run(self, tasks, count):
+        try:
+            workers = min(4, max(1, (os.cpu_count() or 2)-1), count)
+            with multiprocessing.get_context("spawn").Pool(workers) as pool:
+                results = pool.imap_unordered(simulate, tasks)
+                while len(self.rows) < count and not (self.cancel.is_set() or self.shutdown.is_set()):
+                    try:
+                        row = results.next(timeout=0.25)
+                    except multiprocessing.TimeoutError:
+                        continue
+                    with self.lock:
+                        self.rows.append(row)
+            with self.lock:
+                self.job["status"] = "done" if len(self.rows) == count else "stopped"
+        except Exception as exc:
+            with self.lock:
+                self.job.update(status="error", error=str(exc))
