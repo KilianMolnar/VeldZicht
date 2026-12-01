@@ -50,6 +50,18 @@
 .batch-panel .track { background: #edf2f2; }
 .batch-panel .bar { height: 13px; background: #157b78; }
 #batch-error { color: #a12722; }
+.batch-line-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  font-size: .85rem;
+}
+.batch-line-legend li { display: flex; align-items: center; gap: 6px; }
+.batch-line-swatch { display: inline-block; width: 23px; border-top: 3px solid; }
+.batch-lines { display: block; width: 100%; height: 245px; background: #f7fafb; }
 .batch-boxplot { position: relative; height: 24px; background: #f0f4f6; }
 .batch-boxplot span { position: absolute; top: 50%; transform: translateY(-50%); }
 .batch-boxplot .whisker { height: 2px; background: #315774; }

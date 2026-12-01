@@ -162,6 +162,7 @@
 <button class="button ghost" id="batch-stop" hidden>Stop reeks</button><p id="batch-error" role="alert"></p>
 <p>Download de CSV om je resultaten te bewaren voordat je een nieuwe reeks start of de server afsluit.</p>
 <div id="batch-results" hidden><label>Grafiek<select id="batch-metric"><option value="found">Gevonden personen</option><option value="coverage">Zoekdekking (%)</option><option value="energy">Energieverbruik (Wh)</option><option value="time">Missietijd (s)</option></select></label>
+<figure><figcaption>Lijngrafiek per methode</figcaption><ul id="batch-line-legend" class="batch-line-legend"></ul><canvas id="batch-lines" class="batch-lines" role="img"></canvas></figure>
 <figure><figcaption>Gemiddelde per methode</figcaption><div id="batch-chart"></div></figure>
 <figure><figcaption>Spreiding per methode</figcaption><p class="micro">De lijn loopt van minimum tot maximum. Het vlak bevat de middelste 50% van de runs. De stip geeft de mediaan aan.</p><div id="batch-spread"></div></figure>
 <div class="table-scroll"><table><caption>Spreiding per methode voor de gekozen meting</caption><thead><tr><th>Methode</th><th>Runs</th><th>Minimum</th><th>Gemiddeld</th><th>Maximum</th></tr></thead><tbody id="batch-stats"></tbody></table></div></div>

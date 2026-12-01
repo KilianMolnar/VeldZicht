@@ -1,3 +1,5 @@
+import {drawBatchLines} from './batch-lines.js';
+
 const el = id => document.getElementById('batch-' + id);
 const make = (tag, text) => Object.assign(document.createElement(tag), {textContent:text});
 const number = new Intl.NumberFormat('nl-NL', {maximumFractionDigits:1});
@@ -39,6 +41,7 @@ export function configureBatchMethods(catalog) {
 }
 
 function draw() {
+  drawLines();
   const metric = el('metric').value, groups = new Map();
   for (const row of rows) {
     if (!groups.has(row.method)) groups.set(row.method, {n:0, sum:0, min:Infinity, max:-Infinity, values:[]});
@@ -89,6 +92,13 @@ function draw() {
     }
   }
 }
+
+function drawLines() {
+  if (!rows.length) return;
+  drawBatchLines(el('lines'), el('line-legend'), rows, job.settings, el('metric').selectedOptions[0], labels);
+}
+
+new ResizeObserver(drawLines).observe(el('lines'));
 
 function formatRemaining(seconds) {
   if (seconds === 0) return '0 s';
