@@ -23,6 +23,8 @@ py -3 server.py --open --scenario scenarios/veldmeer.json
 
 Als poort 8768 bezet is, kies bijvoorbeeld `--port 8769`. Het terminalvenster toont het gebruikte adres. Een eventueel nog draaiende versie 2 op 8766 blijft apart beschikbaar. Open bij een leeg terreinbeeld de site via het nieuwe adres, controleer hardwareversnelling/WebGL 2 in de browser en probeer de beeldkwaliteit **Laag**. Bij een ontbrekende Python-installatie kun je de Windows-installer verkrijgen bij [Python](https://www.python.org/downloads/).
 
+Krijg je `ERR_CONNECTION_REFUSED` op een eerder opgeslagen lokaal adres? Start Veldzicht opnieuw. Wil je dezelfde poort hergebruiken, voer dan bijvoorbeeld `".\Start Veldzicht.cmd" --port 8769` uit in de Windows-opdrachtprompt.
+
 ## Werken met een missie
 
 - **Missie** toont de simulatie, start/pauze/hervatten, reset en één tijdstap. De camera's **Vrij**, **Overzicht**, **Volgen** en **Meekijken** gebruiken hetzelfde terrein. Beeldlagen omvatten de instructeursweergave met verborgen slachtofferlocaties.

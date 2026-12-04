@@ -1,4 +1,4 @@
-import {drawBatchLines} from './batch-lines.js';
+import {buildBatchLineFilter, drawBatchLines} from './batch-lines.js';
 
 const el = id => document.getElementById('batch-' + id);
 const make = (tag, text) => Object.assign(document.createElement(tag), {textContent:text});
@@ -98,9 +98,13 @@ function draw() {
 
 function drawLines() {
   if (!rows.length) return;
-  drawBatchLines(el('lines'), el('line-legend'), rows, job.settings, el('metric').selectedOptions[0], labels);
+  const visible = [...el('line-legend').querySelectorAll('input:checked')].map(box => box.value);
+  el('lines').hidden = !visible.length;
+  el('line-empty').hidden = !!visible.length;
+  if (visible.length) drawBatchLines(el('lines'), rows, job.settings, el('metric').selectedOptions[0], labels, visible);
 }
 
+el('line-legend').onchange = drawLines;
 if (typeof ResizeObserver === 'function') new ResizeObserver(drawLines).observe(el('lines'));
 
 function formatRemaining(seconds) {
@@ -116,6 +120,7 @@ function formatRemaining(seconds) {
 function update(data) {
   const changed = !job || data.id !== job.id || rows.length !== data.offset || data.rows.length > 0;
   if (!job) configureBatchMethods(data.methods);
+  if (data.id !== job?.id) buildBatchLineFilter(el('line-legend'), data.settings?.methods ?? [], data.methods);
   labels = data.methods;
   syncBatchDuration(data.mission_duration);
   if (data.offset === 0) rows = [];
