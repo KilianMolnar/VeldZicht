@@ -1,96 +1,34 @@
-```{=html}
-<!-- Pagina 1 -->
-```
-Onderzoeksdocument Dronesimulatie
+# Onderzoeksdocument Dronesimulatie
 
-Datum 08/12/2026 Versie 1.7 Status Afgerond Auteurs Kilián Molnár, Fabio
-Bernal Medina, Marijn Meeuwesen en Roel Morselt
+**Datum:** 08/12/2026  
+**Versie:** 1.7  
+**Status:** Afgerond  
+**Auteurs:** Kilián Molnár, Fabio Bernal Medina, Marijn Meeuwesen en Roel Morselt
 
-                                                                       1
+## Inhoudsopgave
 
-------------------------------------------------------------------------
+- Inleiding
+- Onderzoeksvragen
+- 1. Eisen aan de simulatieomgeving
+- 2. Beschikbare platformen en world generators
+- 3. Keuze van platformcombinatie
+- 4. Plane Crash-scenario
+- 5. Zichtbaarheid en uitlegbaarheid
+- 6. Extra scenario’s, variabelen en slimme objecten
+- 7. Ethische en maatschappelijke aandachtspunten
+- 8. Vergelijking VeldZicht en Unreal Engine
+- Eindconclusie
 
-```{=html}
-<!-- Pagina 2 -->
-```
-Inhoudsopgave Inleiding
-...................................................................................................................3
-
-Onderzoeksvragen
-.....................................................................................................3
-
-1.  Aan welke eisen moet de simulatieomgeving voldoen volgens het DSCE,
-    bijvoorbeeld wat betreft het aantal drones, het realisme, de
-    prestaties en de aansturing via een Python-API?
-    ................................................................................................4
-
-2.  Welke (open source) platformen en world generators zijn beschikbaar,
-    en wat zijn hun mogelijkheden en beperkingen voor het simuleren van
-    samenwerkende drones? ....5
-
-3.  Welk platform of welke combinatie (bijvoorbeeld Cesium met Gazebo,
-    of Unity met AirSim) past het best bij de eisen, en waarom?
-    ........................................................ 12
-
-4.  Hoe kan het scenario Plane crash in de simulatie worden nagebouwd?
-    ............... 15
-
-5.  Op welke manier maak je het gedrag van de drones en de effecten van
-    het algoritme zichtbaar en uitlegbaar voor niet-wetenschappers?
-    ................................................. 17
-
-6.  Welke extra scenario's, variabelen of slimme objecten maken de
-    simulatie het meest waardevol om algoritmes te testen en te
-    vergelijken? ..................................... 19
-
-7.  Welke ethische en maatschappelijke aandachtspunten horen bij een
-    simulatie voor militaire en/of ramp besluitvormingsondersteuning?
-    ................................................ 22
-
-8.  Welke van de twee simulatieomgevingen is het meest effectief in het
-    demonstreren en testen van de drone-algoritmes van het DSCE: een
-    AI-gegenereerd systeem of een zelf opgebouwd systeem?
-    .....................................................................................
-    32
-
-```{=html}
-<!-- -->
-```
-     1. Techstack en technische controle ................................................................... 32
-     2. Ontwikkelsnelheid ......................................................................................... 33
-
-     3. Simulatiesnelheid.......................................................................................... 34
-
-     4. Realisme ...................................................................................................... 35
-
-     5. Ontwikkelkosten ........................................................................................... 36
-     6. Gewogen vergelijking ..................................................................................... 37
-
-Conclusie deelvraag 8
-..........................................................................................
-38
-
-Eindconclusie DroneSimulatie
-..................................................................................
-39
-
-                                                                        2
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 3 -->
-```
-Inleiding
+## Inleiding
 
 In dit document zal het onderzoek uitgevoerd worden rondom
 dronesimulatie. Er wordt onderzoek gedaan naar de werking, simulatie
 mogelijkheden en toolings voor zowel individuele drones als
 dronezwermen.
 
-Onderzoeksvragen
+## Onderzoeksvragen
 
-Hoofdvraag:
+### Hoofdvraag
 
 Hoe kan een simulatieomgeving worden gerealiseerd waarin de werking,
 effecten en meerwaarde van de drone-algoritmes van het DSCE
@@ -98,40 +36,28 @@ gedemonstreerd en getest kunnen worden, op een manier die ook
 begrijpelijk is voor belanghebbenden die geen wetenschapper/developer
 zijn?
 
-Deelvragen:
+### Deelvragen
 
-    1. Aan welke eisen moet de simulatieomgeving voldoen volgens het DSCE,
-       bijvoorbeeld wat betreft het aantal drones, het realisme, de prestaties en de
-      aansturing via een Python-API?
-    2. Welke (open source) platformen en world generators zijn beschikbaar, en wat zijn
-     hun mogelijkheden en beperkingen voor het simuleren van samenwerkende
-      drones?
-    3. Welk platform of welke combinatie (bijvoorbeeld Cesium met Gazebo, of Unity met
-       AirSim) past het best bij de eisen, en waarom?
-    4. Hoe kan het scenario Plane crash in de simulatie worden nagebouwd?
-    5. Op welke manier maak je het gedrag van de drones en de effecten van het algoritme
-       zichtbaar en uitlegbaar voor niet-wetenschappers?
-    6. Welke extra scenario's, variabelen of slimme objecten maken de simulatie het
-     meest waardevol om algoritmes te testen en te vergelijken?
-    7. Welke ethische en maatschappelijke aandachtspunten horen bij een simulatie voor
-       militaire en/of ramp besluitvormingsondersteuning?
-    8. Welke van de twee simulatieomgevingen is het meest effectief in het demonstreren
-     en testen van de drone-algoritmes van het DSCE: een AI-gegenereerd systeem of
-     een zelf opgebouwd systeem?
+1. Aan welke eisen moet de simulatieomgeving voldoen volgens het DSCE,
+  bijvoorbeeld wat betreft het aantal drones, het realisme, de prestaties en de
+  aansturing via een Python-API?
+2. Welke (open source) platformen en world generators zijn beschikbaar, en wat zijn
+  hun mogelijkheden en beperkingen voor het simuleren van samenwerkende
+  drones?
+3. Welk platform of welke combinatie (bijvoorbeeld Cesium met Gazebo, of Unity met
+  AirSim) past het best bij de eisen, en waarom?
+4. Hoe kan het scenario Plane crash in de simulatie worden nagebouwd?
+5. Op welke manier maak je het gedrag van de drones en de effecten van het algoritme
+  zichtbaar en uitlegbaar voor niet-wetenschappers?
+6. Welke extra scenario's, variabelen of slimme objecten maken de simulatie het
+  meest waardevol om algoritmes te testen en te vergelijken?
+7. Welke ethische en maatschappelijke aandachtspunten horen bij een simulatie voor
+  militaire en/of ramp besluitvormingsondersteuning?
+8. Welke van de twee simulatieomgevingen is het meest effectief in het demonstreren
+  en testen van de drone-algoritmes van het DSCE: een AI-gegenereerd systeem of
+  een zelf opgebouwd systeem?
 
-
-
-
-                                                                        3
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 4 -->
-```
-1.  Aan welke eisen moet de simulatieomgeving voldoen volgens het DSCE,
-    bijvoorbeeld wat betreft het aantal drones, het realisme, de
-    prestaties en de aansturing via een Python-API?
+## 1. Aan welke eisen moet de simulatieomgeving voldoen volgens het DSCE, bijvoorbeeld wat betreft het aantal drones, het realisme, de prestaties en de aansturing via een Python-API?
 
 De simulatieomgeving moet vooral laten zien hoe een groep zelfstandig
 opererende en samenwerkende drones zich gedraagt en wat het aansturende
@@ -161,22 +87,17 @@ bevestigt de richting van een werkend prototype en een demonstratie.
 Concrete eisen aan snelheid, hardware en de api zijn niet gesteld maar
 mogen door de projectgroep worden vastgesteld.
 
-                                                                        4
+## 2. Welke (open source) platformen en world generators zijn beschikbaar, en wat zijn hun mogelijkheden en beperkingen voor het simuleren van samenwerkende drones?
 
-------------------------------------------------------------------------
+Voor het simuleren van samenwerkende drones
+zijn verschillende platformen beschikbaar. Deze verschillen in hun
+ondersteuning voor dronebesturing, natuurkundige simulaties,
+geografische gegevens en visualisatie. Sommige platformen zijn
+gericht op robotica en technische experimenten, terwijl andere
+vooral geschikt zijn voor het bouwen van interactieve 3D-omgevingen.
+     
 
-```{=html}
-<!-- Pagina 5 -->
-```
-2.  Welke (open source) platformen en world generators zijn beschikbaar,
-    en wat zijn hun mogelijkheden en beperkingen voor het simuleren van
-    samenwerkende drones? Voor het simuleren van samenwerkende drones
-    zijn verschillende platformen beschikbaar. Deze verschillen in hun
-    ondersteuning voor dronebesturing, natuurkundige simulaties,
-    geografische gegevens en visualisatie. Sommige platformen zijn
-    gericht op robotica en technische experimenten, terwijl andere
-    vooral geschikt zijn voor het bouwen van interactieve 3D-omgevingen.
-    2.1 Unity
+### 2.1 Unity
 
 Type: 3D-engine en interactieve simulatieomgeving
 
@@ -199,42 +120,35 @@ Unity bevat echter niet standaard een volledig systeem voor autonome
 dronebesturing of samenwerking tussen drones. Daarvoor is een
 aanvullende simulator of eigen software nodig.
 
-Pluspunten
+**Pluspunten**
 
-    •  Veel vrijheid bij het bouwen van een interactieve 3D-omgeving.
+- Veel vrijheid bij het bouwen van een interactieve 3D-omgeving.
 
-    •  Geschikt voor het visueel presenteren van algoritmes en meetresultaten.
+- Geschikt voor het visueel presenteren van algoritmes en meetresultaten.
 
-    •  Ondersteunt scripts, objectinteractie en natuurkundige simulaties.
+- Ondersteunt scripts, objectinteractie en natuurkundige simulaties.
 
-    •  Kan worden uitgebreid met geografische gegevens via Cesium.
+- Kan worden uitgebreid met geografische gegevens via Cesium.
 
-    •  Unity Personal is gratis beschikbaar onder bepaalde voorwaarden.
+- Unity Personal is gratis beschikbaar onder bepaalde voorwaarden.
 
-Minpunten
+**Minpunten**
 
-    •  Unity is niet open source.
+- Unity is niet open source.
 
-                                                                        5
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 6 -->
-```
-• Dronebesturing en samenwerking tussen drones zijn niet standaard
+- Dronebesturing en samenwerking tussen drones zijn niet standaard
 volledig beschikbaar.
 
-    •  Realistische terreinen, gebouwen en schade moeten worden geïmporteerd of zelf
-      worden gemaakt.
+- Realistische terreinen, gebouwen en schade moeten worden geïmporteerd of zelf
+worden gemaakt.
 
-    •   Integratie met een externe dronesimulator kan extra ontwikkelwerk vereisen.
+- Integratie met een externe dronesimulator kan extra ontwikkelwerk vereisen.
 
 Unity is daarmee vooral geschikt voor de visuele presentatie en de
 besturing van de simulatieomgeving. Voor realistische dronesimulatie is
 aanvullende software nodig (Unity Technologies, z.d.).
 
-2.2 Unreal Engine
+### 2.2 Unreal Engine
 
 Type: 3D-engine en simulatieomgeving
 
@@ -246,42 +160,33 @@ Unreal Engine is, net als Unity, een engine voor interactieve
 realistische belichting, materialen en objecten. Daarnaast is Unreal
 Engine de oorspronkelijke engine waarop AirSim is ontwikkeld.
 
-Pluspunten
+**Pluspunten**
 
-    •  Geschikt voor realistische 3D-weergaven van gebouwen, terrein en rampgebieden.
+- Geschikt voor realistische 3D-weergaven van gebouwen, terrein en rampgebieden.
 
-    •   Sluit rechtstreeks aan op de oorspronkelijke implementatie van AirSim.
+- Sluit rechtstreeks aan op de oorspronkelijke implementatie van AirSim.
 
-    •  Ondersteunt eigen scripts en externe integraties.
+- Ondersteunt eigen scripts en externe integraties.
 
-    •  Geschikt voor demonstraties waarbij visuele kwaliteit belangrijk is.
+- Geschikt voor demonstraties waarbij visuele kwaliteit belangrijk is.
 
-Minpunten
+**Minpunten**
 
-    •  Unreal Engine is niet volledig open source.
+- Unreal Engine is niet volledig open source.
 
-    •  De ontwikkelomgeving kan relatief complex zijn.
+- De ontwikkelomgeving kan relatief complex zijn.
 
-    •  Gedetailleerde omgevingen kunnen veel rekenkracht vereisen.
+- Gedetailleerde omgevingen kunnen veel rekenkracht vereisen.
 
-    •  Zoekalgoritmes en samenwerking tussen drones moeten afzonderlijk worden
-      ontwikkeld of geïntegreerd.
+- Zoekalgoritmes en samenwerking tussen drones moeten afzonderlijk worden
+ontwikkeld of geïntegreerd.
 
-
-
-                                                                        6
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 7 -->
-```
 Unreal Engine is vooral geschikt wanneer realistische beelden en de
 integratie met AirSim belangrijk zijn. Het biedt daarmee een alternatief
 voor Unity, maar vereist eveneens aanvullende logica voor het testen van
 de drone-algoritmes (Epic Games, z.d.; Microsoft, z.d.).
 
-2.3 Cesium
+### 2.3 Cesium
 
 Type: geografisch visualisatieplatform en 3D-geodata-integratie
 
@@ -292,41 +197,34 @@ Cesium is een platform voor het weergeven van geografische gegevens in
 terreinen, gebouwen en geografische locaties in een simulatie te
 gebruiken.
 
-Pluspunten
+**Pluspunten**
 
-    •  Ondersteunt geografisch correcte terreinen en locaties.
+- Ondersteunt geografisch correcte terreinen en locaties.
 
-    •  Kan bestaande 3D-gebouwen en andere geografische gegevens weergeven.
+- Kan bestaande 3D-gebouwen en andere geografische gegevens weergeven.
 
-    •  De plugin voor Unity is open source onder Apache 2.0.
+- De plugin voor Unity is open source onder Apache 2.0.
 
-    •  Geschikt om een rampgebied op een bestaande geografische locatie te simuleren.
+- Geschikt om een rampgebied op een bestaande geografische locatie te simuleren.
 
-Minpunten
+**Minpunten**
 
-    •  Cesium is geen zelfstandige dronesimulator.
+- Cesium is geen zelfstandige dronesimulator.
 
-    •  Het genereert niet automatisch een vliegtuigwrak, schade of slachtoffers.
+- Het genereert niet automatisch een vliegtuigwrak, schade of slachtoffers.
 
-    •  De kwaliteit en beschikbaarheid van geografische gegevens zijn afhankelijk van de
-       gebruikte gegevensbron.
+- De kwaliteit en beschikbaarheid van geografische gegevens zijn afhankelijk van de
+gebruikte gegevensbron.
 
-    •  Sommige datasets en cloudservices kunnen kosten of gebruiksvoorwaarden
-      hebben.
+- Sommige datasets en cloudservices kunnen kosten of gebruiksvoorwaarden
+hebben.
 
 Cesium is daarom vooral geschikt als aanvulling op een simulatie-engine.
 Het levert de geografische omgeving, maar de drones, zoekstrategieën en
 rampobjecten moeten door andere componenten worden verzorgd (Cesium,
 z.d.-a, z.d.-b).
 
-                                                                        7
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 8 -->
-```
-2.4 AirSim
+### 2.4 AirSim
 
 Type: drone- en autonome-voertuigensimulator
 
@@ -336,43 +234,36 @@ AirSim is een open-source simulator voor autonome voertuigen, waaronder
 drones. De software biedt programmeerbare besturing en toegang tot
 gegevens zoals camerabeelden en de toestand van een voertuig.
 
-Pluspunten
+**Pluspunten**
 
-    •  Open source onder de MIT-licentie.
+- Open source onder de MIT-licentie.
 
-    •  Ondersteunt programmeerbare dronebesturing.
+- Ondersteunt programmeerbare dronebesturing.
 
-    •  Biedt toegang tot camerabeelden en andere sensorgegevens.
+- Biedt toegang tot camerabeelden en andere sensorgegevens.
 
-    •  Geschikt voor experimenten met autonome besturing en computer vision.
+- Geschikt voor experimenten met autonome besturing en computer vision.
 
-    •  Kan worden gebruikt in scenario's met meerdere drones, afhankelijk van de gekozen
-      implementatie.
+- Kan worden gebruikt in scenario's met meerdere drones, afhankelijk van de gekozen
+implementatie.
 
-Minpunten
+**Minpunten**
 
-    •  De oorspronkelijke implementatie is gericht op Unreal Engine.
+- De oorspronkelijke implementatie is gericht op Unreal Engine.
 
-    •  De Unity-implementatie is experimenteel en kan beperkingen hebben.
+- De Unity-implementatie is experimenteel en kan beperkingen hebben.
 
-    •  Samenwerking, taakverdeling en zoekstrategieën moeten zelf worden toegevoegd.
+- Samenwerking, taakverdeling en zoekstrategieën moeten zelf worden toegevoegd.
 
-    •   Compatibiliteit en onderhoud van de gebruikte versie moeten vooraf worden
-      gecontroleerd.
+- Compatibiliteit en onderhoud van de gebruikte versie moeten vooraf worden
+gecontroleerd.
 
 AirSim is vooral geschikt voor het technische gedeelte van een
 dronesimulatie. De beschikbare sensorgegevens kunnen bijvoorbeeld worden
 gebruikt om te onderzoeken hoe een algoritme een gebied doorzoekt of
 mogelijke slachtoffers herkent (Microsoft, z.d.).
 
-                                                                        8
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 9 -->
-```
-2.5 Gazebo
+### 2.5 Gazebo
 
 Type: open-source robotsimulator
 
@@ -384,44 +275,37 @@ testen van robotica, sensoren en autonome systemen. Het ondersteunt
 natuurkundige simulaties en kan worden gekoppeld aan ROS 2 en
 vluchtcontrollers zoals PX4.
 
-Pluspunten
+**Pluspunten**
 
-    •  Open-sourcebasis voor technische simulaties.
+- Open-sourcebasis voor technische simulaties.
 
-    •  Ondersteunt sensoren zoals camera's en lidar.
+- Ondersteunt sensoren zoals camera's en lidar.
 
-    •  Geschikt voor meerdere robots en drones.
+- Geschikt voor meerdere robots en drones.
 
-    •  Ondersteunt eigen werelden, objecten en obstakels via onder andere SDF.
+- Ondersteunt eigen werelden, objecten en obstakels via onder andere SDF.
 
-    •  Biedt mogelijkheden om algoritmes onder gecontroleerde omstandigheden te
-       testen.
+- Biedt mogelijkheden om algoritmes onder gecontroleerde omstandigheden te
+testen.
 
-Minpunten
+**Minpunten**
 
-    •  De standaardvisualisatie is minder gericht op publieksgerichte demonstraties dan
-     een speciaal ingerichte Unity- of Unreal-omgeving.
+- De standaardvisualisatie is minder gericht op publieksgerichte demonstraties dan
+een speciaal ingerichte Unity- of Unreal-omgeving.
 
-    •  Het gebruik van ROS 2, PX4 en SDF kan extra technische kennis vereisen.
+- Het gebruik van ROS 2, PX4 en SDF kan extra technische kennis vereisen.
 
-    •  Geografisch realistische omgevingen moeten worden geïmporteerd of uitgebreid.
+- Geografisch realistische omgevingen moeten worden geïmporteerd of uitgebreid.
 
-    •  Een gebruiksvriendelijke interface voor belanghebbenden vraagt om aanvullende
-       ontwikkeling.
+- Een gebruiksvriendelijke interface voor belanghebbenden vraagt om aanvullende
+ontwikkeling.
 
 Gazebo is vooral geschikt wanneer de nadruk ligt op technische
 validatie, sensoren en reproduceerbare experimenten. Voor een visueel
 overtuigende demonstratie kan een aanvullende visualisatielaag nodig
 zijn (Gazebo, z.d.; PX4, z.d.).
 
-                                                                        9
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 10 -->
-```
-2.6 Blender
+### 2.6 Blender
 
 Type: 3D-modelleringsprogramma
 
@@ -432,54 +316,47 @@ Blender is een open-sourceprogramma voor het maken en bewerken van
 onderdelen van een rampgebied te ontwerpen, zoals een vliegtuigwrak,
 gebouwen, puin en andere obstakels.
 
-Pluspunten
+**Pluspunten**
 
-    •  Open source en gratis te gebruiken.
+- Open source en gratis te gebruiken.
 
-    •  Geschikt voor het maken van eigen 3D-modellen.
+- Geschikt voor het maken van eigen 3D-modellen.
 
-    •  Biedt mogelijkheden voor procedurele generatie van objecten.
+- Biedt mogelijkheden voor procedurele generatie van objecten.
 
-    •  Modellen kunnen worden geëxporteerd naar Unity, Unreal Engine en andere 3D-
-      omgevingen.
+- Modellen kunnen worden geëxporteerd naar Unity, Unreal Engine en andere 3D-
+omgevingen.
 
-Minpunten
+**Minpunten**
 
-    •  Simuleert niet zelfstandig de besturing of samenwerking van drones.
+- Simuleert niet zelfstandig de besturing of samenwerking van drones.
 
-    •  Het maken van gedetailleerde modellen kan tijd kosten.
+- Het maken van gedetailleerde modellen kan tijd kosten.
 
-    •  Het importeren van modellen in een simulatie kan aanpassingen aan schaal,
-      materialen en botsingsmodellen vereisen.
+- Het importeren van modellen in een simulatie kan aanpassingen aan schaal,
+materialen en botsingsmodellen vereisen.
 
 Blender kan daarmee een aanvullende tool zijn voor het bouwen van de
 virtuele wereld, niet een vervanging voor een drone- of robotsimulator
 (Blender Foundation, z.d.).
 
-                                                                      10
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 11 -->
-```
-2.7 Vergelijking van de platformen
+### 2.7 Vergelijking van de platformen
 
 Platform Drone- en World generation Visualisatie Open robotsimulatie
 source
 
-      Unity  Via aanvullende        Eigen werelden en   Sterk          Nee
-            software en eigen      modellen
-           code
+Unity  Via aanvullende        Eigen werelden en   Sterk          Nee
+software en eigen      modellen
+code
 
-    Unreal  Via AirSim en eigen     Eigen werelden en   Sterk          Nee
-    Engine  code                 modellen
+Unreal  Via AirSim en eigen     Eigen werelden en   Sterk          Nee
+Engine  code                 modellen
 
 Cesium Geen zelfstandige Geografische Sterk in Plugin dronesimulatie
 gegevens geografische voor context Unity: ja
 
-    AirSim  Dronebesturing en      Afhankelijk van de   Afhankelijk van    Ja
-            sensorgegevens       engine            de engine
+AirSim  Dronebesturing en      Afhankelijk van de   Afhankelijk van    Ja
+sensorgegevens       engine            de engine
 
 Gazebo Robotica, sensoren en Eigen werelden en Vooral technisch Ja
 meerdere voertuigen modellen gericht
@@ -492,99 +369,81 @@ benodigde onderdelen levert. Een complete simulatie vraagt om een
 combinatie van een omgevingsengine, dronebesturing, geografische of
 zelfgemaakte wereldgegevens en eigen logica voor de zoekalgoritmes.
 
-                                                                      11
+## 3. Welk platform of welke combinatie (bijvoorbeeld Cesium met Gazebo, of Unity met AirSim) past het best bij de eisen, en waarom?
 
-------------------------------------------------------------------------
+Om de
+meest geschikte combinatie te bepalen, moeten de platformen worden
+beoordeeld op de mogelijkheid om samenwerkende drones te simuleren,
+een rampgebied op te bouwen, algoritmes te testen en resultaten
+begrijpelijk te presenteren. Daarbij is het belangrijk dat de
+simulatie reproduceerbaar is, zodat verschillende algoritmes en
+aantallen drones onder dezelfde omstandigheden kunnen worden
+vergeleken. 
 
-```{=html}
-<!-- Pagina 12 -->
-```
-3.  Welk platform of welke combinatie (bijvoorbeeld Cesium met Gazebo,
-    of Unity met AirSim) past het best bij de eisen, en waarom? Om de
-    meest geschikte combinatie te bepalen, moeten de platformen worden
-    beoordeeld op de mogelijkheid om samenwerkende drones te simuleren,
-    een rampgebied op te bouwen, algoritmes te testen en resultaten
-    begrijpelijk te presenteren. Daarbij is het belangrijk dat de
-    simulatie reproduceerbaar is, zodat verschillende algoritmes en
-    aantallen drones onder dezelfde omstandigheden kunnen worden
-    vergeleken. 3.1 Unity + AirSim + Cesium
+### 3.1 Unity + AirSim + Cesium
 
 Deze combinatie bestaat uit drie onderdelen met verschillende functies.
 Unity verzorgt de interactieve omgeving en presentatie, Cesium levert
 geografische gegevens en AirSim verzorgt de dronebesturing en
 sensorgegevens.
 
-Voordelen
+**Voordelen**
 
-    •  Unity biedt veel vrijheid om de simulatie en de presentatie aan te passen.
+- Unity biedt veel vrijheid om de simulatie en de presentatie aan te passen.
 
-    •  Cesium maakt het mogelijk om bestaande terreinen en gebouwen te gebruiken.
+- Cesium maakt het mogelijk om bestaande terreinen en gebouwen te gebruiken.
 
-    •  AirSim biedt programmeerbare dronebesturing en toegang tot sensorgegevens.
+- AirSim biedt programmeerbare dronebesturing en toegang tot sensorgegevens.
 
-    •  De combinatie kan worden uitgebreid met eigen zoekalgoritmes,
-       slachtofferregistratie en meetgegevens.
+- De combinatie kan worden uitgebreid met eigen zoekalgoritmes,
+slachtofferregistratie en meetgegevens.
 
-Nadelen
+**Nadelen**
 
-    •  Unity is niet volledig open source.
+- Unity is niet volledig open source.
 
-    •  De Unity-implementatie van AirSim is experimenteel, waardoor compatibiliteit een
-       risico vormt.
+- De Unity-implementatie van AirSim is experimenteel, waardoor compatibiliteit een
+risico vormt.
 
-    •  Het koppelen van de drie onderdelen kan extra ontwikkelwerk vereisen.
+- Het koppelen van de drie onderdelen kan extra ontwikkelwerk vereisen.
 
-    •  Het simuleren van slachtoffers, schade, taakverdeling en zoekstrategieën moet
-      grotendeels zelf worden ontwikkeld.
+- Het simuleren van slachtoffers, schade, taakverdeling en zoekstrategieën moet
+grotendeels zelf worden ontwikkeld.
 
 Deze combinatie sluit goed aan op de behoefte aan een interactieve
 demonstratie. De technische haalbaarheid hangt echter af van de werking
 van de AirSim-integratie met Unity.
 
-                                                                      12
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 13 -->
-```
-3.2 Unreal Engine + AirSim + Cesium
+### 3.2 Unreal Engine + AirSim + Cesium
 
 Deze combinatie heeft grotendeels dezelfde functies, maar Unreal Engine
 sluit beter aan op de oorspronkelijke implementatie van AirSim.
 
-Voordelen
+**Voordelen**
 
-    •  AirSim is oorspronkelijk voor Unreal Engine ontwikkeld.
+- AirSim is oorspronkelijk voor Unreal Engine ontwikkeld.
 
-    •  Cesium kan geografische gegevens toevoegen.
+- Cesium kan geografische gegevens toevoegen.
 
-    •  De omgeving kan worden gebruikt voor zowel technische experimenten als visuele
-      demonstraties.
+- De omgeving kan worden gebruikt voor zowel technische experimenten als visuele
+demonstraties.
 
-    •   Er is minder afhankelijkheid van de experimentele Unity-integratie van AirSim.
+- Er is minder afhankelijkheid van de experimentele Unity-integratie van AirSim.
 
-Nadelen
+**Nadelen**
 
-    •  Unreal Engine is niet volledig open source.
+- Unreal Engine is niet volledig open source.
 
-    •  De ontwikkelomgeving kan relatief complex zijn.
+- De ontwikkelomgeving kan relatief complex zijn.
 
-    •  Eigen algoritmes, slachtofferregistratie en meetmethoden moeten nog steeds
-      worden toegevoegd.
+- Eigen algoritmes, slachtofferregistratie en meetmethoden moeten nog steeds
+worden toegevoegd.
 
 Deze combinatie is een logisch alternatief wanneer AirSim centraal staat
 en de betrouwbaarheid van de integratie belangrijker is dan de voorkeur
 voor Unity.
 
-                                                                      13
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 14 -->
-```
-3.3 Vergelijking van de combinaties
+### 3.3 Vergelijking van de combinaties
 
 De onderstaande beoordeling is een kwalitatieve inschatting op basis van
 de officiële documentatie. Er zijn geen prestatietests uitgevoerd
@@ -593,24 +452,24 @@ gerangschikt.
 
 Eis Unity + AirSim + Cesium Unreal + AirSim + Cesium
 
-            Interactieve  Sterk                       Sterk
-            presentatie
+Interactieve  Sterk                       Sterk
+presentatie
 
-       Dronebesturing  Integratie valideren           Sluit aan op oorspronkelijke
-                                                   AirSim
+Dronebesturing  Integratie valideren           Sluit aan op oorspronkelijke
+AirSim
 
-         Geografische  Ja                           Ja
-            omgeving
+Geografische  Ja                           Ja
+omgeving
 
-        Open source  Gedeeltelijk                 Gedeeltelijk
+Open source  Gedeeltelijk                 Gedeeltelijk
 
-      Eigen algoritmes  Geschikt na integratie      Geschikt na integratie
-                testen
+Eigen algoritmes  Geschikt na integratie      Geschikt na integratie
+testen
 
-     Belangrijkste risico  AirSim-Unity-              Complexiteit
-                           compatibiliteit
+Belangrijkste risico  AirSim-Unity-              Complexiteit
+compatibiliteit
 
-3.4 Aanbeveling
+### 3.4 Aanbeveling
 
 Unity + AirSim + Cesium is een geschikte kandidaat wanneer een
 interactieve en begrijpelijke demonstratie centraal staat. Unity biedt
@@ -631,16 +490,9 @@ Door de gebiedsdekking, zoektijd, het aantal gevonden slachtoffers en de
 overlap tussen drones te meten, kan worden vastgesteld welke combinatie
 het beste aan de eisen voldoet.
 
-                                                                      14
+## 4. Hoe kan het scenario Plane crash in de simulatie worden nagebouwd?
 
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 15 -->
-```
-4.  Hoe kan het scenario Plane crash in de simulatie worden nagebouwd?
-
-5.  VeldZicht
+### 4.1 VeldZicht
 
 Het Plane Crash-scenario zou binnen VeldZicht nagebouwd kunnen worden
 door gebruik te maken van de bestaande mogelijkheden voor het instellen
@@ -662,7 +514,7 @@ rook, wind, zichtafstand en accuverbruik worden aangepast. Hierdoor kan
 onderzocht worden hoeveel slachtoffers de drones vinden, hoe lang de
 zoektocht duurt en welke zoekstrategie het meest effectief is.
 
-2.  Unreal Engine + Cesium + AirSim
+### 4.2 Unreal Engine + Cesium + AirSim
 
 Met Unreal Engine, Cesium en AirSim zou het Plane Crash-scenario
 opgebouwd kunnen worden door Cesium te gebruiken voor het creëren van
@@ -678,35 +530,22 @@ te laten vliegen en hun gedrag te simuleren. Via de beschikbare API's
 kunnen drones handmatig of automatisch worden bestuurd en kunnen
 gegevens zoals hun positie, vlieghoogte en camerabeelden worden
 uitgelezen. Op basis hiervan kan een zoekalgoritme worden toegepast dat
-het gebied systematisch verkent en mogelijke slachtoffers probeert te 15
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 16 -->
-```
-identificeren. Door meerdere drones in te zetten en verschillende
+het gebied systematisch verkent en mogelijke slachtoffers probeert te identificeren. Door meerdere drones in te zetten en verschillende
 vliegroutes en instellingen te testen, kan worden onderzocht hoe snel en
 effectief het gebied in kaart gebracht kan worden.
 
-                                                                      16
+## 5. Op welke manier maak je het gedrag van de drones en de effecten van het algoritme zichtbaar en uitlegbaar voor niet- wetenschappers?
 
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 17 -->
-```
-5.  Op welke manier maak je het gedrag van de drones en de effecten van
-    het algoritme zichtbaar en uitlegbaar voor niet- wetenschappers? Om
-    het gedrag van de drones en de effecten van de algoritmes
-    begrijpelijk te maken voor belanghebbenden die geen
-    wetenschappelijke of technische achtergrond hebben, willen wij
-    gebruikmaken van een verslag waarin de resultaten van verschillende
-    simulaties met elkaar worden vergeleken. Hierbij worden de
-    belangrijkste metingen en waarnemingen uit de simulaties
-    overzichtelijk naast elkaar gezet. Op deze manier wordt inzichtelijk
-    wat de drones tijdens een missie hebben gedaan en welke invloed het
-    gebruikte algoritme heeft gehad op het eindresultaat.
+Om
+het gedrag van de drones en de effecten van de algoritmes
+begrijpelijk te maken voor belanghebbenden die geen
+wetenschappelijke of technische achtergrond hebben, willen wij
+gebruikmaken van een verslag waarin de resultaten van verschillende
+simulaties met elkaar worden vergeleken. Hierbij worden de
+belangrijkste metingen en waarnemingen uit de simulaties
+overzichtelijk naast elkaar gezet. Op deze manier wordt inzichtelijk
+wat de drones tijdens een missie hebben gedaan en welke invloed het
+gebruikte algoritme heeft gehad op het eindresultaat.
 
 In de vergelijking worden verschillende meetpunten meegenomen, zoals het
 aantal gevonden slachtoffers, de tijd tot de eerste vondst, het
@@ -727,13 +566,6 @@ dynamische taakverdeling heeft één extra vondst opgeleverd, terwijl de
 afgelegde afstand ongeveer 1.911 meter lager ligt. Ook is de missietijd
 met 18 seconden afgenomen.
 
-                                                                      17
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 18 -->
-```
 Hiermee wordt voor belanghebbenden duidelijk dat de manier waarop drones
 hun taken verdelen invloed kan hebben op de efficiëntie van een
 zoekmissie. Door de resultaten op deze manier te presenteren, hoeft een
@@ -750,7 +582,7 @@ begrijpelijke taal worden toegelicht, zodat duidelijk is wat iedere
 meting betekent en waarom deze relevant is voor de opdrachtgever. Zoals
 er uitgelegd staat in de afbeelding hieronder.
 
-Conclusie
+### Conclusie
 
 Dus al met al het gedrag van de drones en de effecten van de algoritmes
 kunnen voor niet- wetenschappelijke belanghebbenden inzichtelijk worden
@@ -765,26 +597,19 @@ maar ook waarom dit het geval is. Op deze manier kunnen belanghebbenden
 zonder technische achtergrond de werking, effecten en meerwaarde van de
 drone-algoritmes van het DSCE op een begrijpelijke manier beoordelen.
 
-                                                                      18
+## 6. Welke extra scenario's, variabelen of slimme objecten maken de simulatie het meest waardevol om algoritmes te testen en te vergelijken?
 
-------------------------------------------------------------------------
+Om de drone-algoritmes van het DSCE zo goed mogelijk te
+kunnen testen en vergelijken, is het belangrijk dat de simulatie
+meerdere situaties kan nabootsen. Op dit moment wordt er gewerkt aan
+een scenario waarin een vliegtuig is neergestort en de drones het
+gebied moeten doorzoeken op zoek naar slachtoffers. Dit is een goed
+basisscenario om de zoekcapaciteiten van verschillende algoritmes te
+testen. Om de simulatie uiteindelijk breder inzetbaar en
+waardevoller te maken, willen we daarnaast meerdere scenario's en
+extra variabelen toevoegen.
 
-```{=html}
-<!-- Pagina 19 -->
-```
-6.  Welke extra scenario's, variabelen of slimme objecten maken de
-    simulatie het meest waardevol om algoritmes te testen en te
-    vergelijken? Om de drone-algoritmes van het DSCE zo goed mogelijk te
-    kunnen testen en vergelijken, is het belangrijk dat de simulatie
-    meerdere situaties kan nabootsen. Op dit moment wordt er gewerkt aan
-    een scenario waarin een vliegtuig is neergestort en de drones het
-    gebied moeten doorzoeken op zoek naar slachtoffers. Dit is een goed
-    basisscenario om de zoekcapaciteiten van verschillende algoritmes te
-    testen. Om de simulatie uiteindelijk breder inzetbaar en
-    waardevoller te maken, willen we daarnaast meerdere scenario's en
-    extra variabelen toevoegen.
-
-Extra scenario's
+### Extra scenario's
 
 Naast het bestaande vliegtuigcrashscenario zien wij twee scenario's die
 een goede toevoeging kunnen zijn aan de simulatie.
@@ -816,19 +641,10 @@ Dit scenario kan worden gebruikt om te testen hoe algoritmes omgaan met
 veranderingen in het zoekgebied. In plaats van alleen vaste locaties te
 doorzoeken, moeten de drones rekening houden met objecten die zich
 verplaatsen. Voor een veilige en neutrale test kunnen deze objecten
-worden weergegeven als onbekende bewegende personen of
-
-                                                                      19
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 20 -->
-```
-objecten, waarbij de nadruk ligt op waarneming, herkenning en het
+worden weergegeven als onbekende bewegende personen of objecten, waarbij de nadruk ligt op waarneming, herkenning en het
 registreren van waarnemingen.
 
-Mogelijke nieuwe variabelen
+### Mogelijke nieuwe variabelen
 
 Er zijn daarnaast een aantal variabelen die een goede aanvulling kunnen
 zijn:
@@ -848,20 +664,13 @@ verhaal. Een algoritme kan bijvoorbeeld veel vondsten opleveren, maar
 tegelijkertijd ook veel personen missen. Door deze extra metingen toe te
 voegen, ontstaat een beter beeld van de daadwerkelijke prestaties.
 
-Slimme objecten en omgevingsfactoren
+### Slimme objecten en omgevingsfactoren
 
 Naast de scenario's en meetvariabelen kunnen ook slimme objecten worden
 toegevoegd aan de simulatie. Dit zijn objecten die bepaalde
 eigenschappen of gedragingen hebben en daardoor invloed kunnen hebben op
 de drones en hun algoritmes.
 
-                                                                      20
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 21 -->
-```
 Een aantal interessante toevoegingen zijn:
 
 Slim object Functie binnen de Meerwaarde voor het testen simulatie
@@ -878,7 +687,7 @@ In plaats van een volledig open terrein waarin drones zonder problemen
 kunnen vliegen, kunnen we situaties creëren waarin de drones
 daadwerkelijk moeten omgaan met verschillende uitdagingen.
 
-Conclusie
+### Conclusie
 
 Om de simulatieomgeving zo waardevol mogelijk te maken voor het testen
 en vergelijken van drone-algoritmes, is het belangrijk om naast het
@@ -895,25 +704,18 @@ en slimme objecten zorgt ervoor dat de simulatie niet alleen de
 efficiëntie van algoritmes kan vergelijken, maar ook inzicht geeft in
 hoe goed deze functioneren onder verschillende omstandigheden.
 
-                                                                      21
+## 7. Welke ethische en maatschappelijke aandachtspunten horen bij een simulatie voor militaire en/of ramp besluitvormingsondersteuning?
 
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 22 -->
-```
-7.  Welke ethische en maatschappelijke aandachtspunten horen bij een
-    simulatie voor militaire en/of ramp besluitvormingsondersteuning?
-    Een simulatie lijkt op het eerste gezicht neutraal: er vliegen geen
-    echte drones en er raakt niemand gewond. Toch heeft deze simulatie
-    een duidelijk doel. Volgens het DSCE is de simulator vooral bedoeld
-    om te laten zien wat een algoritme doet en wat het oplevert, onder
-    meer richting Defensie, omdat beelden mensen meer aanspreken dan
-    getallen (Samenvatting kennismakingsgesprek DSCE, 2026). Wat de
-    simulatie wel en niet laat zien, kan daardoor meebepalen of en hoe
-    een algoritme later wordt ingezet. De ethische vraag ligt dus niet
-    alleen bij het algoritme zelf, maar ook bij de manier waarop het
-    wordt gepresenteerd.
+Een simulatie lijkt op het eerste gezicht neutraal: er vliegen geen
+echte drones en er raakt niemand gewond. Toch heeft deze simulatie
+een duidelijk doel. Volgens het DSCE is de simulator vooral bedoeld
+om te laten zien wat een algoritme doet en wat het oplevert, onder
+meer richting Defensie, omdat beelden mensen meer aanspreken dan
+getallen (Samenvatting kennismakingsgesprek DSCE, 2026). Wat de
+simulatie wel en niet laat zien, kan daardoor meebepalen of en hoe
+een algoritme later wordt ingezet. De ethische vraag ligt dus niet
+alleen bij het algoritme zelf, maar ook bij de manier waarop het
+wordt gepresenteerd.
 
 Deze deelvraag is beantwoord met literatuuronderzoek naar wet- en
 regelgeving, ethische richtlijnen en wetenschappelijke literatuur over
@@ -923,7 +725,7 @@ aandachtspunten (7.2 tot en met 7.8). Per punt staat wat het inhoudt,
 waarom het voor dit project relevant is en welke maatregelen het
 projectteam kan nemen.
 
-7.1 Kaders
+### 7.1 Kaders
 
 De Europese AI-verordening is niet van toepassing op AI-systemen die
 uitsluitend voor militaire, defensie- of nationale-veiligheidsdoeleinden
@@ -944,31 +746,27 @@ sturen of te prioriteren, kan het zelfs als AI-systeem met een hoog
 risico worden aangemerkt (Bijlage III, punt 5, onder d). Dat is een
 reden om de aandachtspunten in dit hoofdstuk nu al serieus te nemen.
 
-                                                                      22
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 23 -->
-```
 Omdat de AI-verordening op dit moment niet van toepassing is, gebruikt
 dit hoofdstuk de volgende kaders:
 
-• De Ethics Guidelines for Trustworthy AI van de High-Level Expert Group
+- De Ethics Guidelines for Trustworthy AI van de High-Level Expert Group
 on AI van de Europese Commissie (2019), met zeven vereisten, waaronder
 menselijk toezicht, technische robuustheid, transparantie en
-verantwoordingsplicht. • Het begrip betekenisvolle menselijke controle
+verantwoordingsplicht.
+- Het begrip betekenisvolle menselijke controle
 uit de adviezen van de AIV en de CAVV over autonome wapensystemen (AIV &
 CAVV, 2015, 2021). Deze adviezen gaan over wapens, niet over
 hulpverlening. Dit hoofdstuk leent alleen het begrip, omdat Defensie het
 ook breder toepast op het gebruik van AI (Ministerie van Defensie,
-2023a). • De Defensiestrategie Data Science en AI 2023-2027, waarin
+2023a).
+- De Defensiestrategie Data Science en AI 2023-2027, waarin
 betekenisvolle menselijke controle en verantwoord gebruik worden genoemd
-(Ministerie van Defensie, 2023a). • De Call to Action over verantwoord
+(Ministerie van Defensie, 2023a).
+- De Call to Action over verantwoord
 gebruik van AI in het militaire domein, aangenomen tijdens de REAIM-top
 in Den Haag in februari 2023 (Ministerie van Defensie, 2023b).
 
-7.2 Dual use
+### 7.2 Dual use
 
 Dual use betekent dat een technologie zowel voor civiele als voor
 militaire doelen bruikbaar is. De technieken waar deze simulatie om
@@ -976,7 +774,7 @@ draait, zoals gebiedsdekking, taakverdeling tussen drones en het
 herkennen van objecten, zijn even bruikbaar voor het zoeken naar
 slachtoffers als voor militaire verkenning of het selecteren van doelen.
 
-Waarom relevant voor dit project
+**Waarom relevant voor dit project**
 
 Het DSCE is een initiatief van het Ministerie van Defensie en ontwikkelt
 algoritmes voor tactische besluitvormingsondersteuning. Een
@@ -986,27 +784,21 @@ een ontwikkeling waarvan de uiteindelijke inzet buiten zijn invloed
 ligt. Tijdens de kennismaking is nog niet besproken waar het DSCE zelf
 de grens legt.
 
-Maatregelen
+**Maatregelen**
 
-• De scope van het project expliciet beperken tot zoek- en
-reddingsscenario's en dat vastleggen in de documentatie. • Met het DSCE
+- De scope van het project expliciet beperken tot zoek- en
+reddingsscenario's en dat vastleggen in de documentatie.
+- Met het DSCE
 bespreken waar voor hen de grens ligt en hoe zij daarmee omgaan, en de
 uitkomst vastleggen.
 
-                                                                      23
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 24 -->
-```
-• Geen functies bouwen die alleen zinvol zijn voor offensieve inzet,
+- Geen functies bouwen die alleen zinvol zijn voor offensieve inzet,
 zoals het volgen of aanvallen van doelen.
 
 Dual use is niet volledig uit te sluiten. Het projectteam kan wel
 transparant zijn over de bedoelde toepassing en de grenzen daarvan.
 
-7.3 Overtuigen of eerlijk laten zien
+### 7.3 Overtuigen of eerlijk laten zien
 
 Een overtuigende 3D-demo wekt snel de indruk dat een algoritme
 realistisch is getest. In deze simulatie worden drones echter
@@ -1014,7 +806,7 @@ vereenvoudigd weergegeven, het algoritme van het DSCE wordt in eerste
 instantie nagebootst en factoren zoals wind en vliegdynamica worden
 bewust weggelaten (Samenvatting kennismakingsgesprek DSCE, 2026).
 
-Waarom relevant voor dit project
+**Waarom relevant voor dit project**
 
 De simulatie is bedoeld om belanghebbenden te overtuigen. Daardoor
 ontstaat de verleiding om vooral de runs te tonen die goed gaan. Een
@@ -1024,36 +816,29 @@ Ethics Guidelines for Trustworthy AI (High-Level Expert Group on AI,
 2019): wie een demo maakt, is er ook verantwoordelijk voor dat die geen
 vertekend beeld geeft.
 
-Maatregelen
+**Maatregelen**
 
-• In beeld een vaste melding tonen dat het een vereenvoudigde simulatie
-is. • Een overzicht van aannames en beperkingen meeleveren bij elke
-demo. • Ook runs tonen waarin het algoritme slechter presteert,
-bijvoorbeeld bij uitval van drones of verlies van verbinding. •
-Resultaten altijd naast een eenvoudig basisalgoritme tonen en vaste
+- In beeld een vaste melding tonen dat het een vereenvoudigde simulatie
+is.
+- Een overzicht van aannames en beperkingen meeleveren bij elke
+demo.
+- Ook runs tonen waarin het algoritme slechter presteert,
+bijvoorbeeld bij uitval van drones of verlies van verbinding.
+- Resultaten altijd naast een eenvoudig basisalgoritme tonen en vaste
 seeds gebruiken, zodat een vergelijking niet afhangt van één gunstige
 run.
 
 Hoe eerlijker de simulatie haar eigen beperkingen laat zien, hoe beter
 belanghebbenden het algoritme kunnen beoordelen.
 
-7.4 Automatiseringsbias en menselijke controle
+### 7.4 Automatiseringsbias en menselijke controle
 
 Mensen hebben de neiging om beslissingsondersteunende systemen te veel
 te vertrouwen. Daardoor missen ze fouten van het systeem of volgen ze
-een verkeerd advies
-
-                                                                      24
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 25 -->
-```
-op. Dit wordt automatiseringsbias genoemd en treedt zowel bij beginners
+een verkeerd advies op. Dit wordt automatiseringsbias genoemd en treedt zowel bij beginners
 als bij ervaren gebruikers op (Parasuraman & Manzey, 2010).
 
-Waarom relevant voor dit project
+**Waarom relevant voor dit project**
 
 De algoritmes van het DSCE zijn bedoeld voor
 besluitvormingsondersteuning. Als de simulatie het algoritme steeds
@@ -1064,25 +849,27 @@ CAVV, 2021; Ministerie van Defensie, 2023a). Ook de Ethics Guidelines
 for Trustworthy AI noemen menselijke autonomie en toezicht als eerste
 vereiste (High-Level Expert Group on AI, 2019).
 
-Maatregelen
+**Maatregelen**
 
-• In de simulatie zichtbaar maken waar een mens beslist, bijvoorbeeld
-doordat een operator een gevonden slachtoffer bevestigt. • Onzekerheid
+- In de simulatie zichtbaar maken waar een mens beslist, bijvoorbeeld
+doordat een operator een gevonden slachtoffer bevestigt.
+- Onzekerheid
 tonen, zoals de kans dat een detectie klopt, in plaats van alleen zekere
-uitkomsten. • In de uitleg bij de demo benoemen dat het algoritme
+uitkomsten.
+- In de uitleg bij de demo benoemen dat het algoritme
 ondersteunt en niet zelf beslist.
 
 Zo laat de simulatie niet alleen zien wat het algoritme doet, maar ook
 welke rol de mens houdt.
 
-7.5 Welke fouten tellen het zwaarst
+### 7.5 Welke fouten tellen het zwaarst
 
 Een zoekalgoritme kan twee soorten fouten maken: een slachtoffer missen
 of een vals alarm geven. Bij zoeken en redden weegt een gemist
 slachtoffer zwaarder dan een vals alarm. De keuze van meetwaarden is
 daarmee ook een waardekeuze.
 
-Waarom relevant voor dit project
+**Waarom relevant voor dit project**
 
 In het platformonderzoek worden gebiedsdekking, zoektijd, gevonden
 slachtoffers en overlap tussen drones als meetwaarden voorgesteld (zie
@@ -1094,64 +881,54 @@ gevonden te worden. Dat raakt aan het vereiste van diversiteit,
 non-discriminatie en rechtvaardigheid uit de Ethics Guidelines for
 Trustworthy AI (High-Level Expert Group on AI, 2019).
 
-                                                                      25
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 26 -->
-```
 Daarbij speelt nog iets. De slachtoffers in de simulatie zijn
 synthetisch: het projectteam bepaalt zelf waar ze liggen. Liggen ze
 vooral in open terrein, dan scoort vrijwel elk zoekalgoritme goed. De
 plaatsing van de slachtoffers is daarmee net zo goed een keuze die de
 uitkomst bepaalt als de keuze van meetwaarden.
 
-Maatregelen
+**Maatregelen**
 
-• Gemiste slachtoffers als aparte meetwaarde rapporteren, naast
-gebiedsdekking en zoektijd. • Laten zien waar gemiste slachtoffers zich
-bevinden, zodat patronen zichtbaar worden. • Met het DSCE afstemmen hoe
-zwaar elke meetwaarde weegt. • De verdeling van de synthetische
+- Gemiste slachtoffers als aparte meetwaarde rapporteren, naast
+gebiedsdekking en zoektijd.
+- Laten zien waar gemiste slachtoffers zich
+bevinden, zodat patronen zichtbaar worden.
+- Met het DSCE afstemmen hoe
+zwaar elke meetwaarde weegt.
+- De verdeling van de synthetische
 slachtoffers vastleggen en realistisch maken, met een deel op moeilijk
 zichtbare plekken, en die verdeling met het DSCE afstemmen.
 
 Door meerdere meetwaarden naast elkaar te tonen, wordt voorkomen dat één
 gunstig getal het beeld bepaalt.
 
-7.6 Waardigheid van slachtoffers
+### 7.6 Waardigheid van slachtoffers
 
 Het scenario bevat 300 tot 700 slachtoffers (Samenvatting
 kennismakingsgesprek DSCE, 2026). Een simulatie die in een game-engine
 wordt gebouwd, loopt het risico dat een ramp als een spel aanvoelt,
 bijvoorbeeld door scores of spelachtige effecten.
 
-Waarom relevant voor dit project
+**Waarom relevant voor dit project**
 
 De simulatie wordt getoond aan belanghebbenden en mogelijk aan publiek,
 bijvoorbeeld op de Eindexpo. Daarnaast kan Cesium een bestaande locatie
 laten zien. Een vliegtuigcrash in een herkenbare wijk kan voor bewoners
 of nabestaanden van echte rampen confronterend zijn.
 
-Maatregelen
+**Maatregelen**
 
-• Slachtoffers sober en abstract weergeven, bijvoorbeeld als
-markeringen, zonder letsel in beeld. • Geen speltaal gebruiken zoals
-punten of levels, maar neutrale termen zoals gevonden slachtoffers. •
-Een fictieve locatie kiezen of duidelijk vermelden dat het scenario
+- Slachtoffers sober en abstract weergeven, bijvoorbeeld als
+markeringen, zonder letsel in beeld.
+- Geen speltaal gebruiken zoals
+punten of levels, maar neutrale termen zoals gevonden slachtoffers.
+- Een fictieve locatie kiezen of duidelijk vermelden dat het scenario
 fictief is.
 
 De simulatie gaat over mensen in nood. De weergave moet daar recht aan
 doen.
 
-                                                                      26
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 27 -->
-```
-7.7 Vertrouwelijkheid, openbaarheid en data
+### 7.7 Vertrouwelijkheid, openbaarheid en data
 
 Het project wordt uitgevoerd voor een organisatie van Defensie. Niet
 alle informatie is daardoor vanzelfsprekend openbaar. Tijdens de
@@ -1159,7 +936,7 @@ kennismaking gaf de begeleider aan eerst te moeten navragen of het
 uitgebreide scenario gedeeld mag worden (Samenvatting
 kennismakingsgesprek DSCE, 2026).
 
-Waarom relevant voor dit project
+**Waarom relevant voor dit project**
 
 Studenten willen het resultaat gebruiken in hun portfolio en tonen op de
 Eindexpo. Code kan op een openbare plek zoals GitHub terechtkomen.
@@ -1167,17 +944,19 @@ Daarnaast gelden voor kaartdata van Cesium gebruiksvoorwaarden.
 Persoonsgegevens worden niet gebruikt: alle slachtoffers in de simulatie
 zijn synthetisch.
 
-Maatregelen
+**Maatregelen**
 
-• Vóór publicatie met het DSCE vastleggen wat openbaar mag: code,
-scenario, beelden en resultaten. • Alleen het nagebootste algoritme en
-synthetische data openbaar maken. • De gebruiksvoorwaarden van gebruikte
+- Vóór publicatie met het DSCE vastleggen wat openbaar mag: code,
+scenario, beelden en resultaten.
+- Alleen het nagebootste algoritme en
+synthetische data openbaar maken.
+- De gebruiksvoorwaarden van gebruikte
 kaartdata en 3D-modellen controleren.
 
 Heldere afspraken vooraf voorkomen dat werk achteraf niet getoond mag
 worden of dat vertrouwelijke informatie onbedoeld openbaar wordt.
 
-7.8 Bouwen met AI-codeassistenten (vibe coding)
+### 7.8 Bouwen met AI-codeassistenten (vibe coding)
 
 Software wordt steeds vaker gebouwd met AI-codeassistenten. Bij vibe
 coding gaat dat een stap verder: de ontwikkelaar beschrijft wat de
@@ -1187,7 +966,7 @@ resultaat, zonder elke regel te lezen. Andrej Karpathy, die de term in
 code bestaat (Karpathy, 2025). Ook een simulatieomgeving als deze kan
 grotendeels op die manier worden gebouwd.
 
-Waarom relevant voor dit project
+**Waarom relevant voor dit project**
 
 De simulatie is het meetinstrument waarmee het algoritme wordt
 beoordeeld. Zit er een fout in de code, bijvoorbeeld in de berekening
@@ -1196,75 +975,64 @@ uitkomsten niet. De demo ziet er dan nog steeds goed uit, waardoor de
 fout niet opvalt. Onderzoek laat zien dat dit risico reëel is.
 Programmeurs met een AI- assistent schreven vaker onveilige code dan
 programmeurs zonder, en waren tegelijk vaker overtuigd dat hun code
-veilig was (Perry et al., 2023). Ervaren ontwikkelaars die AI-tools
-
-                                                                      27
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 28 -->
-```
-gebruikten, waren in een gecontroleerde studie 19 procent langzamer,
+veilig was (Perry et al., 2023). Ervaren ontwikkelaars die AI-tools gebruikten, waren in een gecontroleerde studie 19 procent langzamer,
 terwijl ze zelf dachten sneller te zijn (Becker et al., 2025). Dat is
 dezelfde automatiseringsbias als in 7.4, maar dan bij de bouwers van de
 simulatie in plaats van bij de gebruikers.
 
 Daarnaast spelen drie risico's die specifiek zijn voor dit project:
 
-• Veiligheid. In een benchmark van Veracode bevatte 45 procent van de
+- Veiligheid. In een benchmark van Veracode bevatte 45 procent van de
 door AI gegenereerde codevoorbeelden een beveiligingsfout (Veracode,
 2025). Taalmodellen verzinnen ook namen van softwarepakketten die niet
 bestaan. Kwaadwillenden kunnen pakketten onder die namen registreren,
 zodat wie de AI- code ongezien overneemt kwaadaardige code installeert
 (Spracklen et al., 2025). Voor software die bij een organisatie van
-Defensie terechtkomt, weegt dat zwaar. • Vertrouwelijkheid. Wat in een
+Defensie terechtkomt, weegt dat zwaar.
+- Vertrouwelijkheid. Wat in een
 prompt wordt geplakt, gaat naar een externe dienst, vaak buiten Europa.
 Het scenario en het algoritme van het DSCE zijn mogelijk niet openbaar
 (zie 7.7). Ook de Rijksoverheid staat het gebruik van generatieve AI
 alleen toe na een risicoanalyse en met betrouwbare modellen (Ministerie
-van Binnenlandse Zaken en Koninkrijksrelaties, 2025). •
-Overdraagbaarheid en verantwoording. Na het project moeten de data
+van Binnenlandse Zaken en Koninkrijksrelaties, 2025).
+- Overdraagbaarheid en verantwoording. Na het project moeten de data
 scientists van het DSCE met de simulatie verder kunnen. Code die niemand
 in het team echt begrijpt, is moeilijk uit te leggen, te controleren en
 over te dragen. Het projectteam blijft verantwoordelijk voor de code,
 ook als een AI die heeft geschreven (High-Level Expert Group on AI,
 2019).
 
-Maatregelen
+**Maatregelen**
 
-• De kernlogica, zoals de meetwaarden, de gebiedsdekking, de detectie en
+- De kernlogica, zoals de meetwaarden, de gebiedsdekking, de detectie en
 de plaatsing van slachtoffers, laten lezen en begrijpen door minstens
-één teamlid. • Die kernlogica testen met situaties waarvan de uitkomst
-vooraf bekend is, bijvoorbeeld één drone boven een leeg veld. • Geen
+één teamlid.
+- Die kernlogica testen met situaties waarvan de uitkomst
+vooraf bekend is, bijvoorbeeld één drone boven een leeg veld.
+- Geen
 vertrouwelijke informatie van het DSCE, zoals het scenario, het
 algoritme of interne documenten, in AI-tools plakken, en met het DSCE
-afstemmen welke tools wel gebruikt mogen worden. • Elk nieuw
+afstemmen welke tools wel gebruikt mogen worden.
+- Elk nieuw
 softwarepakket controleren voordat het wordt geïnstalleerd: bestaat het,
-wordt het onderhouden en komt het uit een bekende bron. • In de
+wordt het onderhouden en komt het uit een bekende bron.
+- In de
 documentatie vermelden welke delen met AI zijn gemaakt en hoe die zijn
 gecontroleerd.
 
 AI-codeassistenten maken het bouwen sneller. De verantwoordelijkheid
 voor wat de simulatie laat zien, blijft bij het projectteam.
 
-                                                                      28
+### 7.9 Overzicht
 
-------------------------------------------------------------------------
+Aandachtspunt  Risico                   Belangrijkste    Kader
+maatregel
 
-```{=html}
-<!-- Pagina 29 -->
-```
-7.9 Overzicht
-
-     Aandachtspunt  Risico                   Belangrijkste    Kader
-                                            maatregel
-
-          Dual use  Bijdrage aan militaire     Scope beperken  Defensiestrategie
-                         inzet buiten de bedoelde   tot zoeken en        ; REAIM
-                      toepassing               redden; grens
-                                       met DSCE
-                                            bespreken
+Dual use  Bijdrage aan militaire     Scope beperken  Defensiestrategie
+inzet buiten de bedoelde   tot zoeken en        ; REAIM
+toepassing               redden; grens
+met DSCE
+bespreken
 
 Overtuigen of eerlijk Meer vertrouwen dan het Aannames Transparantie;
 laten zien algoritme verdient tonen; ook verantwoording zwakke runs
@@ -1279,25 +1047,18 @@ verdwijnen in slachtoffers discriminatie en gemiddelden; gunstige apart
 rechtvaardigheid plaatsing van rapporteren; (HLEG) slachtoffers
 realistische plaatsing vastleggen
 
-        Waardigheid Ramp voelt als spel       Sobere          Maatschappelijk
-                                             weergave;        welzijn (HLEG)
-                                                        fictieve locatie
+Waardigheid Ramp voelt als spel       Sobere          Maatschappelijk
+weergave;        welzijn (HLEG)
+fictieve locatie
 
 Vertrouwelijkheid Onbedoelde publicatie Afspraken Privacy en vooraf;
 datagovernance synthetische (HLEG) data
 
-                                                                      29
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 30 -->
-```
 Bouwen met AI Onopgemerkte fouten; Kernlogica Technische (vibe coding)
 lekken van informatie; reviewen en robuustheid; onveilige pakketten
 testen; geen verantwoording DSCE- (HLEG) informatie in AI- tools
 
-7.10 Conclusie
+### 7.10 Conclusie
 
 Een simulatie voor militaire en rampbesluitvormingsondersteuning is niet
 neutraal. Omdat ze bedoeld is om belanghebbenden te overtuigen, ligt het
@@ -1322,7 +1083,7 @@ welke AI-tools het team mag gebruiken. Omdat de begeleiding vanaf week
 punten vóór die overdracht te bespreken en de afspraken schriftelijk
 vast te leggen.
 
-Bronnen deelvraag 7
+### Bronnen deelvraag 7
 
 AIV & CAVV. (2015). Autonome wapensystemen: De noodzaak van
 betekenisvolle menselijke controle (AIV-advies nr. 97, CAVV-advies nr.
@@ -1332,13 +1093,6 @@ AIV & CAVV. (2021, 3 december). Autonome wapensystemen: Het belang van
 reguleren en investeren (AIV-advies nr. 119, CAVV-advies nr. 38).
 Adviesraad Internationale Vraagstukken.
 
-                                                                      30
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 31 -->
-```
 Becker, J., Rush, N., Barnes, E., & Rein, D. (2025). Measuring the
 impact of early-2025 AI on experienced open-source developer
 productivity \[Preprint\]. arXiv. https://arxiv.org/abs/2507.09089
@@ -1349,17 +1103,9 @@ guidelines for trustworthy AI. Europese Commissie.
 Karpathy, A. [@karpathy]. (2025, 2 februari). There's a new kind of
 coding I call "vibe coding" \[Post\]. X. https://x.com/karpathy
 
-                                                                      31
+## 8. Welke van de twee simulatieomgevingen is het meest effectief in het demonstreren en testen van de drone-algoritmes van het DSCE: een AI-gegenereerd systeem of een zelf opgebouwd systeem?
 
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 32 -->
-```
-8.  Welke van de twee simulatieomgevingen is het meest effectief in het
-    demonstreren en testen van de drone-algoritmes van het DSCE: een
-    AI-gegenereerd systeem of een zelf opgebouwd systeem?
-9.  Techstack en technische controle
+### 8.1 Techstack en technische controle
 
 Bij het zelfgebouwde systeem met Unreal Engine, Cesium en AirSim is de
 gebruikte techstack bewust door het projectteam samengesteld. De
@@ -1392,16 +1138,12 @@ heeft het zelfgebouwde systeem daarom een voordeel.
 
 Score techstack en technische controle:
 
-Prototype Score VeldZicht 3/5 Unreal Engine 5/5
+| Prototype | Score |
+| --- | --- |
+| VeldZicht | 3/5 |
+| Unreal Engine | 5/5 |
 
-                                                                      32
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 33 -->
-```
-2.  Ontwikkelsnelheid
+### 8.2 Ontwikkelsnelheid
 
 Een groot voordeel van VeldZicht is de snelheid waarmee nieuwe
 functionaliteiten kunnen worden ontwikkeld. Doordat AI een groot deel
@@ -1431,16 +1173,12 @@ aan op deze behoefte.
 
 Score ontwikkelsnelheid:
 
-Prototype Score VeldZicht 5/5 Unreal Engine 1/5
+| Prototype | Score |
+| --- | --- |
+| VeldZicht | 5/5 |
+| Unreal Engine | 1/5 |
 
-                                                                      33
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 34 -->
-```
-3.  Simulatiesnelheid
+### 8.3 Simulatiesnelheid
 
 Naast de snelheid waarmee de simulatie gebouwd kan worden, is ook de
 snelheid waarmee simulaties uitgevoerd kunnen worden van belang. Bij
@@ -1466,20 +1204,16 @@ algoritmes afzonderlijk worden gevalideerd.
 
 Score simulatiesnelheid:
 
-Prototype Score VeldZicht 5/5 Unreal Engine 2/5\*
+| Prototype | Score |
+| --- | --- |
+| VeldZicht | 5/5 |
+| Unreal Engine | 2/5\* |
 
 De score van Unreal Engine is voorlopig. Er zijn nog geen metingen
 uitgevoerd. De score geeft daarom vooral aan dat de prestaties nog niet
 zijn aangetoond en niet dat Unreal daadwerkelijk langzaam is.
 
-                                                                      34
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 35 -->
-```
-4.  Realisme
+### 8.4 Realisme
 
 Een belangrijk voordeel van Unreal Engine is de mogelijkheid om een
 realistische simulatieomgeving op te bouwen. Door de combinatie van
@@ -1511,16 +1245,12 @@ voldoende overeenkomen met de werkelijkheid.
 
 Score realisme:
 
-Prototype Score VeldZicht 3/5 Unreal Engine 5/5
+| Prototype | Score |
+| --- | --- |
+| VeldZicht | 3/5 |
+| Unreal Engine | 5/5 |
 
-                                                                      35
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 36 -->
-```
-5.  Ontwikkelkosten
+### 8.5 Ontwikkelkosten
 
 Bij Unreal Engine zijn de gebruikte tools in principe gratis te
 gebruiken. Ook de overige onderdelen van de gekozen techstack zijn
@@ -1548,16 +1278,12 @@ huidige ontwikkelervaring lijkt VeldZicht wel het meest kostenefficiënt.
 
 Score ontwikkelkosten:
 
-Prototype Score VeldZicht 4/5 Unreal Engine 2/5
+| Prototype | Score |
+| --- | --- |
+| VeldZicht | 4/5 |
+| Unreal Engine | 2/5 |
 
-                                                                      36
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 37 -->
-```
-6.  Gewogen vergelijking
+### 8.6 Gewogen vergelijking
 
 Niet ieder onderwerp is even belangrijk voor het project. Daarom is een
 weging toegepast op basis van het belang van de verschillende onderdelen
@@ -1565,11 +1291,14 @@ voor het uiteindelijke projectdoel. De techstack weegt 30%, de
 ontwikkelsnelheid 25%, de simulatiesnelheid 25%, het realisme 10% en de
 ontwikkelkosten 10%.
 
-          Onderwerp           Weging  VeldZicht  Unreal Engine
-
-Techstack en technische controle 30% 3/5 5/5 Ontwikkelsnelheid 25% 5/5
-1/5 Simulatiesnelheid 25% 5/5 2/5\* Realisme 10% 3/5 5/5 Ontwikkelkosten
-10% 4/5 2/5 Gewogen eindscore 100% 4,1/5 3,0/5
+| Onderwerp | Weging | VeldZicht | Unreal Engine |
+| --- | --- | --- | --- |
+| Techstack en technische controle | 30% | 3/5 | 5/5 |
+| Ontwikkelsnelheid | 25% | 5/5 | 1/5 |
+| Simulatiesnelheid | 25% | 5/5 | 2/5\* |
+| Realisme | 10% | 3/5 | 5/5 |
+| Ontwikkelkosten | 10% | 4/5 | 2/5 |
+| Gewogen eindscore | 100% | 4,1/5 | 3,0/5 |
 
 De gewogen score wordt berekend door iedere score te vermenigvuldigen
 met de bijbehorende weging en de uitkomsten bij elkaar op te tellen.
@@ -1591,14 +1320,7 @@ kan worden en de hoge simulatiesnelheid. Unreal Engine scoort juist
 beter op de technische controle en het realisme van de
 simulatieomgeving.
 
-                                                                      37
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 38 -->
-```
-Conclusie deelvraag 8
+### Conclusie deelvraag 8
 
 Op basis van de huidige ervaringen is VeldZicht de meest effectieve
 simulatieomgeving voor het snel ontwikkelen, aanpassen en uitvoeren van
@@ -1637,14 +1359,7 @@ maar dit bewijst nog niet dat het ook de beste omgeving is voor het
 inhoudelijk testen van de DSCE-algoritmes. Daarvoor zijn aanvullende
 integratie- en praktijktests nodig.
 
-                                                                      38
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 39 -->
-```
-Eindconclusie DroneSimulatie
+## Eindconclusie DroneSimulatie
 
 Op basis van het uitgevoerde onderzoek kan worden geconcludeerd dat
 VeldZicht het beste aansluit bij de doelstelling van het project. Uit de
@@ -1690,16 +1405,7 @@ en beperkingen duidelijk zichtbaar worden gemaakt, moeten gemiste
 slachtoffers apart worden bijgehouden en moeten menselijke
 beslismomenten herkenbaar blijven. Ook moeten er met het DSCE nog
 duidelijke afspraken worden gemaakt over het gebruik van AI-tools,
-vertrouwelijke
-
-                                                                      39
-
-------------------------------------------------------------------------
-
-```{=html}
-<!-- Pagina 40 -->
-```
-informatie en de grenzen van de toepassing. Het is daarom belangrijk dat
+vertrouwelijke informatie en de grenzen van de toepassing. Het is daarom belangrijk dat
 deze punten bij de verdere ontwikkeling worden meegenomen.
 
 Met de keuze voor VeldZicht is er een geschikte basis om de
@@ -1712,5 +1418,3 @@ aantonen of de simulatie en de resultaten betrouwbaar genoeg zijn. Ook
 moeten de genoemde ethische aandachtspunten verder worden uitgewerkt en
 waar mogelijk in het prototype worden verwerkt. Hiermee vormt VeldZicht
 de aanbevolen richting voor het vervolg van het project.
-
-                                                                      40
